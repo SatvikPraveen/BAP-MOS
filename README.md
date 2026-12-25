@@ -6,6 +6,8 @@
 
 Satvik Praveen, Shengji Jin, Ahmed Lamidi, Xin Qian, Yi Sheng
 
+Accepted to the IEEE BIBM 2026 ML4BMI workshop.
+
 [![arXiv](https://img.shields.io/badge/arXiv-2608.08191-b31b1b.svg)](https://arxiv.org/abs/2608.08191)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](requirements.txt)
