@@ -183,6 +183,8 @@ If you find BAP-MOS useful in your research, please cite:
 }
 ```
 
+If this was useful, a star helps others find it.
+
 ## License
 
 Released under the MIT License; see [LICENSE](LICENSE).
