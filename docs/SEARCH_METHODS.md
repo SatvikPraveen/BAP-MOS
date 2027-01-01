@@ -1,7 +1,7 @@
 # Outer-loop search methods
 
 The outer loop searches five BAP-MOS hyperparameters (the `searched_clip_scale_organ` space,
-defined in `src/bapmos/hpo/search_space.py`):
+defined in `src/bapmos/search/search_space.py`):
 
 | Key | Role | Range |
 |-----|------|-------|
@@ -60,7 +60,7 @@ same steps by hand, for example when several workers share one study.
 
 Every trial is listed in advance; Optuna only runs the queue (`sampler: catalog`). `init`
 enqueues the whole catalog. The catalog (`heuristic_catalog()` in
-`src/bapmos/hpo/catalog_search.py`) is built in tiers, deduplicated, and capped at 100 trials:
+`src/bapmos/search/catalog_search.py`) is built in tiers, deduplicated, and capped at 100 trials:
 
 1. Baseline (`clip=20`, `alpha=0.1`, `r_min=6`, `window=50`, `block=50`).
 2. One-dimension sweeps over clip, alpha, r_min, window and block, others at baseline.
@@ -74,9 +74,9 @@ Clip, alpha and r_min levels reuse the greedy 7-value grids.
 
 | File | Contents |
 |------|----------|
-| `src/bapmos/hpo/paths.py` | Suite definitions and study folders |
-| `src/bapmos/hpo/study_runner.py` | `init`, `run`, `export` and the greedy subcommands |
-| `src/bapmos/hpo/startup_catalog.py` | TPE start-up catalog |
-| `src/bapmos/hpo/catalog_search.py` | Greedy grids and the heuristic catalog |
-| `src/bapmos/hpo/search_space.py` | Search space |
-| `src/bapmos/hpo/saturation_stop.py` | Early stop for TPE and random studies |
+| `src/bapmos/search/paths.py` | Suite definitions and study folders |
+| `src/bapmos/search/study_runner.py` | `init`, `run`, `export` and the greedy subcommands |
+| `src/bapmos/search/startup_catalog.py` | TPE start-up catalog |
+| `src/bapmos/search/catalog_search.py` | Greedy grids and the heuristic catalog |
+| `src/bapmos/search/search_space.py` | Search space |
+| `src/bapmos/search/saturation_stop.py` | Early stop for TPE and random studies |

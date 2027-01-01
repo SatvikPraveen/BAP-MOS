@@ -1421,7 +1421,7 @@ def run_training_job(
             start_epoch=start_epoch,
         )
         if bool(cfg.get("evaluation", {}).get("cleanup_checkpoints_after_train", False)):
-            from bapmos.hpo.objective import delete_trial_checkpoints
+            from bapmos.search.objective import delete_trial_checkpoints
 
             n = delete_trial_checkpoints(run_dir)
             if n:

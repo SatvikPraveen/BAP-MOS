@@ -57,8 +57,8 @@ the inner loop.
 To repeat a search, create the study with `init`, then run trials with `run`:
 
 ```bash
-python -m bapmos.hpo.study_runner init --hpo-suite bapmos_bo --dataset pooled
-HPO_SEQUENTIAL=1 python -m bapmos.hpo.study_runner run \
+python -m bapmos.search.study_runner init --hpo-suite bapmos_bo --dataset pooled
+HPO_SEQUENTIAL=1 python -m bapmos.search.study_runner run \
   --hpo-suite bapmos_bo --dataset pooled --n-trials 100
 ```
 
@@ -85,7 +85,7 @@ next one automatically. See [`SEARCH_METHODS.md`](SEARCH_METHODS.md).
 ### Export selected hyperparameters (optional)
 
 ```bash
-python -m bapmos.hpo.study_runner export --hpo-suite bapmos_bo --dataset pooled
+python -m bapmos.search.study_runner export --hpo-suite bapmos_bo --dataset pooled
 ```
 
 This overwrites the committed `selected/` file for that suite with the best trial of your study.
@@ -397,11 +397,11 @@ The committed `experiments/bladder/bapmos/inner_loop/{sam,medsam}/selected/pfus1
 the paper's selected hyperparameters. To repeat the search:
 
 ```bash
-python -m bapmos.hpo.study_runner init --hpo-suite bapmos_bo_medsam --dataset pfus1
-HPO_SEQUENTIAL=1 python -m bapmos.hpo.study_runner run \
+python -m bapmos.search.study_runner init --hpo-suite bapmos_bo_medsam --dataset pfus1
+HPO_SEQUENTIAL=1 python -m bapmos.search.study_runner run \
   --hpo-suite bapmos_bo_medsam --dataset pfus1 --n-trials 100
 # optional, overwrites the committed selected/pfus1.yaml
-python -m bapmos.hpo.study_runner export --hpo-suite bapmos_bo_medsam --dataset pfus1
+python -m bapmos.search.study_runner export --hpo-suite bapmos_bo_medsam --dataset pfus1
 ```
 
 Use `--hpo-suite bapmos_bo_sam` for the SAM backbone.

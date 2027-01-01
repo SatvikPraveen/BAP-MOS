@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from bapmos.method.data_adapter import repo_root
-from bapmos.hpo.figure_export import save_matplotlib_figure
-from bapmos.hpo.paths import HpoPaths
-from bapmos.hpo.trial_utils import search_params_key, trial_flat_params
+from bapmos.search.figures import save_matplotlib_figure
+from bapmos.search.paths import HpoPaths
+from bapmos.search.trial_utils import search_params_key, trial_flat_params
 
 DEFAULT_CONFIRMATION_TRIALS = 15
 DEFAULT_EPS_REL = 0.005
@@ -120,7 +120,7 @@ def _startup_param_keys_for_report(
     dataset: str,
     hpo_suite: str,
 ) -> set[tuple] | None:
-    from bapmos.hpo.startup_catalog import (
+    from bapmos.search.startup_catalog import (
         catalog_param_keys,
         read_startup_catalog,
         startup_catalog_path,
@@ -667,7 +667,7 @@ def run_convergence_report(
 
     Returns the paths of the files in output_dir.
     """
-    from bapmos.hpo.study_runner import create_study
+    from bapmos.search.study_runner import create_study
 
     paths = HpoPaths.for_suite(hpo_suite)
     defaults = convergence_defaults_for_suite(hpo_suite)
@@ -741,7 +741,7 @@ def run_convergence_report_all(
     **kwargs,
 ) -> Tuple[List[SaturationReport], Dict[str, Path]]:
     """Per-dataset trial costs, figures and summaries plus `convergence_summary.{csv,json}` across datasets."""
-    from bapmos.hpo.study_runner import create_study
+    from bapmos.search.study_runner import create_study
 
     paths = HpoPaths.for_suite(hpo_suite)
     defaults = convergence_defaults_for_suite(hpo_suite)

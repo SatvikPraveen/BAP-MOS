@@ -11,14 +11,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
-from bapmos.hpo.catalog_search import expected_trial_count
-from bapmos.hpo.convergence_report import (
+from bapmos.search.catalog_search import expected_trial_count
+from bapmos.search.convergence_report import (
     SaturationReport,
     _startup_param_keys_for_report,
     analyze_saturation,
     convergence_defaults_for_suite,
 )
-from bapmos.hpo.paths import HpoPaths
+from bapmos.search.paths import HpoPaths
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ def startup_saturation_gate_open(
     For TPE suites with a pre-enqueued startup catalog, saturation is deferred
     until all `n_startup` catalog configs have a successful COMPLETE trial.
   """
-    from bapmos.hpo.startup_catalog import (
+    from bapmos.search.startup_catalog import (
         load_or_create_startup_catalog,
         n_startup_trials_for_suite,
         startup_phase_complete,
@@ -180,7 +180,7 @@ def worker_should_skip(
     dataset: str,
 ) -> Tuple[bool, str]:
     """Return (skip, reason) before a worker claims another trial."""
-    from bapmos.hpo.trial_utils import successful_trials
+    from bapmos.search.trial_utils import successful_trials
 
     # Order: hard budget, then an existing flag, then a fresh saturation check
     # (only after the startup catalog is complete).

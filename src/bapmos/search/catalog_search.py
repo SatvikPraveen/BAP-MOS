@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 
-from bapmos.hpo.search_space import (
+from bapmos.search.search_space import (
     baseline_overrides_for_suite,
     overrides_to_flat_params,
 )
@@ -203,7 +203,7 @@ def greedy_total_trials(*, max_trials: int | None = None) -> int:
 
 def expected_trial_count(hpo_suite: str) -> int:
     """Default worker count for a prostate outer-loop search method."""
-    from bapmos.hpo.paths import HpoPaths
+    from bapmos.search.paths import HpoPaths
 
     paths = HpoPaths.for_suite(hpo_suite)
     method = paths.spec.get("search_method", "tpe")

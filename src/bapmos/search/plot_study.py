@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Plots of one search: best score so far and how each parameter behaves.
 
-    python -m bapmos.hpo.plot_hpo_study --hpo-suite bapmos_bo --dataset pooled
+    python -m bapmos.search.plot_study --hpo-suite bapmos_bo --dataset pooled
 
-Usually called through python -m bapmos.hpo.study_runner plot-report.
+Usually called through python -m bapmos.search.study_runner plot-report.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ import numpy as np
 from matplotlib.colors import Normalize
 
 from bapmos.method.data_adapter import repo_root
-from bapmos.hpo.convergence_report import (
+from bapmos.search.convergence_report import (
     convergence_defaults_for_suite,
     render_compute_convergence_figure,
 )
-from bapmos.hpo.figure_export import save_matplotlib_figure
-from bapmos.hpo.paths import HPO_SUITES, HpoPaths, normalize_hpo_suite
-from bapmos.hpo.search_space import search_profile_for_suite
+from bapmos.search.figures import save_matplotlib_figure
+from bapmos.search.paths import HPO_SUITES, HpoPaths, normalize_hpo_suite
+from bapmos.search.search_space import search_profile_for_suite
 
 FIGURE_DPI = 200
 
@@ -168,7 +168,7 @@ def load_completed_trials(hpo_suite: str, dataset: str) -> List[CompletedTrial]:
     study is included for plotting.
     """
     optuna = _require_optuna()
-    from bapmos.hpo.trial_utils import successful_trials, trial_flat_params
+    from bapmos.search.trial_utils import successful_trials, trial_flat_params
 
     paths = HpoPaths.for_suite(hpo_suite)
     db_path = paths.study_db_path(dataset)
@@ -494,7 +494,7 @@ def plot_optuna_matplotlib_diagnostics(
         plot_slice,
     )
 
-    from bapmos.hpo.trial_utils import successful_trials
+    from bapmos.search.trial_utils import successful_trials
 
     study = _load_study(hpo_suite, dataset)
     complete = successful_trials(study)
@@ -648,7 +648,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    from bapmos.hpo.convergence_report import default_report_output_dir
+    from bapmos.search.convergence_report import default_report_output_dir
 
     hpo_suite = normalize_hpo_suite(args.hpo_suite)
     pool = list(datasets_for_suite(hpo_suite))

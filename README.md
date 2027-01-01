@@ -106,7 +106,7 @@ python -m bapmos.data.preprocess.bladder --dry-run
 
 ```bash
 # one trial to see that it works, the paper uses 100
-python -m bapmos.hpo.study_runner run --hpo-suite bapmos_bo --dataset pooled --n-trials 1
+python -m bapmos.search.study_runner run --hpo-suite bapmos_bo --dataset pooled --n-trials 1
 ```
 
 3\. Inner loop: train BAP-MOS with the selected values, once per seed ([`docs/SEEDS.md`](docs/SEEDS.md))

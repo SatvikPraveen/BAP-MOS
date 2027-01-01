@@ -12,9 +12,9 @@ from typing import Any, Dict, Optional, TYPE_CHECKING
 from bapmos.method.bap_mos_trainer import run_training_job
 from bapmos.method.bapmos_seeds import apply_training_seed_env
 from bapmos.method.config_utils import compose_config, deep_merge, resolve_experiment
-from bapmos.hpo.paths import DEFAULT_HPO_SUITE, HpoPaths
-from bapmos.hpo.search_space import trial_overrides_for_suite
-from bapmos.hpo.trial_utils import (
+from bapmos.search.paths import DEFAULT_HPO_SUITE, HpoPaths
+from bapmos.search.search_space import trial_overrides_for_suite
+from bapmos.search.trial_utils import (
     search_params_from_training_config,
     search_params_key,
     should_prune_duplicate_params,

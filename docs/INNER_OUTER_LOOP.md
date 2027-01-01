@@ -23,8 +23,8 @@ Commands for both loops are in [`RUNNING.md`](RUNNING.md).
 | Box prompt | Organ bounding box with a small random expansion during training (2 px prostate, 10 px PFUS1). | `prompt_geometry.box_jitter_px` | `src/bapmos/method/prompt_geometry.py` |
 | Loss | α(t)·[CE + mean Dice] + (1 − α(t))·boundary loss on signed distance maps; α falls linearly from 1.0 to 0.5. | `training.loss_mode: kervadec`, `training.kervadec.*` | `src/bapmos/losses/kervadec_style.py` |
 | Checkpoint and search objective | Fold-balanced (5 folds, seed 42) validation MSD on the primary organ: PTV for prostate, Bladder for PFUS1. | `evaluation.objective_metric: ptv_kfold_msd`, `evaluation.kfold_n`, `evaluation.kfold_seed` | `src/bapmos/evaluation/checkpoint_selection.py` |
-| Search space | τ ∈ [5, 30] (integer), β ∈ [0.05, 0.15], r_min ∈ [2, 20], W ∈ {20, 25, …, 100}, K ∈ {20, 25, …, 100} | `reward.clip_max_mm`, `prompt_geometry.alpha`, `prompt_geometry.r_min`, `bandit.window_size`, `bandit.block_size_batches` | `src/bapmos/hpo/search_space.py` |
-| Search | Optuna TPE, 100 trials. The first 20 are a fixed start-up catalog (1 baseline + 19 Latin-hypercube samples, seed 42) that `study_runner init` enqueues. | suite spec | `src/bapmos/hpo/study_runner.py`, `src/bapmos/hpo/startup_catalog.py` |
+| Search space | τ ∈ [5, 30] (integer), β ∈ [0.05, 0.15], r_min ∈ [2, 20], W ∈ {20, 25, …, 100}, K ∈ {20, 25, …, 100} | `reward.clip_max_mm`, `prompt_geometry.alpha`, `prompt_geometry.r_min`, `bandit.window_size`, `bandit.block_size_batches` | `src/bapmos/search/search_space.py` |
+| Search | Optuna TPE, 100 trials. The first 20 are a fixed start-up catalog (1 baseline + 19 Latin-hypercube samples, seed 42) that `study_runner init` enqueues. | suite spec | `src/bapmos/search/study_runner.py`, `src/bapmos/search/startup_catalog.py` |
 | Evaluation grid | Every method is scored on the native reference grid with physical spacing (mm for TRUS, pixel units for PFUS1). | — | `src/bapmos/evaluation/evaluation_grid.py` |
 
 Reward for organ o:

@@ -9,7 +9,7 @@ import subprocess
 import time
 from typing import Callable, List
 
-from bapmos.hpo.trial_utils import (
+from bapmos.search.trial_utils import (
     occupied_search_param_keys,
     search_params_key,
     should_prune_duplicate_params,

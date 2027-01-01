@@ -4,8 +4,8 @@
 #
 # Used by: compose_config("bapmos_outer_loop_heuristic", "pooled") via HPO suite `bapmos_bo_heuristic`.
 #
-#   python -m bapmos.hpo.study_runner init --hpo-suite bapmos_bo_heuristic --dataset pooled
-#   python -m bapmos.hpo.study_runner run --hpo-suite bapmos_bo_heuristic --dataset pooled --n-trials 1
+#   python -m bapmos.search.study_runner init --hpo-suite bapmos_bo_heuristic --dataset pooled
+#   python -m bapmos.search.study_runner run --hpo-suite bapmos_bo_heuristic --dataset pooled --n-trials 1
 # Export best -> experiments/prostate/bapmos/inner_loop/selected/heuristic/pooled.yaml
 
 ablation:

@@ -1,6 +1,6 @@
 """Mean and std tables of the camera-ready experiments.
 
-    python -m bapmos.results.camera_ready_tables --out <folder outside the repository>
+    python -m bapmos.results.ablation_tables --out <folder outside the repository>
 
 Reads every finished export in inference_output/camera_ready/<group>/<run_name>/ and builds the tables
 with collate_seeds. The method name is the group plus the variant, such as suite_global or

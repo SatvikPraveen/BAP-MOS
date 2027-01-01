@@ -7,12 +7,12 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
-from bapmos.hpo.catalog_search import (
+from bapmos.search.catalog_search import (
     OUTER_LOOP_TPE_N_STARTUP_TRIALS,
     baseline_flat_params,
 )
-from bapmos.hpo.paths import HpoPaths
-from bapmos.hpo.trial_utils import search_params_key, trial_flat_params
+from bapmos.search.paths import HpoPaths
+from bapmos.search.trial_utils import search_params_key, trial_flat_params
 
 STARTUP_CATALOG_SEED = 42
 STARTUP_CATALOG_FILENAME_SUFFIX = "_startup_catalog.csv"
@@ -44,7 +44,7 @@ def startup_catalog_path(paths: HpoPaths, dataset: str) -> Path:
 
 def _normalize_catalog_row(params: Dict[str, Any]) -> Dict[str, Any]:
     """Keep only the 5-D search vector with Optuna-compatible types."""
-    from bapmos.hpo.trial_utils import SEARCH_PARAM_KEYS
+    from bapmos.search.trial_utils import SEARCH_PARAM_KEYS
 
     row: Dict[str, Any] = {}
     for key in SEARCH_PARAM_KEYS:
@@ -201,7 +201,7 @@ def catalog_param_keys(catalog: Sequence[Dict[str, Any]]) -> set[tuple]:
 
 def _catalog_keys_successfully_completed(study, catalog: Sequence[Dict[str, Any]]) -> set[tuple]:
     """Catalog param keys with at least one successful COMPLETE trial."""
-    from bapmos.hpo.trial_utils import is_poisoned_objective, successful_trials
+    from bapmos.search.trial_utils import is_poisoned_objective, successful_trials
 
     needed = catalog_param_keys(catalog)
     seen: set[tuple] = set()
@@ -219,7 +219,7 @@ def _catalog_keys_successfully_completed(study, catalog: Sequence[Dict[str, Any]
 
 def _params_already_in_study(study, params: Dict[str, Any]) -> bool:
     from optuna.trial import TrialState
-    from bapmos.hpo.trial_utils import is_poisoned_objective, successful_trials
+    from bapmos.search.trial_utils import is_poisoned_objective, successful_trials
 
     target = search_params_key(params)
     for trial in successful_trials(study):

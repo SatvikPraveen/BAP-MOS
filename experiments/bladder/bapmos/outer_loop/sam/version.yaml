@@ -6,8 +6,8 @@
 # Data: HPO patient subset under splits_subdir (default below). Override with
 # BPI_HPO_SPLITS_SUBDIR when needed. Inner-loop production uses the full cohort.
 #
-#   python -m bapmos.hpo.study_runner init --hpo-suite bapmos_bo_sam --dataset pfus1
-#   python -m bapmos.hpo.study_runner run --hpo-suite bapmos_bo_sam --dataset pfus1 --n-trials 1
+#   python -m bapmos.search.study_runner init --hpo-suite bapmos_bo_sam --dataset pfus1
+#   python -m bapmos.search.study_runner run --hpo-suite bapmos_bo_sam --dataset pfus1 --n-trials 1
 
 ablation:
   version: bapmos_sam_outer_loop

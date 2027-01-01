@@ -80,7 +80,7 @@ def test_error_map_colors():
 
 
 def test_outer_loop_tpe_budget_constants():
-    from bapmos.hpo.catalog_search import (
+    from bapmos.search.catalog_search import (
         INNER_LOOP_TPE_N_STARTUP_TRIALS,
         OUTER_LOOP_TPE_N_STARTUP_TRIALS,
         OUTER_LOOP_TPE_N_TRIALS,
@@ -189,7 +189,7 @@ def test_compose_backbone_suites_keep_sam_init_distinct():
     """Bladder/prostate MedSAM outer suites must not collapse onto Meta SAM YAML."""
     import os
 
-    from bapmos.hpo.paths import HpoPaths
+    from bapmos.search.paths import HpoPaths
     from bapmos.method.config_utils import compose_config
 
     os.environ.pop("BAPMOS_SELECTED_SUBDIR", None)
@@ -298,7 +298,7 @@ def test_outer_loop_deletes_trial_checkpoints(tmp_path):
     """Scored outer-loop trials must drop .pth; keep-metrics left intact."""
     import optuna
 
-    from bapmos.hpo.objective import (
+    from bapmos.search.objective import (
         build_trial_config,
         cleanup_bo_trial_artifacts,
         delete_trial_checkpoints,
@@ -329,7 +329,7 @@ def test_hpo_suite_wiring_and_study_names():
 
     import yaml
 
-    from bapmos.hpo.paths import HPO_SUITES, HpoPaths
+    from bapmos.search.paths import HPO_SUITES, HpoPaths
     from bapmos.method.config_utils import EXTERNAL_SUITE_DIRS, SUITE_BY_VERSION
 
     assert not (Path("experiments/prostate/bapmos/outer_loop/version.yaml")).exists()
@@ -354,8 +354,8 @@ def test_hpo_trial_wandb_not_tagged_production():
     import optuna
     import pytest
 
-    from bapmos.hpo.objective import build_trial_config
-    from bapmos.hpo.paths import HpoPaths, _suite_for_production
+    from bapmos.search.objective import build_trial_config
+    from bapmos.search.paths import HpoPaths, _suite_for_production
     from bapmos.method.config_utils import compose_config
 
     study = optuna.create_study(direction="minimize")
@@ -425,7 +425,7 @@ def test_config_yaml_self_sufficient_for_trainer():
 
 
 def test_replicate_run_names_seed_true():
-    from bapmos.replicate_runs import (
+    from bapmos.results.seeds import (
         all_study_run_names,
         is_replicate_run_name,
         replicate_run_name,

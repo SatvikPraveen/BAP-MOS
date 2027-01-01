@@ -6,15 +6,15 @@ import csv
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from bapmos.hpo.catalog_search import TPE_N_STARTUP_TRIALS
-from bapmos.hpo.convergence_report import default_report_output_dir, trial_duration_s
-from bapmos.hpo.figure_export import save_matplotlib_figure
-from bapmos.hpo.paths import HpoPaths
-from bapmos.hpo.startup_catalog import (
+from bapmos.search.catalog_search import TPE_N_STARTUP_TRIALS
+from bapmos.search.convergence_report import default_report_output_dir, trial_duration_s
+from bapmos.search.figures import save_matplotlib_figure
+from bapmos.search.paths import HpoPaths
+from bapmos.search.startup_catalog import (
     startup_trial_numbers_for_study,
     uses_prequeued_startup,
 )
-from bapmos.hpo.trial_utils import trial_flat_params
+from bapmos.search.trial_utils import trial_flat_params
 
 # Bin edges for Excel-style coarse grids (clip × alpha and r_min × window).
 CLIP_BINS = [5, 10, 15, 20, 25, 30]
@@ -78,7 +78,7 @@ def startup_trial_numbers(
             f"{paths.study_db_path(dataset).stem}_startup_catalog.csv"
         )
         if cat_path.is_file():
-            from bapmos.hpo.startup_catalog import read_startup_catalog
+            from bapmos.search.startup_catalog import read_startup_catalog
 
             catalog = read_startup_catalog(cat_path)
             return startup_trial_numbers_for_study(study, catalog)
@@ -221,7 +221,7 @@ def run_coverage_report(
     n_startup: int = TPE_N_STARTUP_TRIALS,
 ) -> Dict[str, Path]:
     """Write `<dataset>_trials.csv` (params, timing, best-so-far) and `<dataset>_startup_coverage.{png,pdf}`."""
-    from bapmos.hpo.study_runner import create_study
+    from bapmos.search.study_runner import create_study
 
     paths = HpoPaths.for_suite(hpo_suite)
     study, _ = create_study(dataset, hpo_suite=hpo_suite)

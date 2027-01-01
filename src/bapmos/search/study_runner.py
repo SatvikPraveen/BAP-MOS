@@ -16,28 +16,28 @@ import yaml
 
 from bapmos.method.config_utils import dataset_filename
 from bapmos.method.data_adapter import repo_root
-from bapmos.hpo.objective import make_objective
-from bapmos.hpo.paths import DEFAULT_HPO_SUITE, HPO_SUITES, HpoPaths
-from bapmos.hpo.catalog_search import (
+from bapmos.search.objective import make_objective
+from bapmos.search.paths import DEFAULT_HPO_SUITE, HPO_SUITES, HpoPaths
+from bapmos.search.catalog_search import (
     GREEDY_DIM_ORDER,
     GREEDY_GRID_SIZE,
     baseline_flat_params,
     greedy_wave_candidates,
     heuristic_catalog,
 )
-from bapmos.hpo.search_space import (
+from bapmos.search.search_space import (
     baseline_overrides_for_suite,
     flat_params_to_overrides,
     overrides_to_flat_params,
     search_profile_for_suite,
 )
-from bapmos.hpo.saturation_stop import (
+from bapmos.search.saturation_stop import (
     clear_saturation_flag,
     make_saturation_callback,
     wait_until_finalize_ready,
     worker_should_skip,
 )
-from bapmos.hpo.startup_catalog import (
+from bapmos.search.startup_catalog import (
     enqueue_startup_catalog,
     load_or_create_startup_catalog,
     n_startup_trials_for_suite,
@@ -46,11 +46,11 @@ from bapmos.hpo.startup_catalog import (
     startup_phase_complete,
     uses_prequeued_startup,
 )
-from bapmos.hpo.parallel_coord import (
+from bapmos.search.parallel_coord import (
     run_one_trial_ask_tell,
     wait_parallel_running_registration,
 )
-from bapmos.hpo.trial_utils import (
+from bapmos.search.trial_utils import (
     best_successful_trial,
     search_params_key,
     successful_trials,
@@ -445,7 +445,7 @@ def ensure_greedy_queue(
     """
     from optuna.trial import TrialState
 
-    from bapmos.hpo.catalog_search import GREEDY_DEFAULT_N_TRIALS
+    from bapmos.search.catalog_search import GREEDY_DEFAULT_N_TRIALS
 
     target = (
         int(budget)
@@ -760,7 +760,7 @@ def cmd_run(args: argparse.Namespace) -> None:
 
 
 def _purge_after_run(args: argparse.Namespace, paths: HpoPaths) -> None:
-    from bapmos.hpo.study_purge import (
+    from bapmos.search.study_purge import (
         purge_duplicates_enabled,
         purge_noncontributing_enabled,
         purge_study_artifacts,
@@ -787,7 +787,7 @@ def _purge_after_run(args: argparse.Namespace, paths: HpoPaths) -> None:
 
 def cmd_purge_trials(args: argparse.Namespace) -> None:
     """Delete non-contributing (FAIL/PRUNED by default) and duplicate trials from the study DB."""
-    from bapmos.hpo.study_purge import (
+    from bapmos.search.study_purge import (
         DEFAULT_PURGE_STATES,
         purge_noncontributing_trials_for_suite,
     )
@@ -1018,7 +1018,7 @@ def cmd_reset_study(args: argparse.Namespace) -> None:
             clear_saturation_flag(paths, ds)
 
         if uses_prequeued_startup(args.hpo_suite):
-            from bapmos.hpo.startup_catalog import startup_catalog_path
+            from bapmos.search.startup_catalog import startup_catalog_path
 
             cat_path = startup_catalog_path(paths, ds)
             if cat_path.is_file():
@@ -1099,7 +1099,7 @@ def cmd_prune_startup_trials(args: argparse.Namespace) -> None:
     """Fail WAITING/RUNNING startup trials whose catalog config is already COMPLETE."""
     from optuna.trial import TrialState
 
-    from bapmos.hpo.startup_catalog import (
+    from bapmos.search.startup_catalog import (
         _catalog_keys_successfully_completed,
         load_or_create_startup_catalog,
         n_startup_trials_for_suite,
@@ -1122,7 +1122,7 @@ def cmd_prune_startup_trials(args: argparse.Namespace) -> None:
         flat = trial_flat_params(trial)
         if not flat:
             continue
-        from bapmos.hpo.trial_utils import search_params_key
+        from bapmos.search.trial_utils import search_params_key
 
         if search_params_key(flat) not in done:
             continue
@@ -1152,7 +1152,7 @@ def cmd_record_catalog_complete(args: argparse.Namespace) -> None:
     """
     from optuna.trial import TrialState, create_trial
 
-    from bapmos.hpo.startup_catalog import (
+    from bapmos.search.startup_catalog import (
         _catalog_keys_successfully_completed,
         load_or_create_startup_catalog,
         n_startup_trials_for_suite,
@@ -1161,7 +1161,7 @@ def cmd_record_catalog_complete(args: argparse.Namespace) -> None:
         startup_completion_count,
         startup_phase_complete,
     )
-    from bapmos.hpo.trial_utils import search_params_key as params_key
+    from bapmos.search.trial_utils import search_params_key as params_key
 
     study, paths = create_study(
         args.dataset, hpo_suite=args.hpo_suite, storage=args.storage
@@ -1365,7 +1365,7 @@ def cmd_wait_saturated(args: argparse.Namespace) -> None:
 
 def cmd_convergence_report(args: argparse.Namespace) -> None:
     """Write saturation / GPU-hour reports (one dataset, or all with summary CSV/JSON)."""
-    from bapmos.hpo.convergence_report import (
+    from bapmos.search.convergence_report import (
         run_convergence_report,
         run_convergence_report_all,
     )
@@ -1391,12 +1391,12 @@ def cmd_convergence_report(args: argparse.Namespace) -> None:
             output_dir=out_dir,
             **kwargs,
         )
-        from bapmos.hpo.convergence_report import (
+        from bapmos.search.convergence_report import (
             _startup_param_keys_for_report,
             analyze_saturation,
             convergence_defaults_for_suite,
         )
-        from bapmos.hpo.study_runner import create_study
+        from bapmos.search.study_runner import create_study
 
         paths = HpoPaths.for_suite(args.hpo_suite)
         defaults = convergence_defaults_for_suite(args.hpo_suite)
@@ -1446,7 +1446,7 @@ def cmd_convergence_report(args: argparse.Namespace) -> None:
 
 def cmd_coverage_report(args: argparse.Namespace) -> None:
     """Write search-space coverage reports for each selected dataset."""
-    from bapmos.hpo.coverage_report import run_coverage_report
+    from bapmos.search.coverage_report import run_coverage_report
 
     datasets = _resolve_datasets(args.dataset, args.hpo_suite)
     paths = HpoPaths.for_suite(args.hpo_suite)
@@ -1468,8 +1468,8 @@ def cmd_plot_report(args: argparse.Namespace) -> None:
     Uses every successful COMPLETE trial in the study (startup catalog + post-startup
     through saturation). Saturation (K, ε) gates early stopping only - not plot data.
     """
-    from bapmos.hpo.convergence_report import default_report_output_dir
-    from bapmos.hpo.plot_hpo_study import plot_suite
+    from bapmos.search.convergence_report import default_report_output_dir
+    from bapmos.search.plot_study import plot_suite
 
     datasets = _resolve_datasets(args.dataset, args.hpo_suite)
     out_dir = Path(args.output_dir) if args.output_dir else default_report_output_dir(args.hpo_suite)

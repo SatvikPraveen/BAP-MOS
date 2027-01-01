@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
-from bapmos.hpo.paths import HpoPaths
+from bapmos.search.paths import HpoPaths
 
 DEFAULT_PURGE_STATES: Tuple[str, ...] = ("FAIL", "PRUNED")
 PURGE_ENV = "HPO_PURGE_NONCONTRIBUTING"
@@ -44,7 +44,7 @@ def duplicate_complete_trial_numbers(study) -> List[int]:
     """
     from optuna.trial import TrialState
 
-    from bapmos.hpo.trial_utils import (
+    from bapmos.search.trial_utils import (
         is_poisoned_objective,
         search_params_key,
         trial_flat_params,
@@ -260,7 +260,7 @@ def purge_study_artifacts(
 
 def _refresh_saturation_flag(paths: HpoPaths, dataset: str) -> None:
     """Remove saturation flag if the study no longer meets K/no-improvement criteria."""
-    from bapmos.hpo.saturation_stop import (
+    from bapmos.search.saturation_stop import (
         load_saturation_flag,
         saturation_flag_path,
         saturation_report_for_study,
@@ -288,7 +288,7 @@ def _refresh_saturation_flag(paths: HpoPaths, dataset: str) -> None:
     # Refresh payload when still saturated but metrics changed (e.g. after dedup).
     meta = load_saturation_flag(flag_path) or {}
     if meta.get("q") != report.q or meta.get("n_completed") != report.n_completed:
-        from bapmos.hpo.saturation_stop import FINALIZE_REASON_SATURATED
+        from bapmos.search.saturation_stop import FINALIZE_REASON_SATURATED
         from dataclasses import asdict
         import json
         from datetime import datetime, timezone
