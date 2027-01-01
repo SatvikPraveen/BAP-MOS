@@ -50,6 +50,7 @@ models/**
 # Training / inference / logging (not shipped)
 runs/
 /inference_output/
+/nnunet_pred/
 wandb/
 logs/
 optuna_studies/
