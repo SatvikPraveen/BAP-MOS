@@ -1,8 +1,6 @@
-"""Resolve folders that contain MR + RTSTRUCT DICOM for each training corpus.
+"""Find the folder with the MR and RTSTRUCT files of each case.
 
-Tries canonical `data/.../Dicom` paths first, then common alternates (e.g.
-`dcm_files`). Used by `bapmos.preprocess.prostate.run_rtstruct_masks` and
-`bapmos.preprocess.prostate.rtstruct_export_slice_masks`.
+Tries data/.../Dicom first, then other names we have used, such as dcm_files.
 """
 
 from __future__ import annotations

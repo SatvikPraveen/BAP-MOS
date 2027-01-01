@@ -1,30 +1,10 @@
-"""MedSAM-init SAM ViT-B decoder-only box fine-tuning (external baseline).
+"""MedSAM baseline: SAM ViT-B with MedSAM weights, fine-tuned with box prompts.
 
-Not frozen MedSAM inference: build SAM ViT-B, overlay MedSAM weights on the encoder,
-fine-tune the mask decoder only with box prompts and CE+Dice loss (not Kervadec).
+Only the mask decoder is trained, with CE + Dice. This is not MedSAM used as it is.
+The MedSAM encoder weights are loaded again when resuming and at test time, because the
+checkpoints only hold the decoder.
 
-Public entrypoints:
-
-- `train_decoder_boxes` - training / resume / test-only export
-- `run_test_inference` - stratified `inference_output/` re-export (primary seed 42)
-- `verify_weights` - quick MedSAM key-overlap check before training
-- `weight_loader` - `apply_medsam_encoder_init`, `MedsamLoadReport`
-
-MedSAM encoder weights are re-applied on resume and standalone inference so evaluation
-uses the same backbone as training (Meta SAM arch + MedSAM encoder + fine-tuned decoder).
-
-Examples::
-
-    # Preflight overlap (expects ~0–10 missing keys for Zenodo medsam_vit_b.pth)
-    python -m bapmos.external_baselines.medsam_init.verify_weights
-
-    python -m bapmos.external_baselines.medsam_init.train_decoder_boxes \\
-        --data_root data/bladder/pfus1 \\
-        --medsam_checkpoint models/medsam/medsam_vit_b.pth
-
-    python -m bapmos.external_baselines.medsam_init.run_test_inference \\
-        --checkpoint runs/.../medsam_init/<run>/best_checkpoint.pth \\
-        --output_dir inference_output/...
+Run verify_weights first. For the Zenodo medsam_vit_b.pth it should report about 0-10 missing keys.
 """
 
 from bapmos.external_baselines.medsam_init.weight_loader import (

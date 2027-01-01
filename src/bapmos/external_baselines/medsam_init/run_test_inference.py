@@ -1,8 +1,7 @@
-"""Stratified test inference export for MedSAM-init box decoder baselines.
+"""Test export of the MedSAM baseline.
 
-Uses the same `SAMMultiOrganTrainer` box path as training (no `legacy` import).
-Pooled prostate: one folder per `site_tests/<site>/` under `output_dir`.
-Primary seed-42 only unless `--force-inference-output`.
+Pooled prostate gets one folder per test site. Only seed 42 is exported unless
+--force-inference-output is given.
 """
 
 from __future__ import annotations
@@ -45,12 +44,10 @@ def run_medsam_test_export(
     prompt_noise_seed: int = 0,
     prompt_mask_dir: Path | None = None,
 ) -> None:
-    """Export stratified test-split predictions and panels for a MedSAM-init box checkpoint.
+    """Predict the test split with one checkpoint and write the export to output_dir.
 
-    Rebuilds `SAMMultiOrganTrainer` from the run's saved config, re-applies the MedSAM
-    encoder weights, loads `model_state.mask_decoder` from `checkpoint` and writes
-    per-site results under `output_dir` via `export_stratified_sites`. Refuses
-    non-primary-seed runs unless `force_inference_output`.
+    The trainer is rebuilt from the saved config, then gets the MedSAM encoder and the trained decoder.
+    Seeds other than 42 need force_inference_output.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent

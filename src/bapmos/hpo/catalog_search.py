@@ -89,17 +89,13 @@ def heuristic_catalog(
     hpo_suite: str = "bapmos_bo",
     max_trials: int | None = None,
 ) -> List[Dict[str, Any]]:
-    """Deterministic fixed catalog for heuristic outer-loop (no adaptive sampler).
+    """Fixed list of settings for the heuristic search, at most max_trials of them.
 
-    Candidates are assembled in priority tiers, deduplicated, then capped at
-    `max_trials` (default 100 - same budget as TPE/random/greedy):
-
-    1. Enqueue baseline (searched_clip_scale_organ defaults)
-    2. Univariate sweeps (one of clip / alpha / r_min / window / block varied)
-    3. Sparse 3-D geometry lattice (clip × alpha × r_min; bandit at baseline)
-    4. Bandit joint grid (window × block; geometry at baseline)
-
-    All points lie in the same 5-D `searched_clip_scale_organ` box used by TPE.
+    In this order, without duplicates:
+    1. the baseline
+    2. one parameter changed at a time
+    3. a coarse grid over clip, alpha and r_min
+    4. a grid over window and block size
     """
     budget = HEURISTIC_DEFAULT_N_TRIALS if max_trials is None else int(max_trials)
     if budget < 1:

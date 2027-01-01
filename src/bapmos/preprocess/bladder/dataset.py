@@ -1,11 +1,6 @@
-"""PFUS1 PyTorch dataset: PNG frames + rasterized `*_combined_mask.png`.
+"""PyTorch dataset for PFUS1 frames and their combined masks.
 
-Typical layout:
-  * images under `data/bladder/pfus1_raw/Pxxx/frame_yyy.png`
-  * masks under `data/bladder/pfus1/masks/combined_masks/{Pxxx}_{frame_yyy}_combined_mask.png`
-  * split lists under `data/bladder/pfus1/splits_*/{train,val,test}.txt`
-
-This module does not hook into `MultiOrganDataset` or prostate-case configs.
+Training uses MultiOrganDataset instead. This one is only for PFUS1.
 """
 
 from __future__ import annotations
@@ -56,16 +51,15 @@ def remap_mask_to_subset(mask: np.ndarray) -> np.ndarray:
 
 
 class PFUS1Dataset(Dataset):
-    """Required arguments (no implicit path defaults):
+    """PFUS1 frames and masks.
 
-        image_root: Directory containing `Pxxx/frame_yyy.png`.
-        mask_root: Directory containing flat `{patient}_{frame_stem}_combined_mask.png`.
-        split_file: Path to `train.txt` / `val.txt` / `test.txt` listing `Pxxx/frame_yyy`.
-        label_mode: `all` (8 foreground classes) or `subset_five` (5 classes).
-        return_rgb: If True, convert grayscale ultrasound to 3-channel uint8 (SAM-friendly).
+    image_root   has Pxxx/frame_yyy.png
+    mask_root    has Pxxx_frame_yyy_combined_mask.png
+    split_file   lines like Pxxx/frame_yyy
+    label_mode   all (8 classes) or subset_five (5 classes)
+    return_rgb   repeat the grey image to 3 channels for SAM
 
-    Tensor contract: `image` is unnormalized `uint8` (C×H×W); `mask` is `int64` (H×W).
-    Downstream code is expected to normalize / cast as needed.
+    The image is uint8 (C, H, W) and not normalised, the mask is int64 (H, W).
     """
 
     def __init__(

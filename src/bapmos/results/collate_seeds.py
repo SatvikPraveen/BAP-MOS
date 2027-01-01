@@ -1,29 +1,12 @@
-"""Ingest per-seed summary CSVs and build mean±std paper tables.
+"""Collect the test metrics of every seed and build the mean and std tables.
 
-Prostate pooled training evaluates case1 / case2 / simulation separately for
-clarity, then paper numbers are slice-weighted across those sites (same rule
-as `prostate_investigation` `compile_pooled_ptv`):
+Usually run through scripts/make_tables.py. Single steps:
 
-    pooled = mean over concatenated per-slice rows
-           = sum(site_mean × n_site) / sum(n_site)
-
-Examples::
-
-    # Preferred: ingest a full multi-site inference run (writes sites + pooled):
-    python -m bapmos.results.collate_seeds ingest-run \\
-      --corpus prostate --method box --run-name pooled_seed42 \\
-      --run-dir inference_output/prostate/pooled/box/box_pooled_seed42
-
-    # Or ingest one site summary at a time (pooled row added on build if sources
-    # point at per_slice_metrics.csv siblings):
-    python -m bapmos.results.collate_seeds ingest \\
-      --corpus prostate --method box --run-name pooled_seed42 \\
-      --site simulation --summary path/to/simulation/metrics/summary_metrics.csv
-
+    python -m bapmos.results.collate_seeds ingest-run --corpus prostate --method box --run-name pooled_seed42 --run-dir inference_output/prostate/pooled/box/box_pooled_seed42
     python -m bapmos.results.collate_seeds build --corpus prostate
-    # -> combined/prostate_pooled_mean_std.csv
-    # -> combined/prostate_pooled_ptv_mean_std.csv
-    # bladder: combined/bladder_pfus1_mean_std.csv + bladder_pfus1_bladder_mean_std.csv
+
+The prostate numbers are the mean over all slices of the three test sites together, so a site with
+more slices counts more.
 """
 
 from __future__ import annotations
@@ -239,12 +222,9 @@ def pool_organs_from_per_slice(
     run_name: str,
     seed: int,
 ) -> List[Dict[str, Any]]:
-    """Slice-weighted pool across sites (prostate_investigation `compile_pooled_ptv`).
+    """Mean per organ over the slices of all sites.
 
-    Loads `per_slice_metrics.csv` per site, keeps rows with `valid_boundary`,
-    concatenates, then takes the arithmetic mean per organ. Equivalent to
-    `sum(site_mean × n_site) / total_n` when each site mean is over its
-    valid-boundary slices.
+    Only slices with a valid boundary count, since MSD and HD95 do not exist for the others.
     """
     by_organ: Dict[str, List[Dict[str, str]]] = {}
     site_counts: Dict[str, int] = {}
@@ -319,11 +299,10 @@ def pool_organs_from_summary_weights(
     run_name: str,
     seed: int,
 ) -> List[Dict[str, Any]]:
-    """Fallback pool: weight each site summary mean by `n_slices`.
+    """Mean of the site means, weighted by the number of slices.
 
-    Prefer `pool_organs_from_per_slice` when per-slice CSVs exist; this matches
-    all-slice Dice weighting but may diverge from investigation for MSD/HD95
-    when `n_slices` ≠ `n_valid_boundary`.
+    Only used when per_slice_metrics.csv is missing. MSD and HD95 can differ a little from the real mean,
+    because n_slices also counts slices without a valid boundary.
     """
     buckets: Dict[str, List[Dict[str, Any]]] = {}
     for row in site_rows:
@@ -630,14 +609,10 @@ def build_corpus(
     method: Optional[str] = None,
     repo: Optional[Path] = None,
 ) -> List[Path]:
-    """Build paper tables under `combined/`.
+    """Write the two tables in combined/: all organs, and only the main organ.
 
-    Both corpora write exactly two CSVs (same strategy):
-      - `{corpus}_{dataset}_mean_std.csv` - all organs
-      - `{corpus}_{dataset}_{primary}_mean_std.csv` - primary organ only
-        (prostate: PTV -> `…_ptv_…`; bladder: Bladder -> `…_bladder_…`)
-
-    Prostate paper rows keep `site=pooled` only; bladder keeps `site=pfus1`.
+    The main organ is PTV for prostate and Bladder for bladder. The prostate tables only have the pooled
+    rows, not the single sites.
     """
     methods: List[str]
     if method:

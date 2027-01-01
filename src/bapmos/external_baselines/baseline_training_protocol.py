@@ -1,9 +1,6 @@
-"""Shared external-baseline training protocol (BAP-MOS production parity).
+"""Training settings shared by the baselines, the same as for BAP-MOS.
 
-Loss policy (see `bapmos.losses.loss_policy`):
-
-- BAP-MOS method (`bapmos.method`, SAM or MedSAM init): Kervadec-style.
-- External / multiorgan / legacy baselines: regional CE+Dice only.
+The one difference is the loss: CE + Dice here, CE + Dice + boundary for BAP-MOS.
 """
 
 from __future__ import annotations

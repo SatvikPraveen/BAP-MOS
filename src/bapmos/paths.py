@@ -205,21 +205,10 @@ def find_training_images_dir(dataset_root: Path) -> Path:
 
 
 def find_combined_masks_dir(dataset_root: Path) -> Path:
-    """Directory containing training multiclass files `*_combined_mask.png`.
+    """Folder with the *_combined_mask.png files used for training.
 
-    Only that exact suffix is matched; optional `combined_masks/combined_mask_preview/`
-    (per-slice QA PNG + PDF, rasterized at `bapmos.pdf_export.PDF_EXPORT_DPI`) is ignored by
-    training and by this discovery helper.
-
-    Matches the clinical bundle layout under legacy
-    `.../case1_real_data/data/masks/`:
-
-    - `masks/combined_masks/*_combined_mask.png` - multiclass training labels (used first)
-    - `masks/Bladder`, `PTV`, `Rectum`, `Urethra` - per-organ exports
-      (ignored by loaders; copy the whole `masks/` tree when migrating)
-
-    If `combined_masks` is missing, falls back to `masks/` when combined
-    PNGs live there directly.
+    masks/combined_masks if it exists, otherwise masks/ when the files are directly in it. The preview
+    images and the per-organ folders are not used for training.
     """
     candidates = [
         dataset_root / "masks" / "combined_masks",
@@ -287,21 +276,11 @@ def find_combined_masks_dir_with_repo_fallback(
     *,
     allow_test_output_fallback: bool = False,
 ) -> Path:
-    """Resolve `*_combined_mask.png` directory for `dataset_root`.
+    """Like find_combined_masks_dir, but also looks in other places if nothing is found there.
 
-    When `find_combined_masks_dir` finds masks under `dataset_root` (canonical
-    `masks/combined_masks` or `masks/`), that directory is returned - it is never
-    overridden by a larger pool under `test_output/` (which would mis-associate stems).
-
-    If that lookup fails, searches any `masks/**` tree under `dataset_root`, then
-    optionally `<repo_root>/test_output/<bundle>/<case>/masks/combined_masks` and the
-    same pattern under `<repo_root>/preprocessing/<bundle>/…` (largest pool wins).
-
-    Training loaders must use `find_combined_masks_dir` only. Set
-    `allow_test_output_fallback=True` only for QA utilities (e.g. stratified-split
-  generation when canonical masks are missing).
-
-    Raises `FileNotFoundError` if no multiclass masks exist anywhere.
+    Those are any other folder under masks/, preprocessing/, and test_output/ if
+    allow_test_output_fallback is set. The folder with the most masks is used. Only for checking masks,
+    never for training. Raises FileNotFoundError if there are none.
     """
     if repo_root is None:
         repo_root = project_root()
@@ -398,19 +377,11 @@ def resolve_under_project(path_like) -> Path:
 
 
 def resolve_model_checkpoint(path_like) -> Path:
-    """Resolve a foundation model weight under `BAPMOS/models/`.
+    """Path of the SAM or MedSAM weights under models/.
 
-    Expected files::
-
-        BAPMOS/models/sam_base/sam_vit_b_01ec64.pth
-        BAPMOS/models/medsam/medsam_vit_b.pth
-
-    If the local file is missing, optionally falls back to
-    `<BAP_MOS_RESEARCH_ROOT>/models/...` for legacy nested layouts.
-
-    Absolute paths from another machine that point into a `.../BAPMOS/models/...`
-    suffix are remapped onto this checkout's `models/` tree when the foreign
-    file is absent.
+    models/sam_base/sam_vit_b_01ec64.pth and models/medsam/medsam_vit_b.pth. If the file is not there,
+    <BAP_MOS_RESEARCH_ROOT>/models is tried. A path from another machine that ends in
+    BAPMOS/models/... is changed to this repository.
     """
     root = project_root().resolve()
 
@@ -521,7 +492,7 @@ _RUNS_BUNDLES = (
     "pfus1",
     "pfus1_advanced",
 )
-# Back-compat alias used in older call sites
+# old name
 _INTERNAL_RUNS_BUNDLES = _RUNS_BUNDLES
 
 
@@ -529,19 +500,10 @@ def inference_output_layout_root(
     data_root: str | Path,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """Top-level inference output directory for a dataset bundle.
+    """Folder for the test exports of a dataset.
 
-    BAP-MOS layout::
-
-        inference_output/prostate/pooled/
-        inference_output/bladder/pfus1/
-
-    Legacy clinical / simulation layout (unchanged)::
-
-        output/simulation/
-        output/real_data/case1/
-        output/real_data/case2/
-        output/pfus1/            # legacy alias; prefer inference_output/bladder/pfus1
+    inference_output/prostate/pooled and inference_output/bladder/pfus1. The older single-site datasets
+    use output/simulation and output/real_data/case1 or case2.
     """
     root = resolve_under_project(repo_root) if repo_root else project_root()
     tag = dataset_bundle_tag(str(data_root))
@@ -567,12 +529,9 @@ def model_rel_path_from_checkpoint(
     checkpoint: str | Path,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """Relative path under `runs/<bundle>/` for a trained run directory.
+    """Run folder relative to runs/<bundle>/.
 
-    Example::
-
-        runs/case_1/Optimization/box_point/box90_point10_20260516_205046/best_checkpoint.pth
-        -> Optimization/box_point/box90_point10_20260516_205046
+    runs/case_1/Optimization/box_point/<run>/best_checkpoint.pth -> Optimization/box_point/<run>
     """
     ckpt = resolve_under_project(checkpoint)
     root = resolve_under_project(repo_root) if repo_root else project_root()
@@ -611,13 +570,10 @@ _OPTIMIZATION_STRATEGY_METHOD_SLUGS: Dict[str, str] = {
 
 
 def method_slug_from_checkpoint_rel(rel: Path) -> str:
-    """Map `runs/<bundle>/...` relative path (without bundle) to a flat output method folder.
+    """Name of the method's output folder, from the run path inside runs/<bundle>/.
 
-    Examples::
-
-        Optimization/ucb1_global/run_name -> ucb1_global
-        ExternalBaselines/unet/run_name -> u_net
-        Baseline/run_name -> multiorgan_points | multiorgan_box (from checkpoint config when loaded)
+    Optimization/ucb1_global/<run> -> ucb1_global, ExternalBaselines/unet/<run> -> u_net.
+    Baseline/<run> gives multiorgan_points or multiorgan_box, depending on the config.
     """
     parts = rel.parts
     if not parts:
@@ -738,11 +694,9 @@ def inference_output_dir_for_checkpoint(
     layout_style: str = "method",
     method_slug: Optional[str] = None,
 ) -> Path:
-    """Canonical test output directory for an internal-bundle checkpoint.
+    """Folder for the test results of one checkpoint.
 
-    method (default for PTV workflows): `output/<layout>/<method_slug>/`
-
-    legacy: `output/<layout>/<runs-relative-path>/test/` (mirrors old runs tree).
+    method: output/<dataset>/<method>. legacy: output/<dataset>/<path inside runs>/test.
     """
     if layout_style == "legacy":
         layout = inference_output_layout_root(data_root, repo_root=repo_root)

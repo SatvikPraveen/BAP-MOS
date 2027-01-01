@@ -1,9 +1,7 @@
-"""Single source of truth for organ definitions (keys, class IDs, evaluator labels, colors).
+"""Organ names, class ids and colours for every dataset.
 
-Add a new clinical organ by appending one OrganDefinition to REAL_CLINICAL_ORGANS
-and updating training heads / num_classes if needed.
-
-Simulation (3 foreground classes, different ID order) lives in SIMULATION_THREE_ORGANS.
+To add a clinical organ, append an OrganDefinition to REAL_CLINICAL_ORGANS and update
+num_classes. The simulation has three organs in a different id order (SIMULATION_THREE_ORGANS).
 """
 
 from __future__ import annotations
@@ -30,7 +28,7 @@ class OrganDefinition:
 
 
 # --- Real clinical prostate-planning dataset (pooled / case1 / case2) ---
-# Class IDs must stay stable for existing masks on disk.
+# Do not change these ids, the saved masks use them.
 
 REAL_CLINICAL_ORGANS: Tuple[OrganDefinition, ...] = (
     OrganDefinition("bladder", 1, "Bladder", (0, 255, 255)),

@@ -1,16 +1,8 @@
-"""The grid on which every method is scored.
+"""Score every method at the size of the original annotation.
 
-Dice, MSD and HD95 are computed on the reference annotation's native grid, with
-the dataset's physical pixel spacing, for every method (BAP-MOS, SAM / MedSAM,
-U-Net, nnU-Net). A prediction made on a coarser grid -- the 256x256 SAM decoder
-output, the U-Net input size -- is brought to the reference grid by
-nearest-neighbour label upsampling. The reference itself is never resampled.
-
-This is what keeps millimetre distances meaningful and methods comparable: shrinking
-prediction and reference to a common square and then applying the native spacing
-reports distances at the wrong scale (by the resize factor, differently per axis
-when the frame is not square), and would rank methods on a grid none of them was
-annotated on.
+SAM predicts at 256 x 256 and U-Net at its input size, so predictions are enlarged with nearest
+neighbour first. The annotation is never resized. Scoring at 256 x 256 with the original pixel
+spacing would give wrong distances in mm.
 """
 
 from __future__ import annotations

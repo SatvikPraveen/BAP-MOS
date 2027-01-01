@@ -1,13 +1,7 @@
-"""Build `data/bladder/pfus1_advanced` from raw PFUS1 + existing pfus1 masks.
+"""Build data/bladder/pfus1_advanced: PFUS1 cropped to the ultrasound cone and padded to one size.
 
-Does not modify `data/bladder/pfus1`.
-
-Outputs:
-  - `images/Pxxx/frame_yyy.png` - letterboxed grayscale ultrasound
-  - `masks/combined_masks/Pxxx_frame_yyy_combined_mask.png` - warped labels
-  - `splits_patient_70_15_15_seed42/` - copied from pfus1 (same patient protocol)
-  - `preprocess_manifest.jsonl` - per-frame crop/letterbox metadata
-  - `reports/preprocess_stats.json` - size / crop summary
+Images and masks get the same crop, and the patient split is copied from pfus1.
+preprocess_manifest.jsonl has the crop of every frame. data/bladder/pfus1 is not changed.
 """
 
 from __future__ import annotations
@@ -62,12 +56,10 @@ def build_bundle(
     overwrite: bool,
     max_frames: int | None,
 ) -> Dict[str, Any]:
-    """Crop/letterbox every raw frame and warp its mask onto the same canvas, writing the bundle under `out_root`.
+    """Crop and pad every frame and its mask, and write the dataset to out_root.
 
-    Frames whose outputs already exist are skipped unless `overwrite`; the
-    rewritten `preprocess_manifest.jsonl` lists only frames processed in this
-    call. Also replaces the copied split folder and writes
-    `reports/preprocess_stats.json`. Returns the stats dict.
+    Existing frames are skipped unless overwrite is set. The manifest is written again and only lists
+    the frames of this call. Returns the size statistics.
     """
     images_out = out_root / "images"
     masks_out = out_root / "masks" / "combined_masks"

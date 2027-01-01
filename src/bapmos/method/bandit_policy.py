@@ -271,11 +271,9 @@ class PerOrganBanditPolicy:
 
 
 class GlobalBanditPolicy(PerOrganBanditPolicy):
-    """One UCB-Tuned bandit shared by every organ (global-selector ablation).
+    """One bandit shared by all organs (ablation).
 
-    Each block selects a single arm for all organs, and the committed reward is the
-    mean of the per-organ block rewards. Every organ key maps to the same bandit
-    object, so test-time prompting (highest Q) uses one arm for all organs.
+    Every organ gets the same prompt type, and the reward is the mean over the organs.
     """
 
     def __init__(
@@ -343,11 +341,10 @@ class GlobalBanditPolicy(PerOrganBanditPolicy):
 
 
 class FixedSchedulePolicy:
-    """Fixed prompt-mix schedule with no learning (fixed-ratio control).
+    """Prompt types drawn with fixed probabilities, no learning (control).
 
-    Each block draws one arm per organ with probabilities proportional to `weights`
-    (e.g. Box:Point:Both = 2:3:5). Rewards are ignored. Test-time prompting uses the
-    highest-weight arm, the convention of the legacy fixed-ratio runs.
+    weights can be 2:3:5 for box, point and both. Rewards are ignored. At test time the type with the
+    largest weight is used, as in the earlier fixed-ratio runs.
     """
 
     def __init__(
@@ -511,11 +508,9 @@ class BlockScheduler:
         return dict(arms)
 
     def register_batch(self, n_batches: int = 1) -> bool:
-        """Increment the in-block dataloader-step counter by `n_batches`.
+        """Count finished batches. Returns True at the end of a block.
 
-        Counts loader iterations, not samples. Passing `len(batch)` would treat
-        `block_size_batches` as a sample budget (wrong for `batch_size > 1`).
-        Returns True if the block just completed.
+        n_batches is batches, not images. Passing len(batch) would end blocks too early.
         """
         self.state.batches_in_block += int(n_batches)
         return self.state.batches_in_block >= self.block_size_batches

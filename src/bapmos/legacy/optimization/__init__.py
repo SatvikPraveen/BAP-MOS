@@ -1,7 +1,4 @@
-"""Historical prompt-strategy optimization (legacy ladder; not the main BAP-MOS path).
+"""Fixed-ratio and bandit-policy experiments from before BAP-MOS.
 
-Modules:
-- prompts: Prompt sampling strategies (box_point, three_way, UCB1)
-- metrics: Boundary-aware evaluation metrics (HD95, MSD, Dice, IoU)
-- configs: Experiment configuration files (YAML)
+prompts/ has the strategies (box_point, three_way, UCB1, epsilon), metrics/ has Dice, MSD and HD95.
 """

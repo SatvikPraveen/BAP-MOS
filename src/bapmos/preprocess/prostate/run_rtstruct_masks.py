@@ -1,26 +1,10 @@
-"""Batch preprocessing: MR DICOM -> PNG under `preprocessing/`, then RTSTRUCT -> masks.
+"""Convert the DICOM slices to PNG and export the masks, for one case or all.
 
-Maps each corpus to the layout expected by `bapmos.paths` dataset helpers:
+    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all
+    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case case1 --skip-dicom-png
 
-- case1 - MR+RS DICOM (`data/real_data/Case 1/Dicom` or another path from
-  `bapmos.preprocess.prostate.rtstruct_dicom_roots`) ->
-  `preprocessing/real_data/case1/case1_dicom_png/` and
-  `preprocessing/real_data/case1/masks/` (taxonomy clinical).
-- case2 - same pattern under Case 2 -> `preprocessing/real_data/case2/...` (clinical).
-- simulation - `data/simulation_data/dicom` (if present) -> `preprocessing/simulation_data/...`
-  (simulation).
-
-Stratified splits under `splits_stratified/` are never modified. Optional
-`--remove-legacy-splits-dir` deletes only `<dataset_root>/splits` if present.
-
-This is the canonical prostate mask-export entry point. After masks exist, run
-`python -m bapmos.preprocess.prostate.create_stratified_splits`, then build the pooled
-corpus with `python -m bapmos.preprocess.prostate` - see `docs/PREPROCESS.md`.
-
-Examples::
-
-    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case case1
-    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all --skip-dicom-png
+Splits are not touched, except that --remove-legacy-splits-dir deletes an old splits/ folder. Next
+steps: create_stratified_splits, then python -m bapmos.preprocess.prostate. See docs/PREPROCESS.md.
 """
 
 from __future__ import annotations
@@ -86,11 +70,9 @@ def run_one(
     slice_organ_presence_json: Optional[Path],
     use_slice_organ_presence_json: bool,
 ) -> None:
-    """Convert one case's MR DICOM to PNG (unless `skip_dicom_png`), then export RTSTRUCT masks.
+    """Convert and export one case.
 
-    Masks go to `<dataset_root>/masks`; `structures` is a comma-separated ROIName
-    filter. With `dry_run` the PNG step only prints its plan and `run_export` is
-    called with `dry_run=True`.
+    structures is a comma-separated list of structure names to export. With dry_run nothing is written.
     """
     _key, dataset_root, dicom_dir, png_dir, taxonomy = _resolve_case(case)
     if not skip_dicom_png:

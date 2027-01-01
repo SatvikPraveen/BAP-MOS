@@ -1,9 +1,6 @@
-"""PFUS1 dataset statistics: label frequency from JSON and rasterized mask audits.
+"""Statistics of PFUS1: how often each label occurs, and a check of the masks.
 
-Dice / MSD / HD95 helpers here are diagnostic only (tables, sanity checks).
-Canonical training/evaluation metrics use `bapmos.legacy.optimization.metrics`.
-
-This script does not train models or touch Case 1/2/Simulation pipelines.
+The Dice, MSD and HD95 functions here are only for these checks. Results use MetricsEvaluator.
 """
 
 from __future__ import annotations

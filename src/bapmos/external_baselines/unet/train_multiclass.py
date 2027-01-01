@@ -1,20 +1,10 @@
-"""Train a multiclass U-Net (`segmentation_models_pytorch`) on `MultiOrganDataset`.
+"""Train the U-Net baseline.
 
-Example:
+    python -m bapmos.external_baselines.unet.train_multiclass --data_root data/prostate/pooled --encoder resnet34
 
-    python -m bapmos.external_baselines.unet.train_multiclass \\
-        --data_root data/prostate/pooled \\
-        --encoder resnet34
-
-Checkpoints: `runs/ExternalBaselines/unet/<run_name>/` by default, or under
-`--run_root` (e.g. `runs/pfus1/ExternalBaselines/unet/`).
-
-Resume with `--resume path/to/last_checkpoint.pth` or `--resume auto` (requires
-`--run_name`). Optional `--max_epochs` / `--patience` override values stored in the
-checkpoint (useful when extending a run that already hit the original `max_epochs`).
-
-Optional test figures (same layout as multi-organ SAM baselines): pass
-`--save-test-visualizations` (and `--test-viz-*` to subsample).
+Runs go to runs/ExternalBaselines/unet/<run_name>/ unless --run_root is given. Resume with
+--resume auto and the same --run_name, or with the path of a last_checkpoint.pth. --max_epochs and
+--patience then replace the values in the checkpoint.
 """
 
 from __future__ import annotations
@@ -124,12 +114,10 @@ def _last_csv_epoch(path: Path) -> int:
 
 
 class UNetMultiOrganTrainer:
-    """Multiclass `smp.Unet` (ImageNet encoder) trainer on 256x256 resized slices.
+    """U-Net with an ImageNet encoder on slices resized to 256 x 256.
 
-    Adam at a flat LR (cosine annealing if `flat_lr` is false), regional CE+Dice loss,
-    gradient clipping at 1.0, and best-checkpoint selection / early stopping on the
-    configured validation MSD objective. Boundary metrics are computed on native-resolution
-    masks.
+    Adam, CE + Dice, gradients clipped at 1.0. The learning rate is constant, or cosine if flat_lr is
+    false. MSD and HD95 are computed at the original image size.
     """
 
     def __init__(self, config: dict):
@@ -406,12 +394,10 @@ class UNetMultiOrganTrainer:
                 csv.DictWriter(f, fieldnames=BASELINE_METRICS_CSV_FIELDS).writerow(self._pending_row)
 
     def _reconcile_after_resume(self, run_dir: Path, start_epoch: int) -> None:
-        """Make the run folder and the selection state agree with the resumed checkpoint.
+        """Bring the run folder in line with the checkpoint we resume from.
 
-        A checkpoint of the fixed trainer carries the committed selection state: the files of
-        its epoch are finished and checked against it. A legacy checkpoint (written before the
-        epoch's selection update) is one epoch stale; its best value and patience counter are
-        recomputed from `best_checkpoint.pth`, whose epoch is the last improving one.
+        Checkpoints normally hold the best value and patience counter of their epoch. Older ones were
+        written before that update, so for them both are worked out again from best_checkpoint.pth.
         """
         e = start_epoch - 1
         self.current_epoch = e
@@ -444,11 +430,10 @@ class UNetMultiOrganTrainer:
         )
 
     def train_loop(self, train_loader, val_loader, *, start_epoch: int = 0) -> None:
-        """Train from `start_epoch` to `max_epochs` with early stopping.
+        """Train until max_epochs or until early stopping.
 
-        Each epoch decides its selection state, commits it in `last_checkpoint.pth`, then
-        updates `best_checkpoint.pth` when the validation objective improved by at least
-        `min_delta`, appends a row to `metrics.csv` and logs to W&B.
+        last_checkpoint.pth is written first in every epoch, then best_checkpoint.pth if the validation score
+        improved by at least min_delta, then a row in metrics.csv.
         """
         run_dir = Path(self.cfg["run_dir"])
         run_dir.mkdir(parents=True, exist_ok=True)
@@ -731,11 +716,9 @@ def init_unet_wandb(
 
 
 def main() -> None:
-    """Train (or resume / test-only evaluate) the multiclass U-Net external baseline.
+    """Train, resume or only test the U-Net baseline.
 
-    Writes `config.json`, checkpoints and `metrics.csv` under
-    `<run_root>/unet/<run_name>/`; after training, exports test metrics for
-    `best_checkpoint.pth` unless the dataset has only per-site test splits.
+    After training, best_checkpoint.pth is tested, except for datasets that only have per-site test lists.
     """
     p = argparse.ArgumentParser(description="SMP U-Net multiclass baseline")
     p.add_argument("--data_root", type=str, default=None)

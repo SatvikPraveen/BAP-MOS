@@ -1,15 +1,9 @@
-"""Loss-mode policy for BAPMOS vs non-method paths.
+"""Which loss each method uses.
 
-BAP-MOS method (`bapmos.method` - Meta SAM or MedSAM init)::
+kervadec  BAP-MOS, with SAM or MedSAM weights: CE + Dice + boundary
+ce_dice   everything else: baselines, fixed prompts, ratios and policies
 
-    training.loss_mode = kervadec   # scheduled CE+Dice + boundary
-
-Everything else (external baselines, multiorgan SAM/MedSAM box/points,
-legacy fixed-ratio prompting `box` / `point` / `box_point` /
-`boxpoint_box_point`, legacy bandit policies, nnU-Net)::
-
-    training.loss_mode = ce_dice    # regional CE + mean foreground Dice
-    # nnU-Net keeps its own stock Dice+CE trainer loss
+nnU-Net keeps its own Dice + CE.
 """
 
 from __future__ import annotations
@@ -47,5 +41,5 @@ def force_non_method_ce_dice_loss(config: Dict[str, Any]) -> Dict[str, Any]:
     return config
 
 
-# Back-compat alias used by external_baselines / multiorgan entrypoints.
+# old name, still used by the baselines
 force_external_baseline_ce_dice_loss = force_non_method_ce_dice_loss

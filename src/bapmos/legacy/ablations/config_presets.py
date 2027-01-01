@@ -1,10 +1,6 @@
-"""Documentation-oriented presets for ablation studies (paper plan).
+"""Config keys to change for each ablation.
 
-These are not merged automatically into YAML; they list keys to edit when
-you copy a baseline config for an ablation sweep. Keeps the “what to
-sweep” matrix in code for grep-ability.
-
-See `docs/EXPERIMENT_LADDER.md`.
+Only a list to look up. Nothing here is merged into a config.
 """
 
 from __future__ import annotations

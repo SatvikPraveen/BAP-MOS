@@ -1,10 +1,4 @@
-"""Preprocessing entrypoints for prostate (pooled), bladder (PFUS1), and delineation QA.
+"""Preprocessing of the prostate and bladder data, and checks of the masks.
 
-Subpackages
------------
-- `bapmos.preprocess.prostate` - pooled corpus (`python -m bapmos.preprocess.prostate`)
-- `bapmos.preprocess.bladder` - PFUS1 convert / splits / verify
-- `bapmos.preprocess.delineation` - RTSTRUCT/RTPLAN overlays and organ-presence reports
-
-See `docs/PREPROCESS.md`.
+See docs/PREPROCESS.md.
 """

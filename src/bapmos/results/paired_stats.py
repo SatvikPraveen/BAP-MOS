@@ -1,21 +1,13 @@
-"""Paired per-slice comparison of two methods on the same test slices.
+"""Compare two methods slice by slice with the Wilcoxon signed-rank test.
 
-Each method is given as one or more export dirs (one per seed). Every export holds
-`metrics/per_slice_metrics.csv` directly or under `<site>/metrics/` (pooled
-prostate). Per (image_id, organ) the metric is averaged over the method's seeds, the two
-methods are paired on the slices both scored, and a two-sided Wilcoxon signed-rank test
-is run per organ and over all organs, with Holm correction across the organ tests.
+    python -m bapmos.results.paired_stats --a <exports of A> --a-name BAP-MOS --b <exports of B> --b-name Box-only --out paired.csv
 
-    python -m bapmos.results.paired_stats \\
-      --a inference_output/camera_ready/reference_seed42 ... --a-name BAP-MOS \\
-      --b inference_output/camera_ready/box_only_seed42 ... --b-name Box-only \\
-      --out results/camera_ready/paired_bapmos_vs_box_only.csv
+Give one export per seed; the seeds are averaged first. There is one two-sided test per organ, with
+Holm correction, and one over all organs. Slices where a method has no valid boundary are left out
+and counted in a_invalid and b_invalid.
 
-Slices from one cohort come from one volume and are correlated, so p-values are
-optimistic; report them with that caveat. On PFUS1, `--unit patient` first averages each
-patient's frames (image ids `P<id>_frame_<n>`), so the test pairs independent patients. Slice-organ pairs where either method has no
-valid boundary (e.g. an empty prediction) are not paired; their counts are reported as
-`a_invalid` / `b_invalid` so missed organs stay visible.
+Slices of one volume are correlated, so the p-values are too optimistic. On PFUS1, --unit patient
+averages the frames of each patient first.
 """
 
 from __future__ import annotations

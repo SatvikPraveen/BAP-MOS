@@ -1,14 +1,7 @@
-"""Naming helpers for training replicates (isolated run dirs + distinct training seeds).
+"""Run names of the three seeds.
 
-Convention (seed-true run names)::
-
-    primary  seed 42 -> `pooled_seed42`
-    rep2     seed 43 -> `pooled_seed43_rep2`
-    rep3     seed 44 -> `pooled_seed44_rep3`
-
-Same pattern for bladder: `pfus1_seed42` / `pfus1_seed43_rep2` / `pfus1_seed44_rep3`.
-
-See `docs/SEEDS.md`.
+seed 42 -> pooled_seed42, seed 43 -> pooled_seed43_rep2, seed 44 -> pooled_seed44_rep3
+The bladder runs are pfus1_seed42 and so on. See docs/SEEDS.md.
 """
 
 from __future__ import annotations

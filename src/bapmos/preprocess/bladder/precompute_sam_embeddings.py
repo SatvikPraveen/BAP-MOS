@@ -43,11 +43,9 @@ def _collect_jobs(
     split_names: Sequence[str],
     limit: int,
 ) -> List[Tuple[str, str, Path, str]]:
-    """Returns list of (split_name, sample_id_slash, image_path, stem_filename).
+    """List of (split, sample id, image path, output name) for all frames.
 
-    `stem_filename` is `P000_frame_000` used for flat `{stem}.pt` output.
-    Images are always read from `pfus1_image_root()` (raw tree); `data_root`
-    only supplies the split list files.
+    The images come from the raw PFUS1 folder. data_root is only used for the split lists.
     """
     splits_dir = data_root / splits_subdir
     img_root = pfus1_image_root()
@@ -96,11 +94,9 @@ def _load_existing_meta(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Encode every frame in the selected split lists with a frozen SAM image encoder.
+    """Run the SAM image encoder on every frame and save one .pt file each.
 
-    Writes one `{Pxxx_frame_yyy}.pt` per frame (`image_embedding`, `original_size`,
-    `input_size`, checkpoint basename) plus `manifest.csv` and `manifest.json`
-    under `--output_dir`. Existing `.pt` files are kept unless `--overwrite`.
+    Also writes manifest.csv and manifest.json. Existing files are kept unless --overwrite is given.
     """
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     p = argparse.ArgumentParser(

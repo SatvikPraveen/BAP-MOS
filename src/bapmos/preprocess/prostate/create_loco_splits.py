@@ -1,22 +1,14 @@
-"""Leave-one-cohort-out (LOCO) splits for the pooled prostate corpus.
-
-The pooled stratified split is slice-level, so neighbouring slices of one volume can
-fall in train and test. LOCO holds out one clinical cohort entirely::
-
-    test  = every slice of the held-out cohort (its train + val + test lists)
-    train = train ∪ test of the remaining cohorts
-    val   = val of the remaining cohorts
-
-Only clinical cohorts are held out; the simulation phantom always stays in training.
-Writes `<pooled>/splits_loco/heldout_<cohort>/{train,val,test}.txt` plus
-`manifest.json` (counts and sha256 of every list). Trainers use it through
-`common.splits_subdir: splits_loco/heldout_<cohort>`; test export then scores the
-held-out cohort under `<output_dir>/<cohort>/`.
-
-Run once, before any LOCO training job::
+"""Leave-one-cohort-out splits of the pooled prostate data.
 
     python -m bapmos.preprocess.prostate.create_loco_splits
-    python -m bapmos.preprocess.prostate.create_loco_splits --check   # verify only
+    python -m bapmos.preprocess.prostate.create_loco_splits --check
+
+In the normal split, neighbouring slices of one volume can be in train and test. Here one clinical
+case is left out completely: all its slices are the test set, and the other cohorts are used for
+training (train + test) and validation. The simulation is always in training.
+
+Writes splits_loco/heldout_<cohort>/ and a manifest with checksums, which --check compares. To train
+on it, set common.splits_subdir to splits_loco/heldout_<cohort>.
 """
 
 from __future__ import annotations

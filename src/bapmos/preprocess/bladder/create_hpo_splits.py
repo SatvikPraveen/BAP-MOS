@@ -1,17 +1,10 @@
-"""Patient-level train / val lists for the PFUS1 outer-loop (TPE) search.
-
-The search runs on a subset carved from the training patients of the parent split
-(`splits_patient_70_15_15_seed42`), so the parent validation and test patients stay
-untouched for the final runs and evaluation.
-
-Defaults reproduce the paper's search split `splits_hpo_tpe_patient_seed4242_p20`:
-  * 20% of the 77 training patients form the search cohort (seed 4242);
-  * 20% of that cohort is search validation, the rest search training (seed 4243);
-  * all frames of a patient stay on one side (no patient leakage).
-
-Usage (from the repository root)::
+"""Smaller train / val split of PFUS1 for the hyperparameter search.
 
     python -m bapmos.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
+
+Uses 20% of the 77 training patients (seed 4242), and 20% of those for validation (seed 4243). All
+frames of a patient stay together. The validation and test patients of the main split are not used.
+The defaults give the split of the paper, splits_hpo_tpe_patient_seed4242_p20.
 """
 
 from __future__ import annotations

@@ -1,18 +1,7 @@
-"""Dataset taxonomy for baseline SAM training (multi-organ and single-organ).
+"""Organs, class ids and split folder of each dataset, for the baseline trainers.
 
-Canonical training corpora live under `BAPMOS/data/`::
-
-    data/prostate/pooled/          # pooled clinical (4 organs)
-    data/prostate/case1|case2/     # single-site clinical
-    data/prostate/simulation/      # simulation (3 organs)
-    data/bladder/pfus1/            # PFUS1 (8 organs)
-
-Split folders default to `splits_stratified` (prostate) or
-`splits_patient_70_15_15_seed42` (PFUS1). Optional parent-layout fallbacks
-may also resolve legacy `preprocessing/` paths via `bapmos.paths`.
-
-Background-only *slices* are excluded from stratified splits; class 0 (background
-pixels) remains in multiclass masks for every structure-containing slice.
+Prostate (pooled, case1, case2) has 4 organs, the simulation 3 and PFUS1 8. Splits are in
+splits_stratified for prostate and splits_patient_70_15_15_seed42 for PFUS1.
 """
 
 from __future__ import annotations
@@ -87,7 +76,7 @@ def resolve_training_data_root_path(data_root) -> Path:
 
 
 def is_simulation_training_root(data_root) -> bool:
-    """True when `data_root` resolves to the canonical simulation bundle."""
+    """True if data_root is the simulation dataset."""
     return resolve_training_data_root_path(data_root) == simulation_dataset_dir().resolve()
 
 
@@ -101,7 +90,7 @@ def is_real_clinical_training_root(data_root) -> bool:
 
 
 def default_splits_subdir(data_root) -> str:
-    """Default split folder name for a canonical training `data_root`."""
+    """Name of the split folder in data_root."""
     if is_pfus1_training_root(data_root) or is_pfus1_advanced_training_root(data_root):
         return PFUS1_SPLITS_SUBDIR
     return "splits_stratified"

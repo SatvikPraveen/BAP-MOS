@@ -55,3 +55,6 @@ The MedSAM baseline records `medsam_missing_keys`, `medsam_unexpected_keys` and
 Relative model paths in configs and CLI flags resolve under `models/`. Fine-tuned checkpoints
 (`best_checkpoint.pth`, `last_checkpoint.pth`) are written under `runs/`, and test exports under
 `inference_output/` ([`RUNTIME_LAYOUT.md`](RUNTIME_LAYOUT.md)).
+
+Loading a `.pth` checkpoint can run code that is stored inside it (they are Python pickles), so only
+open checkpoints you trained yourself or trust.

@@ -39,11 +39,9 @@ def _keep_hpo_checkpoints() -> bool:
 
 
 def delete_trial_checkpoints(run_dir: Path) -> int:
-    """Delete SAM checkpoints for a completed outer-loop (search) trial.
+    """Delete the checkpoints of a finished search trial to save disk space.
 
-    Called only after the objective score is read from `metrics.csv` and
-    stored on the Optuna trial - the checkpoint has no further use for search.
-    Inner-loop / production training never calls this.
+    Only called after its score is stored in the study. Final training runs never call this.
     """
     run_dir = Path(run_dir)
     removed = 0

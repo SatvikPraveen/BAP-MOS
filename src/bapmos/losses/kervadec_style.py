@@ -1,9 +1,9 @@
-"""Kervadec-style scheduled decoder loss (Eq. 7):
+"""Loss of BAP-MOS (Eq. 7):
 
-    L_total = α(t) [L_CE + (1/O) Σ_o L_Dice_o] + (1 - α(t)) L_BL
+    L = alpha(t) [L_CE + mean organ L_Dice] + (1 - alpha(t)) L_BL
 
-Boundary loss follows Kervadec et al., MICCAI 2019 / LIVIAETS boundary-loss:
-signed distance map φ_G × softmax probability (SurfaceLoss / BoundaryLoss).
+L_BL is the boundary loss of Kervadec et al. (MICCAI 2019): signed distance map of the ground truth
+times the softmax probability.
 """
 
 from __future__ import annotations
@@ -102,15 +102,10 @@ def batch_multiclass_distance_maps(
 
 
 class BoundaryDistMapCache:
-    """Cache signed φ_G maps for fixed GT labels (LIVIAETS-style precompute).
+    """Keeps the distance maps of the ground-truth masks.
 
-    Trainers resize masks to a fixed decoder resolution (e.g. 256×256) with
-    nearest-neighbor; the same sample therefore yields the same φ_G every epoch.
-    distance_transform_edt runs on the CPU, so the maps are cached.
-
-    Entries are LRU-bounded (`max_entries`) so host RAM cannot grow without limit
-    across large datasets or multi-fold jobs. Call `clear()` at fold boundaries
-    when you want a hard reset.
+    They are the same in every epoch and slow to compute (distance_transform_edt runs on the CPU).
+    The oldest are dropped after max_entries so memory does not keep growing.
     """
 
     def __init__(self, num_classes: int, *, max_entries: int = 20_000) -> None:
@@ -239,13 +234,10 @@ def boundary_loss(
     *,
     dist_maps: Optional[Union[torch.Tensor, np.ndarray]] = None,
 ) -> torch.Tensor:
-    """Mean boundary loss over batch and foreground classes (LIVIAETS SurfaceLoss).
+    """Mean of distance map times probability over the batch and the foreground classes.
 
-    L_BL = mean_{b,k∈fg,x,y}[ φ_G(b,k,x,y) · s_θ(b,k,x,y) ]
-
-    Prefer passing precomputed `dist_maps` `(B, C, H, W)` or `(C, H, W)`
-    (signed φ_G). If omitted, maps are built from `gt_multi` on CPU once per call.
-    Empty classes contribute zeros so the mean denominator stays fixed.
+    dist_maps is (B, C, H, W) or (C, H, W). Without it the maps are computed from gt_multi, which is
+    slow. Classes that are not in the slice count as zero.
     """
     global _ONLINE_DIST_MAP_WARNED
 

@@ -1,17 +1,10 @@
-"""Collate camera-ready exports into mean ± std tables (uses `bapmos.results.collate_seeds`).
+"""Mean and std tables of the camera-ready experiments.
 
-Walks `inference_output/camera_ready/<group>/<run_name>/` and ingests every finished export
-(`sites.json` for pooled TRUS, `metrics/summary_metrics.csv` for PFUS1) under a method id
-derived from its folder, then builds the same tables as the paper's collation: slice-weighted
-pooling across TRUS sites, then mean ± std over seeds 42/43/44.
+    python -m bapmos.results.camera_ready_tables --out <folder outside the repository>
 
-Method ids: `<group>` for single-method groups (`unet`, `medsam`, `nnunet` …, plus
-the dataset tag in the run name, e.g. `unet_pooled`), and `<group>_<variant>` otherwise
-(`suite_global`, `noise10_reference`, `table1_multi_box_full`).
-
-    python -m bapmos.results.camera_ready_tables --out <dir outside the repo>
-
-Output goes to `<out>/results/<corpus>/...` so the repository's `results/` stays as is.
+Reads every finished export in inference_output/camera_ready/<group>/<run_name>/ and builds the tables
+with collate_seeds. The method name is the group plus the variant, such as suite_global or
+unet_pooled. Tables go to <out>/results/, so results/ here is not changed.
 """
 
 from __future__ import annotations

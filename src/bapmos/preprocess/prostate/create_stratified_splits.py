@@ -1,42 +1,14 @@
-"""Create anatomically stratified train/val/test splits for BAP-MOS datasets.
+"""Train / val / test splits of the prostate slices.
 
-Canonical split RNG: `STRATIFICATION_SEED` (default **42**). Training configs
-use `common.seed: 42` for PyTorch/DataLoader; that is separate from but
-consistent with this stratification seed.
-
-Dataset roots (use `--dataset` aliases or explicit paths):
-
-    simulation  ->  preprocessing/simulation_data
-    case_1      ->  preprocessing/real_data/case1
-    case_2      ->  preprocessing/real_data/case2
-
-Each root should contain slice PNGs under `images/` or `*_dicom_png/`.
-Multiclass `*_combined_mask.png` must live under `<dataset_root>/masks/combined_masks/`
-for final split generation (default `--canonical-masks-only`). Use
-`--allow-mask-fallback` only during mask-export development (rescues from
-`test_output/` or alternate `preprocessing/<bundle>/` trees - never for training).
-
-Then this script writes `splits_stratified/` with train/val/test lists.
-
-Background-only slices (combined mask has no organ class pixels) are **excluded from the
-stratified pool by default** (`--exclude-background`, the default). Use
-`--include-background-only` only if you intentionally want those slices in splits.
-
-Writes under `<dataset_root>/splits_stratified/` (does not touch `splits/`):
-
-    train.txt, val.txt, test.txt
-    split_summary.json, split_summary.txt
-    stratification_report.json, stratification_report.txt  (duplicate of summary)
-
-Also copies summaries into `data/prostate/stratified_splits/<case_id>/`.
-
-Usage::
-
-    python -m bapmos.preprocess.prostate.create_stratified_splits --dataset simulation --seed 42
+    python -m bapmos.preprocess.prostate.create_stratified_splits --all --seed 42
     python -m bapmos.preprocess.prostate.create_stratified_splits --dataset case_1 --seed 42
-    python -m bapmos.preprocess.prostate.create_stratified_splits --dataset case_2 --seed 42 --exclude-background
-    python -m bapmos.preprocess.prostate.create_stratified_splits --all --seed 42 --exclude-background
-    python -m bapmos.preprocess.prostate.create_stratified_splits --all --seed 42   # default: canonical masks only
+
+Slices are grouped by the organs they contain and every group is split, so each split has the same
+mix. Slices without any organ are left out unless --include-background-only is given.
+
+Needs masks/combined_masks in the dataset folder. Writes the lists and a summary to
+splits_stratified/, with a copy of the summary in data/prostate/stratified_splits/.
+--allow-mask-fallback also looks for masks elsewhere; do not use it for training splits.
 """
 
 from __future__ import annotations
@@ -242,11 +214,9 @@ def rebalance_organ_coverage(
     file_to_pattern: Dict[str, Tuple[bool, ...]],
     rng: random.Random,
 ) -> List[str]:
-    """Ensure each organ that appears anywhere in train∪val∪test appears in
-    train and test (mandatory), and in val when donors allow.
+    """Move slices so that every organ is in train and test, and in val if there are enough slices.
 
-    Val coverage is not guaranteed if there are too few donor slices after
-    filling train/test; failures are recorded in the returned notes.
+    Organs that could not be added to val are listed in the returned notes.
     """
     notes: List[str] = []
     B = {"train": bucketed_train, "val": bucketed_val, "test": bucketed_test}
@@ -353,14 +323,10 @@ def stratify(
     *,
     canonical_masks_only: bool = True,
 ) -> Dict[str, Any]:
-    """Split slices into train/val/test stratified by organ-combination pattern.
+    """Group the slices by the organs they contain, split every group and write the lists.
 
-    Each slice is bucketed by which organs its combined mask contains; every bucket is
-    split with `split_bucket`, then `rebalance_organ_coverage` moves slices
-    so each organ appears in train and test (and val when possible). Slices without a
-    combined mask are skipped; background-only slices are excluded when
-    `exclude_background_only`. Writes `{train,val,test}.txt`, `split_summary.*`
-    and `stratification_report.*` to `out_dir` and returns the summary dict.
+    Slices without a mask are skipped, and slices without organs too if exclude_background_only is set.
+    Returns the summary.
     """
     rng = random.Random(seed)
     if canonical_masks_only:

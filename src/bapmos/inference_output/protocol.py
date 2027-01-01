@@ -1,16 +1,7 @@
-"""Public inference-output protocol (seed isolation + panel export).
+"""Which runs are exported and how many images they save.
 
-Rules
------
-1. Training checkpoints live under isolated `runs/.../<run_name>/` folders
-   (one folder per seed: `*_seed42`, `*_seed43_rep2`, `*_seed44_rep3`).
-2. Stratified `inference_output/` (and canonical flat `output/` mirrors) are
-   written for the primary seed-42 run only.
-3. Overlay / difference panels: PNG and PDF are separate matplotlib `savefig`
-   calls from in-memory RGB (never PNG->PDF wrap), both at `PDF_EXPORT_DPI` (350).
-4. Disk images (prediction PNGs + overlay / difference PNG+PDF) for the first
-   `DEFAULT_VIZ_PDF_MAX` (10) evaluated slices only - same stems across methods
-   when loaders share order. Metrics still cover the full test split.
+Only the seed 42 run is exported unless forced. Predictions and panels are saved for the first
+DEFAULT_VIZ_PDF_MAX (10) test slices, the same ones for every method. Metrics use the full test split.
 """
 
 from __future__ import annotations
@@ -39,11 +30,9 @@ def is_primary_inference_seed_run(
     run_name: Optional[str] = None,
     cfg: Optional[Mapping[str, Any]] = None,
 ) -> bool:
-    """Return True only for the primary seed-42 run (not `*_rep2` / `*_rep3`).
+    """True for the seed 42 run, False for *_rep2 and *_rep3.
 
-    Requires training seed **42**. If both `experiment_seed` and an embedded
-    `seedN` in `run_name` are present, they must agree (no `seed42` name
-    with training seed 43).
+    If the run name contains a seed it has to match experiment_seed.
     """
     if cfg is not None:
         if experiment_seed is None and cfg.get("experiment_seed") is not None:
@@ -106,11 +95,9 @@ def export_viz_protocol_kwargs(
     *,
     viz_pdf_max: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Kwargs for `export_stratified_test_bundle`: first-N images + PDF, DPI=350.
+    """Image settings for export_stratified_test_bundle.
 
-    `viz_pdf_max` (default `DEFAULT_VIZ_PDF_MAX`) caps prediction PNGs,
-    overlay/difference PNGs, and PDFs to the same first-N loader-order slices.
-    Pass a larger value (or `0` via CLI only if wired) when you need more panels.
+    viz_pdf_max limits predictions, panels and PDFs to the same first slices.
     """
     n = DEFAULT_VIZ_PDF_MAX if viz_pdf_max is None else int(viz_pdf_max)
     return {

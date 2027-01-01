@@ -12,8 +12,9 @@ class UCBTunedBandit:
 
     UCB(a) = Q(a) + sqrt(ln(t) / N(a) * min(1/4, V(a)))
 
-    Rewards are kept in [0, 1] because the 1/4 bound assumes it. The UCB1 and epsilon bandits
-    use the negative MSD instead, so their rewards are not comparable with these."""
+    The 1/4 assumes rewards in [0, 1]. The UCB1 and epsilon bandits use the negative MSD, so their
+    rewards cannot be compared with these.
+    """
     
     def __init__(
         self,

@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""Plot outer-loop study diagnostics: objective convergence and hyperparameter trends.
-
-Figures go to the suite's report folder (see `convergence_report.default_report_output_dir`).
-The usual entry point is `python -m bapmos.hpo.study_runner plot-report`.
-
-Usage (repository root)::
+"""Plots of one search: best score so far and how each parameter behaves.
 
     python -m bapmos.hpo.plot_hpo_study --hpo-suite bapmos_bo --dataset pooled
-    python -m bapmos.hpo.plot_hpo_study --hpo-suite bapmos_bo_medsam --dataset pfus1
+
+Usually called through python -m bapmos.hpo.study_runner plot-report.
 """
 
 from __future__ import annotations

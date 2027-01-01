@@ -1,12 +1,7 @@
-"""Fine-tuning scope for the fixed-prompt SAM trainers (decoder-only vs full model).
+"""Train only the mask decoder, or all of SAM (Table I).
 
-`decoder` (default, the paper's protocol): image and prompt encoders frozen, mask decoder
-trained. `full`: every SAM ViT-B parameter is trained, which is the "Full Model" arm of the
-decoder-only vs full-model comparison (Table I).
-
-Checkpoints store `model_state = {"mask_decoder": ...}` for `decoder` and additionally
-`image_encoder` / `prompt_encoder` for `full`; `load_sam_model_state` restores
-whichever parts are present, so decoder-only checkpoints load unchanged.
+decoder is the default and what the paper uses. full also trains the image and prompt encoders, and
+their weights are then in the checkpoint too. load_sam_model_state loads whatever is there.
 """
 
 from __future__ import annotations

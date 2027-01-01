@@ -1,8 +1,6 @@
-"""Stratified test export for legacy optimization checkpoints (ratios, policies).
+"""Test export of the fixed-ratio and policy experiments.
 
-Uses `OptimizationInference` with the standard `export_stratified_test_bundle`
-layout (per-site under pooled prostate). Primary seed-42 only unless
-`--force-inference-output`.
+Same layout as every other method. Only seed 42 is exported unless --force-inference-output is given.
 """
 
 from __future__ import annotations
@@ -34,11 +32,10 @@ def run_legacy_optimization_test_export(
     force_inference_output: bool = False,
     device: str = "cuda",
 ) -> None:
-    """Run a legacy optimization checkpoint on every test split and write the stratified test bundle.
+    """Predict the test split with one checkpoint and write the export to output_dir.
 
-    Pooled prostate roots get one subfolder per test site plus `sites.json`;
-    other roots write directly into `output_dir`. Refuses non-primary-seed
-    runs unless `force_inference_output` is set.
+    Pooled prostate gets one folder per test site and a sites.json. Seeds other than 42 need
+    force_inference_output.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent

@@ -1,4 +1,4 @@
-"""Log train/val MSD/HD95 to W&B during nnU-Net training (BAP-MOS / U-Net parity)."""
+"""Log MSD and HD95 to W&B while nnU-Net trains, like the other methods do."""
 
 from __future__ import annotations
 
@@ -23,11 +23,10 @@ from bapmos.external_baselines.nnunet2d.export_nnunet_dataset import dataset_fol
 
 
 def extend_ddp_timeout_for_boundary_eval(*, seconds: int | None = None) -> None:
-    """Raise NCCL process-group timeout so rank-0 boundary infer can finish.
+    """Raise the process-group timeout while rank 0 scores the validation set.
 
-    Default PG timeout is ~10 minutes. Val-only sliding-window on ~2k PFUS1 cases
-    routinely exceeds that; `dist.barrier()` then times out even when ranks are
-    correctly waiting. Call on every rank after `init_process_group`.
+    The default is about 10 minutes, and about 2000 PFUS1 slices take longer, so the other ranks would
+    time out at the barrier. Call it on every rank after init_process_group.
     """
     try:
         import torch.distributed as dist
@@ -85,11 +84,10 @@ def _env_truthy(name: str, *, default: str = "0") -> bool:
 
 
 def _boundary_val_only() -> bool:
-    """When true, skip train-cohort sliding-window infer each epoch (val still runs).
+    """True if only the validation slices are scored after each epoch (the default).
 
-    Default on: full train+val (~12k PFUS1 cases) writing PNGs every epoch is
-    prohibitively slow and quota-hostile. Opt into train+val with
-    `NNUNET_BOUNDARY_VAL_ONLY=0`.
+    Scoring the training slices too is about 12000 PFUS1 images per epoch. Set
+    NNUNET_BOUNDARY_VAL_ONLY=0 to do it anyway.
     """
     return _env_truthy("NNUNET_BOUNDARY_VAL_ONLY", default="1")
 

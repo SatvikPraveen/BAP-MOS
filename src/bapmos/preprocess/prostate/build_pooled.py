@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Build pooled prostate training corpus under `data/prostate/pooled`.
+"""Build data/prostate/pooled from the simulation and the two clinical cases.
 
-Policy (Option 1):
-  train = sim_train ∪ case1_train ∪ case2_train
-  val   = sim_val ∪ case1_val ∪ case2_val
-  test  = unchanged per-site lists under `site_tests/<site>/test.txt`
-
-Simulation slices are resampled to clinical spacing and masks remapped to the
-clinical four-organ taxonomy (sim rectum/bladder/ptv1 -> clinical rectum/bladder/ptv).
-Clinical cohorts are linked (symlink) into the pool; simulation assets are materialized.
+The train lists are joined and so are the val lists. The test lists stay separate, in
+site_tests/<site>/test.txt. Simulation slices are resampled to the clinical pixel spacing and get
+the clinical class ids. Clinical slices are only linked.
 """
 
 from __future__ import annotations
@@ -218,15 +213,10 @@ def build_pooled(
     force: bool = False,
     out_root: Path | None = None,
 ) -> Path:
-    """Build the pooled prostate corpus and return its root.
+    """Build the pooled dataset and return its folder.
 
-    Simulation slices are resampled to clinical spacing (linear for images, nearest for
-    masks) and remapped to clinical class IDs; clinical slices are symlinked (or copied
-    when `use_symlinks` is False). Writes `images/`, `masks/combined_masks/`,
-    `splits_stratified/{train,val}.txt` (concatenated across cohorts) and
-    `split_summary.json`, `site_tests/<cohort>/test.txt`, `spacing_contract.json`
-    and `manifest.json`. `force` deletes `out_root` first; otherwise existing
-    files are kept.
+    Images are resampled linearly, masks with nearest neighbour. use_symlinks=False copies the clinical
+    slices instead of linking them. force deletes out_root first, otherwise existing files are kept.
     """
     out_root = Path(out_root) if out_root is not None else pooled_prostate_dataset_dir()
     if force and out_root.exists():

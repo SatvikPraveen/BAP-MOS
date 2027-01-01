@@ -1,10 +1,7 @@
-"""Scale-aware prompt *geometry* for PFUS1-advanced experiments.
+"""Ring width and box margin that depend on the image or organ size.
 
-The RNG (`stable_rng_from_id(sample_id, seed + epoch)`) is unchanged - only the
-sampling *rules* (ring width, box margin) adapt to image or organ scale.
-
-Canonical `configs/pfus1` uses fixed `ring_width: 20` and is not affected unless
-`ring_width_mode` / `box_margin_mode` are set explicitly in that config.
+Only used when ring_width_mode or box_margin_mode is set in the config. The random numbers are the
+same as with a fixed ring.
 """
 
 from __future__ import annotations
@@ -34,12 +31,13 @@ def resolve_ring_width(
     image_hw: Optional[Tuple[int, int]] = None,
     organ_area_px: Optional[int] = None,
 ) -> int:
-    """Resolve a single ring width (image-level or organ-level modes).
+    """Ring width in pixels.
 
-    Modes (`ring_width_mode`):
-      - `fixed`: `ring_width` pixels
-      - `scale_image`: `max(ring_width_min, round(ring_width_image_frac * min(H, W)))`
-      - `scale_organ`: `max(ring_width_min, round(ring_width_organ_frac * sqrt(area)))`
+    fixed        ring_width
+    scale_image  ring_width_image_frac * min(H, W)
+    scale_organ  ring_width_organ_frac * sqrt(area)
+
+    The last two are rounded and at least ring_width_min.
     """
     mode = str(cfg.get("ring_width_mode", "fixed")).lower()
     if mode == "fixed":

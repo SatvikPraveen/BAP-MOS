@@ -1,6 +1,4 @@
-"""Verify PFUS1 JSON label -> class ID order matches `bapmos.data.organ_registry` and `constants`.
-
-Run from repo root::
+"""Check that the PFUS1 class ids are the same everywhere in the code.
 
     python -m bapmos.preprocess.bladder.verify_label_registry
 """

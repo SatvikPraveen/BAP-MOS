@@ -1,16 +1,10 @@
-"""Per-organ learned prompt preferences from BAP-MOS checkpoints.
+"""Which prompt type each organ's bandit preferred, from the checkpoints.
 
-Reads `bandit_state` from each run's `best_checkpoint.pth` (the state used for
-test-time prompting) and writes one row per (run, organ, arm) with the pull count N_a,
-the windowed mean reward Q_a, the selection share and whether the arm is the test-time
-choice (highest Q_a). A second table gives mean ± std over runs per (organ, arm).
+    python -m bapmos.results.bandit_preferences --runs runs/prostate/bapmos/inner_loop/tpe/pooled_seed42 ... --out results/camera_ready/bandit_preferences
 
-    python -m bapmos.results.bandit_preferences \\
-      --runs runs/prostate/bapmos/inner_loop/tpe/pooled_seed42 ... \\
-      --out results/camera_ready/bandit_preferences
-
-Organs whose arms all have N_a = 0 never received a probe reward; they are flagged
-`never_rewarded` because their test-time arm falls back to the first arm (box).
+Reads the bandit state of best_checkpoint.pth. One table has N, Q and the share of every arm per run,
+the other the mean and std over the runs. never_rewarded marks organs that never got a reward; they
+use box at test time because it is the first arm.
 """
 
 from __future__ import annotations

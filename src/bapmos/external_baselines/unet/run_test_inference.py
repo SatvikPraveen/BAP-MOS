@@ -40,11 +40,9 @@ def run_unet_test_export(
     force_inference_output: bool = False,
     device: str = "cuda",
 ) -> None:
-    """Export stratified test-split predictions and panels for a U-Net checkpoint.
+    """Predict the test split with one checkpoint and write the export to output_dir.
 
-    Rebuilds `UNetMultiOrganTrainer` from the run config, loads `model_state` and writes
-    per-site results under `output_dir`. Refuses non-primary-seed runs unless
-    `force_inference_output`.
+    Seeds other than 42 need force_inference_output.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent

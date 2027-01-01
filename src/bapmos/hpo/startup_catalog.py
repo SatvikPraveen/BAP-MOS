@@ -178,11 +178,10 @@ def load_or_create_startup_catalog(
     n_startup: int | None = None,
     seed: int = STARTUP_CATALOG_SEED,
 ) -> tuple[List[Dict[str, Any]], Path]:
-    """Return the study's startup catalog and its CSV path.
+    """Startup settings of a study and the path of their CSV.
 
-    The CSV next to the study DB is authoritative once written, so re-initialising a
-    study re-enqueues exactly the same configs; it is generated (and written) only
-    when absent.
+    They are generated once. After that the CSV next to the study is read, so a study that is set up
+    again gets the same settings.
     """
     cat_path = startup_catalog_path(paths, dataset)
     if cat_path.is_file():
@@ -274,11 +273,9 @@ def startup_workers_needed(
     *,
     slurm_tpe_workers: int = 0,
 ) -> int:
-    """How many Slurm workers to submit for startup phase.
+    """Number of Slurm workers to submit for the startup trials.
 
-    Counts catalog configs still missing a successful COMPLETE trial. Also
-    submits workers to drain WAITING/RUNNING startup trials when no Slurm job
-    is already assigned (WAITING alone does not execute).
+    Counts settings without a finished trial, and waiting or running trials that no job is working on.
     """
     from optuna.trial import TrialState
 

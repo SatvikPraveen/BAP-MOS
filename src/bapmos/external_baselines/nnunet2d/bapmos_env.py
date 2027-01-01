@@ -17,16 +17,10 @@ def resolve_bapmos_data_root() -> Optional[str]:
 
 
 def resolve_boundary_tmpdir() -> str:
-    """Scratch root for epoch boundary prediction PNGs (not home / not tiny node /tmp).
+    """Temporary folder for the predictions that are scored after each epoch.
 
-    Layout (preferred)::
-
-        $NNUNET_BOUNDARY_TMPDIR/<run_or_seed>/   # set per seed by the job launcher
-        or $BAP_MOS_EXPORTS_ROOT/../tmp/nnunet_boundary/<run_or_seed>/
-
-    When `NNUNET_BOUNDARY_TMPDIR` already points at a seed-specific directory,
-    that path is used as-is. Otherwise we append `RUN_NAME` / `SEED` so
-    concurrent seeds never share the same scratch folder.
+    NNUNET_BOUNDARY_TMPDIR if set, otherwise tmp/nnunet_boundary next to the exports. The run name or
+    seed is added when it is not already in the path, so seeds running together do not share a folder.
     """
     from pathlib import Path
 

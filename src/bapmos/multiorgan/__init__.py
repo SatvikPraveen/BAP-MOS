@@ -1,11 +1,7 @@
-"""Multi-organ SAM dataset and baseline decoder trainers (box / point prompts).
-
-Canonical training entrypoints::
+"""Multi-organ dataset and the SAM baselines with box or point prompts.
 
     python -m bapmos.multiorgan.train_sam_multiorgan_decoder_box
     python -m bapmos.multiorgan.train_sam_multiorgan_decoder_points
-
-Dataset: `MultiOrganDataset` (simulation, clinical case1/2, pooled, PFUS1).
 """
 
 from bapmos.multiorgan.dataset_multi_organ import (

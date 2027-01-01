@@ -13,7 +13,7 @@ from bapmos.inference_output.protocol import (
     export_viz_protocol_kwargs,
 )
 
-# Back-compat name used by older CLIs / docs.
+# old name
 DEFAULT_PFUS1_VIZ_PER_PATIENT = DEFAULT_VIZ_PDF_MAX
 
 
@@ -23,16 +23,10 @@ def export_viz_kwargs_for_data_root(
     per_patient_max: Optional[int] = None,
     viz_pdf_max: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Return kwargs for `export_stratified_test_bundle(...)`.
+    """Image settings for export_stratified_test_bundle.
 
-    Protocol (all corpora):
-      - prediction PNGs + matplotlib overlay/difference PNG+PDF for the first
-        `viz_pdf_max` evaluated slices only (default 10; same stems across methods)
-      - metrics still computed on the full test split
-      - panel DPI = 350 (`PDF_EXPORT_DPI`)
-
-    `per_patient_max` is accepted for CLI back-compat but ignored; the public
-    protocol is global first-N image/PDF export, not per-patient subsampling.
+    Images for the first viz_pdf_max slices (10 by default), metrics for all. per_patient_max is ignored;
+    it is still accepted because older commands pass it.
     """
     del data_root, per_patient_max  # corpus-agnostic protocol
     return export_viz_protocol_kwargs(viz_pdf_max=viz_pdf_max)
