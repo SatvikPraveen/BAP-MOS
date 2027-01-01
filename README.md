@@ -127,7 +127,9 @@ python -m bapmos.baselines.unet.train --data_root data/prostate/pooled --seed 42
 5\. Test metrics and tables
 
 ```bash
-python -m bapmos.method.run_test_inference --help
+python -m bapmos.method.run_test_inference \
+  --checkpoint runs/prostate/bapmos/inner_loop/tpe/pooled_seed42/best_checkpoint.pth \
+  --output_dir inference_output/prostate/pooled/bapmos/pooled_seed42
 python scripts/make_tables.py prostate
 ```
 
