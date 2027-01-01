@@ -71,7 +71,7 @@ def startup_trial_numbers(
     hpo_suite: str | None = None,
     dataset: str | None = None,
 ) -> List[int]:
-    """Trials that belong to the pre-enqueued startup catalog (or legacy # < n_startup)."""
+    """Trials that belong to the pre-enqueued startup catalog (or has a number below n_startup)."""
     if hpo_suite and dataset and uses_prequeued_startup(hpo_suite):
         paths = HpoPaths.for_suite(hpo_suite)
         cat_path = paths.study_db_path(dataset).with_name(

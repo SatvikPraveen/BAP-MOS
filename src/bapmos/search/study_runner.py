@@ -656,6 +656,12 @@ def cmd_run(args: argparse.Namespace) -> None:
         if startup_guard_enabled and not startup_phase_complete(
             study, catalog, n_startup=n_startup
         ):
+            if not study.trials:
+                raise SystemExit(
+                    f"{args.dataset}: the study is empty, run this first: python -m bapmos.search.study_runner "
+                    f"init --hpo-suite {args.hpo_suite} --dataset {args.dataset}"
+                )
+
             def startup_missing_keys_fn(study):
                 """Return keys of start-up catalog rows not yet run, or None once the catalog is done."""
                 if startup_phase_complete(study, catalog, n_startup=n_startup):
@@ -860,10 +866,10 @@ def _fail_study_trial(study, trial_number: int, *, running_only: bool) -> str:
 
 
 def _outer_loop_experiments_root(paths: HpoPaths) -> Path:
-    """`experiments/<site>/bapmos` for archive / figures / logs."""
+    """`experiments/<site>/search` for archive / figures / logs."""
     if paths.suite in BLADDER_HPO_SUITES:
-        return repo_root() / "experiments" / "bladder" / "bapmos"
-    return repo_root() / "experiments" / "prostate" / "bapmos"
+        return repo_root() / "experiments" / "bladder" / "search"
+    return repo_root() / "experiments" / "prostate" / "search"
 
 
 def _outer_loop_archive_label(paths: HpoPaths) -> str:
@@ -880,19 +886,19 @@ def _outer_loop_archive_root(paths: HpoPaths, stamp: str) -> Path:
     return (
         _outer_loop_experiments_root(paths)
         / "archive"
-        / f"outer_loop_{label}"
+        / label
         / stamp
     )
 
 
 def _outer_loop_figures_root(paths: HpoPaths) -> Path:
     label = _outer_loop_archive_label(paths)
-    return _outer_loop_experiments_root(paths) / "figures" / "outer_loop" / label
+    return _outer_loop_experiments_root(paths) / "figures" / label
 
 
 def _outer_loop_logs_root(paths: HpoPaths) -> Path:
     label = _outer_loop_archive_label(paths)
-    return _outer_loop_experiments_root(paths) / "logs" / "outer_loop" / label
+    return _outer_loop_experiments_root(paths) / "logs" / label
 
 
 def _archive_prior_outer_loop_artifacts(
@@ -1716,7 +1722,7 @@ def build_parser() -> argparse.ArgumentParser:
     exp_p = sub.add_parser(
         "export",
         parents=[common],
-        help="Export best trial params to experiments/.../inner_loop/selected/<dataset>.yaml",
+        help="Export best trial params to experiments/.../bapmos/selected/<dataset>.yaml",
     )
     exp_p.add_argument("--dataset", default="all", choices=[*ALL_DATASETS, "all"])
     exp_p.add_argument(
@@ -1817,7 +1823,7 @@ def build_parser() -> argparse.ArgumentParser:
     cov_p.add_argument(
         "--output-dir",
         default=None,
-        help="Override output directory (default: experiments/prostate/bapmos/figures/outer_loop/<method>)",
+        help="Override output directory (default: experiments/prostate/search/figures/<method>)",
     )
     cov_p.set_defaults(func=cmd_coverage_report)
 

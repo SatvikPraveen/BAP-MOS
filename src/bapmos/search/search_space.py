@@ -157,14 +157,6 @@ def flat_params_to_overrides(hpo_suite: str, params: Dict[str, Any]) -> Dict[str
     return search_profile_for_suite(hpo_suite).flat_to_overrides(params)
 
 
-# Default aliases -> searched_clip_scale_organ (paper box).
+# default: the search space of the paper
 def trial_overrides(trial: "optuna.Trial") -> Dict[str, Any]:
     return trial_overrides_searched_clip_scale_organ(trial)
-
-
-def overrides_to_flat_params_legacy(overrides: Dict[str, Any]) -> Dict[str, Any]:
-    return flat_params_searched_clip_scale_organ(overrides)
-
-
-def flat_params_to_overrides_legacy(params: Dict[str, Any]) -> Dict[str, Any]:
-    return overrides_from_flat_searched_clip_scale_organ(params)

@@ -105,7 +105,8 @@ python -m bapmos.data.preprocess.bladder --dry-run
 2\. Outer loop: search the hyperparameters with TPE. This can be skipped, since the values we selected are already in `experiments/`.
 
 ```bash
-# one trial to see that it works, the paper uses 100
+# init makes the study, then one trial to see that it works (the paper uses 100)
+python -m bapmos.search.study_runner init --hpo-suite bapmos_bo --dataset pooled
 python -m bapmos.search.study_runner run --hpo-suite bapmos_bo --dataset pooled --n-trials 1
 ```
 
@@ -138,15 +139,14 @@ python scripts/make_tables.py prostate
 configs/       shared protocol and dataset settings
 experiments/   config of every experiment, with the selected hyperparameters
 src/bapmos/
-    method/              trainer, bandit, prompts, reward
-    hpo/                 outer loop (TPE, random, greedy, heuristic)
-    losses/, metrics/
-    external_baselines/  U-Net, nnU-Net, MedSAM
-    multiorgan/          SAM with box or point prompts
-    legacy/              fixed-ratio and policy experiments
-    preprocess/          prostate and bladder data
-    inference_output/    test export
-    results/             tables over seeds
+    method/             BAP-MOS: trainer, bandit, prompts, reward
+    search/             outer loop (TPE, random, greedy, heuristic)
+    prompt_schedules/   fixed prompt ratios, UCB1 and epsilon policies
+    baselines/          U-Net, nnU-Net, SAM, MedSAM, single-organ SAM
+    data/               datasets and preprocessing
+    losses/
+    evaluation/         Dice, MSD and HD95, test export, panels
+    results/            tables over seeds
 scripts/       result tables and the prompt-selection figure
 tests/
 docs/
@@ -156,9 +156,9 @@ docs/
 
 - [`RUNNING.md`](docs/RUNNING.md): all commands
 - [`INNER_OUTER_LOOP.md`](docs/INNER_OUTER_LOOP.md): the method in code, schedules and losses
-- [`EXPERIMENT_LADDER.md`](docs/EXPERIMENT_LADDER.md): which folder belongs to which table of the paper
+- [`EXPERIMENTS.md`](docs/EXPERIMENTS.md): which folder belongs to which table of the paper
 - [`SEARCH_METHODS.md`](docs/SEARCH_METHODS.md): the four search methods
-- [`EXTENDED_EXPERIMENTS.md`](docs/EXTENDED_EXPERIMENTS.md): controls and ablations of the camera-ready version
+- [`ABLATIONS.md`](docs/ABLATIONS.md): controls and ablations of BAP-MOS
 - [`RESULTS.md`](docs/RESULTS.md), [`RUNTIME_LAYOUT.md`](docs/RUNTIME_LAYOUT.md): where outputs go and how the tables are built
 
 ## Citation

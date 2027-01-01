@@ -21,7 +21,7 @@ def count_sibling_tpe_workers(*, exclude_job_id: str | None = None) -> int:
     """Count other outer-loop TPE Slurm jobs (RUNNING+PENDING) for this user.
 
     Matches job names set by workers, or `HPO_SIBLING_JOB_NAME_RE` if set.
-    Default pattern: `pi-bapmos-*-tpe-t<digits>` (covers legacy `s1` names).
+    Default pattern: `pi-bapmos-*-tpe-t<digits>` (also matches `s1` names).
     """
     pattern = os.environ.get(
         "HPO_SIBLING_JOB_NAME_RE",
