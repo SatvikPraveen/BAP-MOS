@@ -17,7 +17,7 @@ from tqdm import tqdm
 from bapmos.multiorgan.dataset_multi_organ import compute_bounding_box
 from bapmos.multiorgan.finetune_scope import load_sam_model_state
 from bapmos.paths import resolve_model_checkpoint, resolve_training_data_root
-from .dataset_single_organ import SingleOrganDataset
+from bapmos.legacy.singleorgan.dataset_single_organ import SingleOrganDataset
 
 
 def stable_rng_from_id(sample_id: str, base_seed: int):

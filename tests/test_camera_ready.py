@@ -231,7 +231,7 @@ def test_paired_box_offsets_do_not_depend_on_prompt_type_or_other_organs():
 
 
 def test_compare_prompt_logs(tmp_path):
-    from bapmos.inference_output.prompt_log import compare_prompt_logs, write_prompt_log
+    from bapmos.evaluation.prompt_log import compare_prompt_logs, write_prompt_log
 
     a = write_prompt_log({"s1": {"1": [1, 2, 3, 4]}, "s2": {"2": [0, 0, 5, 5]}}, tmp_path / "a", {})
     b = write_prompt_log({"s1": {"1": [1, 2, 3, 4]}, "s2": {"2": [0, 0, 5, 6]}}, tmp_path / "b", {})
@@ -260,7 +260,7 @@ def test_box_trainer_refuses_mismatched_cached_embedding():
 def test_parallel_metric_scoring_matches_serial(monkeypatch):
     import math
 
-    from bapmos.legacy.optimization.metrics.evaluator import MetricsEvaluator
+    from bapmos.evaluation.evaluator import MetricsEvaluator
 
     rng = np.random.default_rng(0)
     mapping = {1: "A", 2: "B", 3: "C"}
@@ -610,7 +610,7 @@ def test_paired_stats_patient_level_averages_frames():
 
 def _loop_surface_distances(pred, gt, spacing):
     # The pre-vectorisation per-point loop, kept verbatim as the reference.
-    from bapmos.legacy.optimization.metrics.boundary_metrics import get_boundary_points
+    from bapmos.evaluation.boundary_metrics import get_boundary_points
 
     pb, gb = get_boundary_points(pred), get_boundary_points(gt)
     a = []
@@ -639,7 +639,7 @@ def _same(a, b):
 def test_vectorised_surface_distances_bit_identical(spacing):
     import cv2
 
-    from bapmos.legacy.optimization.metrics import boundary_metrics as bm
+    from bapmos.evaluation import boundary_metrics as bm
 
     rng = np.random.default_rng(0)
     for _ in range(12):
@@ -667,7 +667,7 @@ def test_baseline_exports_accept_external_prompt_masks():
 
 def test_boundary_distances_equal_brute_force():
     """k-d tree nearest-boundary distances equal the all-pairs minimum exactly."""
-    from bapmos.legacy.optimization.metrics import boundary_metrics as bm
+    from bapmos.evaluation import boundary_metrics as bm
 
     def brute(src, dst, spacing):
         s = np.array(spacing)

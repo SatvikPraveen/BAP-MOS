@@ -11,8 +11,8 @@ from typing import Dict, Optional
 import numpy as np
 import torch
 
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
-from bapmos.metrics.evaluation_grid import to_reference_grid
+from bapmos.evaluation.evaluator import MetricsEvaluator
+from bapmos.evaluation.evaluation_grid import to_reference_grid
 
 
 def organ_balanced_validation_summary(evaluator: MetricsEvaluator) -> Dict[str, Optional[float]]:
@@ -70,7 +70,7 @@ def append_multiclass_validation_slice(
     """Score one slice; `gt_classes` is the reference on its native grid.
 
     `pred_classes` may be on a coarser model grid; it is nearest-neighbour
-    upsampled to the reference grid (`bapmos.metrics.evaluation_grid`).
+    upsampled to the reference grid (`bapmos.evaluation.evaluation_grid`).
     """
     gt_u8 = np.asarray(gt_classes).astype(np.uint8)
     evaluator.evaluate_multiclass_slice(
@@ -94,7 +94,7 @@ def append_single_organ_validation_slice(
     """Binary slice: argmax on two-class logits, compare to the native GT mask.
 
     `gt_binary` is the reference on its native grid; the prediction is
-    upsampled to it (`bapmos.metrics.evaluation_grid`).
+    upsampled to it (`bapmos.evaluation.evaluation_grid`).
     """
     probs = torch.softmax(pred_logits, dim=1)
     pred_c = torch.argmax(probs, dim=1).squeeze(0).detach().cpu().numpy().astype(np.uint8)

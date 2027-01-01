@@ -1,6 +1,6 @@
 """Shared defaults for stratified test exports under `inference_output/`.
 
-Canonical viz protocol: see `bapmos.inference_output.protocol`.
+Canonical viz protocol: see `bapmos.evaluation.export_protocol`.
 """
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
-from bapmos.inference_output.protocol import (
+from bapmos.evaluation.export_protocol import (
     DEFAULT_VIZ_PDF_MAX,
     export_viz_protocol_kwargs,
 )

@@ -2,7 +2,7 @@
 
 import numpy as np
 from typing import List, Dict, Any
-from ..ucb1_global_bandit import UCB1Bandit
+from bapmos.legacy.optimization.prompts.ucb1_global_bandit import UCB1Bandit
 
 
 class UCB1PerOrganBandit:

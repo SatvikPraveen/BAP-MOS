@@ -26,7 +26,7 @@ from torch.utils.data import DataLoader
 from segment_anything import sam_model_registry
 from segment_anything.utils.transforms import ResizeLongestSide
 
-from ..metrics.baseline_validation_metrics import (
+from bapmos.evaluation.validation_metrics import (
     append_multiclass_validation_slice,
     multiclass_pred_uint8_from_logits,
     organ_balanced_validation_summary,
@@ -38,13 +38,13 @@ from bapmos.multiorgan.finetune_scope import (
     load_sam_model_state,
     sam_model_state,
 )
-from bapmos.metrics.checkpoint_selection import (
+from bapmos.evaluation.checkpoint_selection import (
     add_checkpoint_objective_cli,
     apply_checkpoint_objective_cli,
     is_better_checkpoint,
     parse_checkpoint_objective_config,
 )
-from ..evaluation.baseline_epoch_monitoring import (
+from bapmos.evaluation.epoch_monitoring import (
     BASELINE_METRICS_CSV_FIELDS,
     build_epoch_wandb_log,
     build_test_wandb_log,
@@ -54,24 +54,24 @@ from ..evaluation.baseline_epoch_monitoring import (
     summarize_evaluator_metrics,
     validation_checkpoint_scores,
 )
-from ..external_baselines.baseline_training_protocol import (
+from bapmos.external_baselines.baseline_training_protocol import (
     force_external_baseline_ce_dice_loss,
     log_epoch_wandb,
     make_constant_lr_scheduler,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
-from ..losses.kervadec_style import BoundaryDistMapCache, DecoderLossComputer, DecoderLossConfig
-from ..paths import (
+from bapmos.evaluation.evaluator import MetricsEvaluator
+from bapmos.losses.kervadec_style import BoundaryDistMapCache, DecoderLossComputer, DecoderLossConfig
+from bapmos.paths import (
     dataset_bundle_tag,
     project_root,
     resolve_model_checkpoint,
     resolve_training_data_root,
     resolve_under_project,
 )
-from ..train.training_taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.train.training_taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from bapmos.method.prompt_geometry import jitter_box as bapmos_jitter_box
 from bapmos.method.prompt_geometry import perturb_box_paired
-from .dataset_multi_organ import (
+from bapmos.multiorgan.dataset_multi_organ import (
     MultiOrganDataset,
     compute_per_organ_boxes,
     multi_organ_collate_fn,
@@ -866,7 +866,7 @@ class SAMMultiOrganTrainer:
 
         tv = self.cfg.get("test_visualizations") or {}
         if tv.get("enabled"):
-            from bapmos.evaluation.baseline_multiorgan_viz import (
+            from bapmos.evaluation.multi_organ_panels import (
                 run_multiorgan_baseline_test_visualizations,
             )
 

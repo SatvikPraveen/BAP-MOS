@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from bapmos.evaluation.baseline_epoch_monitoring import (
+from bapmos.evaluation.epoch_monitoring import (
     build_epoch_wandb_log,
     per_organ_wandb_dict,
     summarize_evaluator_metrics,
@@ -178,7 +178,7 @@ def _evaluate_split_predictions(
         if per_slice.is_file():
             import pandas as pd
 
-            from bapmos.legacy.optimization.metrics import MetricsEvaluator
+            from bapmos.evaluation.evaluator import MetricsEvaluator
 
             df = pd.read_csv(per_slice)
             ev = MetricsEvaluator(pixel_spacing=(1.0, 1.0), organs=tax_organs)

@@ -25,18 +25,18 @@ import torch.optim as optim
 import wandb
 from torch.utils.data import DataLoader
 
-from bapmos.metrics.baseline_validation_metrics import (
+from bapmos.evaluation.validation_metrics import (
     append_multiclass_validation_slice,
     multiclass_pred_uint8_from_logits,
     organ_balanced_validation_summary,
 )
-from bapmos.metrics.checkpoint_selection import (
+from bapmos.evaluation.checkpoint_selection import (
     add_checkpoint_objective_cli,
     apply_checkpoint_objective_cli,
     is_better_checkpoint,
     parse_checkpoint_objective_config,
 )
-from bapmos.evaluation.baseline_epoch_monitoring import (
+from bapmos.evaluation.epoch_monitoring import (
     BASELINE_METRICS_CSV_FIELDS,
     build_epoch_wandb_log,
     build_test_wandb_log,
@@ -67,7 +67,7 @@ from bapmos.external_baselines.common import (
     seed_worker,
 )
 from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.paths import (
     inference_output_dir_for_checkpoint,
     method_slug_from_checkpoint,
@@ -194,7 +194,7 @@ class UNetMultiOrganTrainer:
             masks = batch["mask"]
             filenames = batch["filename"]
             xs: list[torch.Tensor] = []
-            # Native masks for metrics; the loss uses the 256x256 batch (bapmos.metrics.evaluation_grid).
+            # Native masks for metrics; the loss uses the 256x256 batch (bapmos.evaluation.evaluation_grid).
             natives: list[np.ndarray] = []
             fns: list[str] = []
             for i in range(len(images)):
@@ -252,7 +252,7 @@ class UNetMultiOrganTrainer:
 
             xs: list[torch.Tensor] = []
             ys: list[torch.Tensor] = []
-            # Native masks for metrics; the loss uses the 256x256 batch (bapmos.metrics.evaluation_grid).
+            # Native masks for metrics; the loss uses the 256x256 batch (bapmos.evaluation.evaluation_grid).
             natives: list[np.ndarray] = []
             fns: list = []
 
@@ -1071,7 +1071,7 @@ def main() -> None:
             wandb.log(test_log)
         tv = config.get("test_visualizations") or {}
         if tv.get("enabled"):
-            from bapmos.evaluation.baseline_multiorgan_viz import (
+            from bapmos.evaluation.multi_organ_panels import (
                 run_multiorgan_baseline_test_visualizations,
             )
 

@@ -11,14 +11,12 @@ from typing import Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from bapmos.pdf_export import INFERENCE_PANEL_PDF_DPI, PDF_EXPORT_DPI
+from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
 
-DIFFERENCE_V1_BG_RGB = (200, 200, 200)
-DIFFERENCE_V1_TP_RGB = (0, 255, 0)
-DIFFERENCE_V1_FP_RGB = (255, 0, 0)
-DIFFERENCE_V1_FN_RGB = (0, 0, 255)
-
-PNG_PANEL_DPI = PDF_EXPORT_DPI
+BG_RGB = (200, 200, 200)
+TP_RGB = (0, 255, 0)
+FP_RGB = (255, 0, 0)
+FN_RGB = (0, 0, 255)
 
 
 def _align_mask(mask: np.ndarray, hw: tuple[int, int]) -> np.ndarray:
@@ -29,7 +27,7 @@ def _align_mask(mask: np.ndarray, hw: tuple[int, int]) -> np.ndarray:
     return cv2.resize(m, (w, h), interpolation=cv2.INTER_NEAREST)
 
 
-def build_difference_v1_rgb(
+def build_error_map_rgb(
     gt_mask: np.ndarray,
     pred_mask: np.ndarray,
     *,
@@ -55,14 +53,14 @@ def build_difference_v1_rgb(
         all_fn |= gt_bin & (~pred_bin)
 
     rgb = np.ones((h, w, 3), dtype=np.uint8)
-    rgb[:] = DIFFERENCE_V1_BG_RGB
-    rgb[all_tp] = DIFFERENCE_V1_TP_RGB
-    rgb[all_fp] = DIFFERENCE_V1_FP_RGB
-    rgb[all_fn] = DIFFERENCE_V1_FN_RGB
+    rgb[:] = BG_RGB
+    rgb[all_tp] = TP_RGB
+    rgb[all_fp] = FP_RGB
+    rgb[all_fn] = FN_RGB
     return rgb
 
 
-def save_difference_v1_panel(
+def save_error_map_panel(
     gt_mask: np.ndarray,
     pred_mask: np.ndarray,
     *,
@@ -72,7 +70,7 @@ def save_difference_v1_panel(
     caption: Optional[str] = None,
     save_png: bool = True,
     save_pdf: bool = True,
-    pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
+    pdf_dpi: int = PANEL_EXPORT_DPI,
 ) -> Tuple[Optional[Path], Optional[Path]]:
     """Save the map with a legend as PNG and, if save_pdf, as PDF.
 
@@ -92,7 +90,7 @@ def save_difference_v1_panel(
     png_path = output_path.with_suffix(".png")
     pdf_path = output_path.with_suffix(".pdf") if save_pdf else None
 
-    diff_rgb = build_difference_v1_rgb(
+    diff_rgb = build_error_map_rgb(
         gt_mask,
         pred_mask,
         foreground_class_ids=foreground_class_ids,
@@ -116,19 +114,19 @@ def save_difference_v1_panel(
     ax_legend.axis("off")
     legend_elements = [
         Patch(
-            facecolor=tuple(c / 255.0 for c in DIFFERENCE_V1_TP_RGB),
+            facecolor=tuple(c / 255.0 for c in TP_RGB),
             edgecolor="black",
             linewidth=0.5,
             label="TP",
         ),
         Patch(
-            facecolor=tuple(c / 255.0 for c in DIFFERENCE_V1_FP_RGB),
+            facecolor=tuple(c / 255.0 for c in FP_RGB),
             edgecolor="black",
             linewidth=0.5,
             label="FP",
         ),
         Patch(
-            facecolor=tuple(c / 255.0 for c in DIFFERENCE_V1_FN_RGB),
+            facecolor=tuple(c / 255.0 for c in FN_RGB),
             edgecolor="black",
             linewidth=0.5,
             label="FN",
@@ -153,7 +151,7 @@ def save_difference_v1_panel(
 
     png_path.parent.mkdir(parents=True, exist_ok=True)
     if save_png:
-        fig.savefig(str(png_path), dpi=PNG_PANEL_DPI, bbox_inches="tight", pad_inches=pad)
+        fig.savefig(str(png_path), dpi=PANEL_EXPORT_DPI, bbox_inches="tight", pad_inches=pad)
     if pdf_path is not None and save_pdf:
         fig.savefig(
             str(pdf_path),

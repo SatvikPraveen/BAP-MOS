@@ -11,23 +11,23 @@ import numpy as np
 import pandas as pd
 import torch
 
-from bapmos.metrics.baseline_validation_metrics import (
+from bapmos.evaluation.validation_metrics import (
     append_multiclass_validation_slice,
     multiclass_pred_uint8_from_logits,
 )
-from bapmos.evaluation.test_panels import (
+from bapmos.evaluation.prediction_panels import (
     distance_unit_short,
     save_multiclass_test_panel_png_pdf,
     save_overlay_pred_pair_png_pdf,
 )
-from bapmos.evaluation.difference_v1 import save_difference_v1_panel
-from bapmos.evaluation.viz_index import write_visualization_index_csv
-from bapmos.evaluation.viz_selection import (
+from bapmos.evaluation.error_maps import save_error_map_panel
+from bapmos.evaluation.panel_index import write_visualization_index_csv
+from bapmos.evaluation.slice_selection import (
     SliceVizRecord,
     aggregate_slice_metrics_for_image,
     select_slices_for_visualization,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 
 
 def _resize_multiclass(pred_low: np.ndarray, hw: tuple[int, int]) -> np.ndarray:
@@ -143,7 +143,7 @@ def run_multiorgan_baseline_test_visualizations(
                         save_pdf=save_viz_pdf,
                     )
                     fg_ids = sorted({int(o.class_id) for o in taxonomy.organ_definitions})
-                    d_png, d_pdf = save_difference_v1_panel(
+                    d_png, d_pdf = save_error_map_panel(
                         mask_multi.astype(np.uint8),
                         pred_full,
                         output_path=viz_dir / "difference" / f"{stem}_diff.png",
@@ -218,7 +218,7 @@ def run_multiorgan_baseline_test_visualizations(
                     taxonomy_name=taxonomy.taxonomy_name,
                 )
                 fg_ids = sorted({int(o.class_id) for o in taxonomy.organ_definitions})
-                d_png, d_pdf = save_difference_v1_panel(
+                d_png, d_pdf = save_error_map_panel(
                     mask_multi.astype(np.uint8),
                     pred_full,
                     output_path=viz_dir / "difference" / f"{rec.sample_stem}_diff.png",

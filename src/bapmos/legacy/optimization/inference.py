@@ -41,22 +41,22 @@ from bapmos.paths import (
 )
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 
-from bapmos.evaluation.test_panels import (
+from bapmos.evaluation.prediction_panels import (
     distance_unit_short,
     multiclass_mask_to_bgr,
     save_pred_gt_difference_map,
     save_multiclass_test_panel_png_pdf,
     save_overlay_pred_pair_png_pdf,
 )
-from bapmos.evaluation.viz_index import write_visualization_index_csv
-from bapmos.evaluation.viz_selection import (
+from bapmos.evaluation.panel_index import write_visualization_index_csv
+from bapmos.evaluation.slice_selection import (
     SliceVizRecord,
     aggregate_slice_metrics_for_image,
     select_slices_for_visualization,
 )
 
-from .metrics import MetricsEvaluator
-from .trainer import PER_ORGAN_PROMPT_STRATEGIES
+from bapmos.evaluation.evaluator import MetricsEvaluator
+from bapmos.legacy.optimization.trainer import PER_ORGAN_PROMPT_STRATEGIES
 
 
 def _csv_metric_float(x: float) -> str:

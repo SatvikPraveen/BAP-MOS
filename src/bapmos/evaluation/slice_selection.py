@@ -14,7 +14,7 @@ import numpy as np
 
 _FRAME_RE = re.compile(r"^(.+)_frame_(\d+)$")
 
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 
 VisualizationSelectionMode = Literal[
     "all", "random", "worst_msd", "best_msd", "per_patient_even"

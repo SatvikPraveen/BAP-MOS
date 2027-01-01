@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 
 from bapmos.paths import project_root
-from bapmos.pdf_export import PDF_EXPORT_DPI
+from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
 from bapmos.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
 
 
@@ -200,7 +200,7 @@ def export_frame_rtstruct_style(
         if write_preview_pdf:
             prev_pdf = preview_dir / f"{file_key}_combined_mask_preview.pdf"
             try:
-                _write_preview_pdf_single_page(prev_u8, prev_pdf, dpi=PDF_EXPORT_DPI)
+                _write_preview_pdf_single_page(prev_u8, prev_pdf, dpi=PANEL_EXPORT_DPI)
                 preview_pdf_count[0] += 1
             except Exception as e:  # noqa: BLE001
                 warnings.append(f"PDF skip {file_key}: {e}")
@@ -233,9 +233,9 @@ def write_label_mapping(masks_root: Path) -> None:
         "qa_preview_dir": f"combined_masks/{PREVIEW_SUBDIR_NAME}/",
         "qa_preview_only": (
             f"Per-frame PNG + PDF under combined_masks/{PREVIEW_SUBDIR_NAME}/ "
-            f"(PDF rasterized at {PDF_EXPORT_DPI} dpi) — not used by PFUS1Dataset."
+            f"(PDF rasterized at {PANEL_EXPORT_DPI} dpi) — not used by PFUS1Dataset."
         ),
-        "preview_pdf_dpi": PDF_EXPORT_DPI,
+        "preview_pdf_dpi": PANEL_EXPORT_DPI,
         "preview_grey_by_class_id": {str(k): v for k, v in lut.items()},
         "file_key_pattern": "{patient}_{frame_stem}",
         "example_file_key": "P000_frame_000",
@@ -252,13 +252,13 @@ def write_first_n_preview_pdfs_per_patient(
     first_n: int,
     overwrite: bool,
 ) -> int:
-    """Write `*_combined_mask_preview.pdf` (dpi = `PDF_EXPORT_DPI`, 350) for the first
+    """Write `*_combined_mask_preview.pdf` (dpi = `PANEL_EXPORT_DPI`, 350) for the first
     `first_n` frames per patient only. Reads existing multiclass combined masks.
     """
     combined_dir = masks_root / "combined_masks"
     preview_dir = combined_dir / PREVIEW_SUBDIR_NAME
     preview_dir.mkdir(parents=True, exist_ok=True)
-    dpi = int(PDF_EXPORT_DPI)
+    dpi = int(PANEL_EXPORT_DPI)
     written = 0
     patients = sorted(p for p in raw_root.iterdir() if p.is_dir() and p.name.startswith("P"))
     for patient_dir in patients:
@@ -416,7 +416,7 @@ def main(argv: List[str] | None = None) -> int:
         )
         print(
             f"Preview PDF subset: first {args.preview_pdf_first_n_per_patient} frames/patient "
-            f"at dpi={PDF_EXPORT_DPI} → wrote {subset_pdf} PDF(s) under "
+            f"at dpi={PANEL_EXPORT_DPI} → wrote {subset_pdf} PDF(s) under "
             f"{(masks_root / 'combined_masks' / PREVIEW_SUBDIR_NAME).resolve()}"
         )
 

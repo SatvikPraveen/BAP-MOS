@@ -13,20 +13,20 @@ import cv2
 import numpy as np
 import torch
 
-from bapmos.evaluation.test_panels import (
+from bapmos.evaluation.prediction_panels import (
     multiclass_mask_to_bgr,
     save_overlay_pred_pair_png_pdf,
 )
-from bapmos.evaluation.difference_v1 import save_difference_v1_panel
-from bapmos.pdf_export import INFERENCE_PANEL_PDF_DPI
-from bapmos.evaluation.viz_index import write_visualization_index_csv
-from bapmos.evaluation.viz_selection import (
+from bapmos.evaluation.error_maps import save_error_map_panel
+from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
+from bapmos.evaluation.panel_index import write_visualization_index_csv
+from bapmos.evaluation.slice_selection import (
     SliceVizRecord,
     aggregate_slice_metrics_for_image,
     select_slices_for_visualization,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
-from bapmos.metrics.evaluation_grid import EVALUATION_GRID, to_reference_grid
+from bapmos.evaluation.evaluator import MetricsEvaluator
+from bapmos.evaluation.evaluation_grid import EVALUATION_GRID, to_reference_grid
 from bapmos.train.training_taxonomy import BaselineTaxonomyProfile
 
 
@@ -73,7 +73,7 @@ def export_stratified_test_bundle(
     viz_selection: str = "all",
     viz_max: Optional[int] = None,
     viz_pdf_max: Optional[int] = None,
-    viz_pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
+    viz_pdf_dpi: int = PANEL_EXPORT_DPI,
     viz_per_patient_max: Optional[int] = None,
     viz_seed: int = 42,
     evaluation_meta_extra: Optional[Dict[str, Any]] = None,
@@ -213,7 +213,7 @@ def export_stratified_test_bundle(
                         fg_ids = sorted(
                             {int(o.class_id) for o in taxonomy.organ_definitions}
                         )
-                        d_png, d_pdf = save_difference_v1_panel(
+                        d_png, d_pdf = save_error_map_panel(
                             gt_u8,
                             pred_u8,
                             output_path=viz_dir / "difference" / f"{stem}_diff.png",
@@ -298,7 +298,7 @@ def export_stratified_test_bundle(
                     fg_ids = sorted(
                         {int(o.class_id) for o in taxonomy.organ_definitions}
                     )
-                    d_png, d_pdf = save_difference_v1_panel(
+                    d_png, d_pdf = save_error_map_panel(
                         gt_u8,
                         pred_u8,
                         output_path=viz_dir / "difference" / f"{stem}_diff.png",

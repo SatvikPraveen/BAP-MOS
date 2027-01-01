@@ -13,13 +13,13 @@ from torch.utils.data import Dataset
 
 from typing import Any, Dict, List, Optional
 
-from ..data.organ_registry import (
+from bapmos.data.organ_registry import (
     PFUS1_ORGAN_KEYS,
     REAL_CLINICAL_ORGAN_TO_CLASS,
     real_clinical_has_flags,
     pfus1_has_flags,
 )
-from ..paths import (
+from bapmos.paths import (
     find_combined_masks_dir,
     find_training_images_dir,
     is_pfus1_training_root,
@@ -27,7 +27,7 @@ from ..paths import (
     pfus1_image_root,
     project_root,
 )
-from ..preprocess.bladder.dataset import parse_sample_line
+from bapmos.preprocess.bladder.dataset import parse_sample_line
 
 
 def multi_organ_collate_fn(batch: List[Dict[str, Any]]) -> Dict[str, List[Any]]:

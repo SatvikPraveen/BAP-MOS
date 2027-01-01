@@ -12,10 +12,7 @@ import cv2
 import numpy as np
 
 from bapmos.data.organ_registry import OrganDefinition
-from bapmos.pdf_export import INFERENCE_PANEL_PDF_DPI, PDF_EXPORT_DPI
-
-PNG_PANEL_DPI = PDF_EXPORT_DPI
-PDF_PANEL_EXPORT_DPI = INFERENCE_PANEL_PDF_DPI
+from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
 
 
 def distance_unit_short(taxonomy_name: str) -> str:
@@ -26,8 +23,8 @@ def distance_unit_short(taxonomy_name: str) -> str:
 
 
 def _matplotlib_save_panel_png(fig: Any, path: Path, *, pad_inches: float) -> None:
-    """PNG via matplotlib at `PNG_PANEL_DPI` (= 350)."""
-    fig.savefig(str(path), dpi=PNG_PANEL_DPI, bbox_inches="tight", pad_inches=pad_inches)
+    """PNG via matplotlib at `PANEL_EXPORT_DPI` (= 350)."""
+    fig.savefig(str(path), dpi=PANEL_EXPORT_DPI, bbox_inches="tight", pad_inches=pad_inches)
 
 
 def _matplotlib_save_panel_pdf(fig: Any, path: Path, *, pad_inches: float, dpi: int) -> None:
@@ -104,7 +101,7 @@ def difference_blend_rgb(
 ) -> np.ndarray:
     """TP/FP/FN colours blended onto the ultrasound image.
 
-    Only legacy.optimization.inference uses this. The exports use difference_v1.
+    Only legacy.optimization.inference uses this. The exports use error_maps.
     """
     img = _ensure_rgb_u8(image_rgb).astype(np.float32)
     gt = np.asarray(gt_mask)
@@ -144,11 +141,11 @@ def save_pred_gt_difference_map(
     taxonomy_name: Optional[str] = None,
     save_pdf: bool = True,
     save_png: bool = True,
-    pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
+    pdf_dpi: int = PANEL_EXPORT_DPI,
 ) -> tuple[Path, Optional[Path]]:
     """Save difference_blend_rgb as difference/<stem>_diff.png and .pdf.
 
-    Only legacy.optimization.inference uses this. The exports use difference_v1.
+    Only legacy.optimization.inference uses this. The exports use error_maps.
     """
     import matplotlib
 
@@ -208,7 +205,7 @@ def save_overlay_pred_pair_png_pdf(
     taxonomy_name: Optional[str] = None,
     save_pdf: bool = True,
     save_png: bool = True,
-    pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
+    pdf_dpi: int = PANEL_EXPORT_DPI,
 ) -> tuple[Path, Optional[Path]]:
     """Side-by-side figure: left = ultrasound + prediction overlay, right = colored mask.
 
@@ -265,7 +262,7 @@ def save_multiclass_test_panel_png_pdf(
     output_dir: Path,
     organ_definitions: Tuple[OrganDefinition, ...],
     taxonomy_name: str,
-    pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
+    pdf_dpi: int = PANEL_EXPORT_DPI,
 ) -> tuple[Path, Path]:
     """Save `{sample_stem}_panel.png` and `{sample_stem}_panel.pdf` under output_dir.
 

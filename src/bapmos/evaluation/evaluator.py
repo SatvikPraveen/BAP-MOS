@@ -11,7 +11,7 @@ import pandas as pd
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 
-from .boundary_metrics import compute_all_metrics
+from bapmos.evaluation.boundary_metrics import compute_all_metrics
 
 # Optional parallel scoring: with BAPMOS_METRIC_WORKERS=N > 0, multiclass slices are queued in
 # chunks and scored by N worker processes. Each (slice, organ) result comes from the same pure

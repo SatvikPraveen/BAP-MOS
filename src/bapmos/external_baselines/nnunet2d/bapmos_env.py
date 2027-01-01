@@ -115,7 +115,7 @@ def require_checkpoint_train_env(*, exit_on_error: bool = True) -> bool:
         print(msg)
         return False
 
-    from bapmos.metrics.checkpoint_selection import resolve_ptv_evaluator_organ
+    from bapmos.evaluation.checkpoint_selection import resolve_ptv_evaluator_organ
 
     target = organ or resolve_ptv_evaluator_organ(organs) or organs[0]
     print(

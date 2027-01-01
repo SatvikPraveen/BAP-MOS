@@ -1,7 +1,7 @@
 """Shared epoch / test monitoring helpers for baseline trainers (UNet, SAM, legacy BAP-MOS).
 
 Organ-balanced summaries match
-`bapmos.metrics.baseline_validation_metrics.organ_balanced_validation_summary`.
+`bapmos.evaluation.validation_metrics.organ_balanced_validation_summary`.
 """
 
 from __future__ import annotations
@@ -9,13 +9,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from bapmos.metrics.baseline_validation_metrics import organ_balanced_validation_summary
-from bapmos.metrics.checkpoint_selection import (
+from bapmos.evaluation.validation_metrics import organ_balanced_validation_summary
+from bapmos.evaluation.checkpoint_selection import (
     CheckpointScores,
     checkpoint_scores_from_evaluator,
     parse_checkpoint_objective_config,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 
 BASELINE_METRICS_CSV_FIELDS = [
     "epoch",

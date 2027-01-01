@@ -31,7 +31,7 @@ from bapmos.multiorgan.finetune_scope import (
     load_sam_model_state,
     sam_model_state,
 )
-from bapmos.metrics.baseline_validation_metrics import (
+from bapmos.evaluation.validation_metrics import (
     append_single_organ_validation_slice,
     organ_balanced_validation_summary,
 )
@@ -39,10 +39,10 @@ from bapmos.multiorgan.dataset_multi_organ import (
     sample_negative_points_from_ring,
     sample_positive_points,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.paths import project_root, resolve_training_data_root, resolve_under_project
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
-from .dataset_single_organ import SingleOrganDataset
+from bapmos.legacy.singleorgan.dataset_single_organ import SingleOrganDataset
 
 
 def seed_everything(seed: int, deterministic: bool = False):
@@ -474,7 +474,7 @@ class SAMSingleOrganTrainer:
 
         tv = self.cfg.get("test_visualizations") or {}
         if tv.get("enabled"):
-            from bapmos.evaluation.baseline_singleorgan_viz import (
+            from bapmos.evaluation.single_organ_panels import (
                 run_singleorgan_baseline_test_visualizations,
             )
 

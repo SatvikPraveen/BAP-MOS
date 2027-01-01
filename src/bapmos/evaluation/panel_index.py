@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 # `panel_*`: multiclass test panels (baseline viz).
-# `viz_*` / `diff_*`: overlay + difference_v1 pairs from `export_stratified_test_bundle`.
+# `viz_*` / `diff_*`: overlay and error map pairs from `export_stratified_test_bundle`.
 VISUALIZATION_INDEX_COLUMNS = [
     "sample_id",
     "split",

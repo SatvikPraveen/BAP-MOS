@@ -12,14 +12,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from bapmos.evaluation.test_panels import distance_unit_short
-from bapmos.inference_output.pfus1_defaults import export_viz_kwargs_for_data_root
-from bapmos.inference_output.protocol import require_primary_inference_seed_run
-from bapmos.inference_output.site_export import export_stratified_sites, resolve_splits_subdir
+from bapmos.evaluation.prediction_panels import distance_unit_short
+from bapmos.evaluation.pfus1_defaults import export_viz_kwargs_for_data_root
+from bapmos.evaluation.export_protocol import require_primary_inference_seed_run
+from bapmos.evaluation.site_export import export_stratified_sites, resolve_splits_subdir
 from bapmos.paths import resolve_under_project
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
-from .inference_singleorgan import SingleOrganInference
+from bapmos.legacy.singleorgan.inference_singleorgan import SingleOrganInference
 
 
 def _as_numpy_hwc(image) -> np.ndarray:

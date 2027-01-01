@@ -44,10 +44,10 @@ from bapmos.paths import (
     resolve_model_checkpoint,
     resolve_under_project,
 )
-from bapmos.metrics.evaluation_grid import to_reference_grid
+from bapmos.evaluation.evaluation_grid import to_reference_grid
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
-from .prompts import (
+from bapmos.legacy.optimization.prompts import (
     BoxPointSampler, 
     ThreeWaySampler, 
     UCB1Bandit,
@@ -56,13 +56,13 @@ from .prompts import (
     EpsilonDecayPerOrganBandit,
     UCBTunedPerOrganBandit
 )
-from bapmos.metrics.baseline_validation_metrics import organ_balanced_validation_summary
-from bapmos.metrics.checkpoint_selection import (
+from bapmos.evaluation.validation_metrics import organ_balanced_validation_summary
+from bapmos.evaluation.checkpoint_selection import (
     checkpoint_scores_from_evaluator,
     is_better_checkpoint,
     parse_checkpoint_objective_config,
 )
-from .metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 
 LEGACY_METRICS_CSV_FIELDS = [
     "epoch",

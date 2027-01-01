@@ -34,7 +34,7 @@ from bapmos.data.organ_registry import (
     SIMULATION_THREE_ORGANS,
 )
 from bapmos.paths import find_combined_masks_dir_with_repo_fallback, project_root
-from bapmos.pdf_export import PDF_EXPORT_DPI
+from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
 from bapmos.preprocess.prostate.convert_dicom_to_png import (
     dicom_slice_is_blank_for_training,
     should_skip_path,
@@ -149,7 +149,7 @@ def _slice_sort_key(info: Dict[str, Any]) -> float:
 
 
 def _write_preview_pdf_single_page(grey_u8: np.ndarray, pdf_path: Path, *, dpi: int) -> None:
-    """One-page PDF of a greyscale preview rasterized at `dpi` (use `PDF_EXPORT_DPI`)."""
+    """One-page PDF of a greyscale preview rasterized at `dpi` (use `PANEL_EXPORT_DPI`)."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -628,9 +628,9 @@ def build_combined_masks(
         "qa_preview_dir": f"combined_masks/{PREVIEW_SUBDIR_NAME}/",
         "qa_preview_only": (
             f"Per-slice PNG + PDF under combined_masks/{PREVIEW_SUBDIR_NAME}/ "
-            f"(rasterized at {PDF_EXPORT_DPI} dpi) — not used by training."
+            f"(rasterized at {PANEL_EXPORT_DPI} dpi) — not used by training."
         ),
-        "preview_pdf_dpi": PDF_EXPORT_DPI,
+        "preview_pdf_dpi": PANEL_EXPORT_DPI,
         "preview_grey_by_class_id": lut_preview,
     }
     (combined_dir / "label_mapping.json").write_text(json.dumps(label_doc, indent=2) + "\n", encoding="utf-8")
@@ -659,11 +659,11 @@ def build_combined_masks(
         cv2.imwrite(str(prev_png), preview)
         prev_pdf = preview_dir / f"{stem}_combined_mask_preview.pdf"
         try:
-            _write_preview_pdf_single_page(preview, prev_pdf, dpi=PDF_EXPORT_DPI)
+            _write_preview_pdf_single_page(preview, prev_pdf, dpi=PANEL_EXPORT_DPI)
         except Exception as e:
             logger.warning("Preview PDF %s: %s", stem, e)
 
-    logger.info("Combined masks → %s; QA previews → %s (PNG + PDF @ %s dpi)", combined_dir, preview_dir, PDF_EXPORT_DPI)
+    logger.info("Combined masks → %s; QA previews → %s (PNG + PDF @ %s dpi)", combined_dir, preview_dir, PANEL_EXPORT_DPI)
     return combined_dir
 
 

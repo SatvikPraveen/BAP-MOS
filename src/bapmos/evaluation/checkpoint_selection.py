@@ -7,8 +7,8 @@ from typing import Dict, Optional, Sequence
 
 import numpy as np
 
-from bapmos.metrics.baseline_validation_metrics import organ_balanced_validation_summary
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.validation_metrics import organ_balanced_validation_summary
+from bapmos.evaluation.evaluator import MetricsEvaluator
 
 
 def resolve_ptv_evaluator_organ(

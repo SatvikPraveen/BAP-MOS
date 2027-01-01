@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from bapmos.external_baselines.nnunet2d.export_nnunet_dataset import dataset_folder
-from bapmos.metrics.evaluation_grid import EVALUATION_GRID, to_reference_grid
+from bapmos.evaluation.evaluation_grid import EVALUATION_GRID, to_reference_grid
 from bapmos.paths import (
     dataset_bundle_tag,
     find_combined_masks_dir,
@@ -30,12 +30,12 @@ from bapmos.train.training_taxonomy import (
     get_baseline_taxonomy_profile,
     resolve_training_data_root_path,
 )
-from bapmos.metrics.baseline_validation_metrics import organ_balanced_validation_summary
-from bapmos.evaluation.baseline_epoch_monitoring import (
+from bapmos.evaluation.validation_metrics import organ_balanced_validation_summary
+from bapmos.evaluation.epoch_monitoring import (
     build_test_wandb_log,
     per_organ_wandb_dict,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 
 
 def _find_prediction_png(predictions_dir: Path, case_id: str) -> Path:

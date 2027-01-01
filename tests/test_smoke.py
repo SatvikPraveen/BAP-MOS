@@ -34,7 +34,7 @@ def test_kervadec_style_signed_distance():
 
 
 def test_checkpoint_objective_default():
-    from bapmos.metrics.checkpoint_selection import parse_checkpoint_objective_config
+    from bapmos.evaluation.checkpoint_selection import parse_checkpoint_objective_config
 
     cfg = parse_checkpoint_objective_config(
         {"checkpoint_objective": {"metric": "ptv_kfold_msd", "kfold_n": 5}}
@@ -63,11 +63,11 @@ def test_preprocess_clis_dry_run():
     assert delineation_main(["help"]) == 0
 
 
-def test_inference_output_difference_v1_helper():
+def test_error_map_colors():
     import numpy as np
 
-    from bapmos.evaluation.difference_v1 import build_difference_v1_rgb
-    from bapmos.inference_output import export_stratified_test_bundle
+    from bapmos.evaluation.error_maps import build_error_map_rgb
+    from bapmos.evaluation.test_export import export_stratified_test_bundle
 
     assert callable(export_stratified_test_bundle)
     gt = np.zeros((8, 8), dtype=np.uint8)
@@ -75,7 +75,7 @@ def test_inference_output_difference_v1_helper():
     pred = gt.copy()
     pred[2, 2] = 0
     pred[1, 1] = 1
-    rgb = build_difference_v1_rgb(gt, pred, foreground_class_ids=[1])
+    rgb = build_error_map_rgb(gt, pred, foreground_class_ids=[1])
     assert rgb.shape == (8, 8, 3)
 
 
@@ -103,7 +103,7 @@ def test_trainer_requires_protocol_fields():
 
     import yaml
 
-    from bapmos.metrics.checkpoint_selection import parse_checkpoint_objective_config
+    from bapmos.evaluation.checkpoint_selection import parse_checkpoint_objective_config
 
     proto = Path(__file__).resolve().parents[1] / "configs" / "common" / "protocol.yaml"
     raw = yaml.safe_load(proto.read_text())
@@ -113,7 +113,7 @@ def test_trainer_requires_protocol_fields():
 
 def test_evaluation_block_checkpoint_metric():
     """BAP-MOS version.yaml style: evaluation.objective_metric / kfold_*."""
-    from bapmos.metrics.checkpoint_selection import parse_checkpoint_objective_config
+    from bapmos.evaluation.checkpoint_selection import parse_checkpoint_objective_config
 
     cfg = parse_checkpoint_objective_config(
         {
@@ -149,14 +149,8 @@ def test_old_checkpoint_sampler_unpickles():
     assert type(pickle.loads(old)) is UCB1Bandit
 
 
-def test_pdf_dpi():
-    from bapmos.pdf_export import INFERENCE_PANEL_PDF_DPI, PDF_EXPORT_DPI
-
-    assert PDF_EXPORT_DPI == INFERENCE_PANEL_PDF_DPI == 350
-
-
 def test_inference_output_protocol_seed42_and_viz():
-    from bapmos.inference_output.protocol import (
+    from bapmos.evaluation.export_protocol import (
         DEFAULT_VIZ_PDF_MAX,
         PANEL_EXPORT_DPI,
         export_viz_protocol_kwargs,
@@ -894,7 +888,7 @@ def test_should_skip_in_train_global_test_pooled():
 
 def test_inference_output_paths_match_canonical_layout():
     """Stale discovery helper must agree with paths.inference_output_layout_root."""
-    from bapmos.inference_output_paths import inference_output_dir
+    from bapmos.evaluation.export_paths import inference_output_dir
     from bapmos.paths import inference_output_layout_root, project_root
 
     root = project_root()
@@ -907,7 +901,7 @@ def test_inference_output_paths_match_canonical_layout():
 
 
 def test_resolve_splits_subdir_null_and_taxonomy_defaults():
-    from bapmos.inference_output.site_export import resolve_splits_subdir
+    from bapmos.evaluation.site_export import resolve_splits_subdir
 
     assert resolve_splits_subdir(None, None, "data/bladder/pfus1") == (
         "splits_patient_70_15_15_seed42"

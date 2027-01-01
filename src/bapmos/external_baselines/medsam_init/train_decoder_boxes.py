@@ -30,8 +30,8 @@ from bapmos.external_baselines.baseline_training_protocol import (
     PFUS1_PATIENCE,
     force_external_baseline_ce_dice_loss,
 )
-from bapmos.metrics.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
-from bapmos.evaluation.baseline_epoch_monitoring import init_external_baseline_wandb
+from bapmos.evaluation.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
+from bapmos.evaluation.epoch_monitoring import init_external_baseline_wandb
 from bapmos.external_baselines.medsam_init.weight_loader import apply_medsam_encoder_init
 from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
 from bapmos.multiorgan.train_sam_multiorgan_decoder_box import (

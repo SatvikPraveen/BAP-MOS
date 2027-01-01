@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from bapmos.paths import project_root
-from bapmos.pdf_export import PDF_EXPORT_DPI
+from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
 from bapmos.preprocess.bladder.constants import PFUS1_ALL_LABELS
 from bapmos.preprocess.bladder.dataset import parse_sample_line
 
@@ -214,7 +214,7 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument(
         "--write_pdf",
         action="store_true",
-        help=f"Also save a one-page PDF (dpi={PDF_EXPORT_DPI}) next to each generated PNG.",
+        help=f"Also save a one-page PDF (dpi={PANEL_EXPORT_DPI}) next to each generated PNG.",
     )
     parser.add_argument(
         "--export_pdf_only",
@@ -223,7 +223,7 @@ def main(argv: List[str] | None = None) -> int:
         metavar="DIR",
         help=(
             "Only write PDFs for existing sample_*.png under DIR (dpi="
-            f"{PDF_EXPORT_DPI}); skips PNG generation. Ignores --split_file."
+            f"{PANEL_EXPORT_DPI}); skips PNG generation. Ignores --split_file."
         ),
     )
     parser.add_argument(
@@ -233,7 +233,7 @@ def main(argv: List[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    dpi = int(PDF_EXPORT_DPI)
+    dpi = int(PANEL_EXPORT_DPI)
 
     if args.export_pdf_only is not None:
         d = args.export_pdf_only

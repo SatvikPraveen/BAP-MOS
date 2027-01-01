@@ -12,7 +12,7 @@ from typing import Any, Callable, Mapping, Optional
 
 from torch.utils.data import DataLoader
 
-from bapmos.inference_output.export_bundle import export_stratified_test_bundle
+from bapmos.evaluation.test_export import export_stratified_test_bundle
 from bapmos.method.data_adapter import iter_test_split_datasets
 from bapmos.multiorgan.dataset_multi_organ import multi_organ_collate_fn
 from bapmos.paths import is_pooled_prostate_training_root

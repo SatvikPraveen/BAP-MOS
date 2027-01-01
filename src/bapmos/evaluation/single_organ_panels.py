@@ -10,18 +10,18 @@ import cv2
 import numpy as np
 import torch
 
-from bapmos.metrics.baseline_validation_metrics import (
+from bapmos.evaluation.validation_metrics import (
     append_single_organ_validation_slice,
     multiclass_pred_uint8_from_logits,
 )
-from bapmos.evaluation.test_panels import distance_unit_short, save_multiclass_test_panel_png_pdf
-from bapmos.evaluation.viz_index import write_visualization_index_csv
-from bapmos.evaluation.viz_selection import (
+from bapmos.evaluation.prediction_panels import distance_unit_short, save_multiclass_test_panel_png_pdf
+from bapmos.evaluation.panel_index import write_visualization_index_csv
+from bapmos.evaluation.slice_selection import (
     SliceVizRecord,
     aggregate_slice_metrics_for_image,
     select_slices_for_visualization,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
+from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.data.organ_registry import REAL_CLINICAL_ORGANS, OrganDefinition
 
 

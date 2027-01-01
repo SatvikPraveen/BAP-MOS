@@ -9,16 +9,14 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Mapping, Optional
 
-from bapmos.pdf_export import PDF_EXPORT_DPI
-
 # Primary training / reporting seed (docs/SEEDS.md).
 PRIMARY_INFERENCE_SEED = 42
 
 # First N evaluated slices get prediction PNGs + matplotlib panel PNG/PDF siblings.
 DEFAULT_VIZ_PDF_MAX = 10
 
-# Uniform panel DPI (PNG + PDF).
-PANEL_EXPORT_DPI = PDF_EXPORT_DPI
+# DPI of the PNG and PDF panels
+PANEL_EXPORT_DPI = 350
 
 _REP_SUFFIX = re.compile(r"_rep\d+$")
 _SEED_EMBEDDED = re.compile(r"seed(\d+)")

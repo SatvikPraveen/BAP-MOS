@@ -65,7 +65,7 @@ from bapmos.method.prompt_geometry import (
 from bapmos.method.sam_model import FrozenSAMMultiOrgan
 from bapmos.losses.kervadec_style import DecoderLossComputer, DecoderLossConfig
 from bapmos.losses.loss_policy import force_bapmos_method_kervadec_loss
-from bapmos.evaluation.baseline_epoch_monitoring import (
+from bapmos.evaluation.epoch_monitoring import (
     build_epoch_wandb_log,
     build_test_wandb_log,
     per_organ_wandb_dict,
@@ -1167,7 +1167,7 @@ class BAPMOSTrainer:
             and test_loader is not None
             and (run_dir / "best_checkpoint.pth").is_file()
         ):
-            from bapmos.inference_output.protocol import is_primary_inference_seed_run
+            from bapmos.evaluation.export_protocol import is_primary_inference_seed_run
 
             test_out_dir = run_dir / "test_metrics"
             method_slug = method_slug_from_config(self.cfg)

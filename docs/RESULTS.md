@@ -40,7 +40,7 @@ pixel units.
 
 Every method (BAP-MOS, fixed-prompt SAM / MedSAM, U-Net, nnU-Net and the legacy policies) is
 scored on the **native grid of the reference annotation**, with the dataset's physical pixel
-spacing (`bapmos.metrics.evaluation_grid`). A prediction made on a coarser grid (the 256×256 SAM
+spacing (`bapmos.evaluation.evaluation_grid`). A prediction made on a coarser grid (the 256×256 SAM
 decoder output, the U-Net input) is upsampled to the reference grid with nearest-neighbour
 interpolation; the reference itself is never resampled. Validation, the bandit probe reward, the
 TPE objective and test export all use this one grid, and each export records `evaluation_grid`
@@ -85,7 +85,7 @@ per site; PFUS1 exports write directly into the run folder:
 ```
 
 Metrics cover the full test split; images and PDFs cover the first 10 slices. The writer is
-`export_stratified_test_bundle` in `src/bapmos/inference_output/export_bundle.py`.
+`export_stratified_test_bundle` in `src/bapmos/evaluation/test_export.py`.
 
 ## Table layout
 

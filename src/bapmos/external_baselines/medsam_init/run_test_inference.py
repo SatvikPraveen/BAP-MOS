@@ -12,18 +12,18 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from bapmos.inference_output.prompt_log import write_prompt_log
-from bapmos.evaluation.test_panels import distance_unit_short
+from bapmos.evaluation.prompt_log import write_prompt_log
+from bapmos.evaluation.prediction_panels import distance_unit_short
 from bapmos.external_baselines.medsam_init.weight_loader import apply_medsam_encoder_init
-from bapmos.inference_output.pfus1_defaults import export_viz_kwargs_for_data_root
-from bapmos.inference_output.protocol import require_primary_inference_seed_run
-from bapmos.inference_output.site_export import (
+from bapmos.evaluation.pfus1_defaults import export_viz_kwargs_for_data_root
+from bapmos.evaluation.export_protocol import require_primary_inference_seed_run
+from bapmos.evaluation.site_export import (
     export_stratified_sites,
     load_run_config,
     resolve_splits_subdir,
     resolve_torch_device,
 )
-from bapmos.metrics.baseline_validation_metrics import multiclass_pred_uint8_from_logits
+from bapmos.evaluation.validation_metrics import multiclass_pred_uint8_from_logits
 from bapmos.method.run_test_inference import load_prompt_mask
 from bapmos.multiorgan.train_sam_multiorgan_decoder_box import SAMMultiOrganTrainer
 from bapmos.paths import resolve_model_checkpoint, resolve_under_project

@@ -36,8 +36,8 @@ from bapmos.results.layout import (
     experiment_key_from_run_name,
     infer_seed_from_run_name,
 )
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
-from bapmos.metrics.evaluation_grid import EVALUATION_GRID, to_reference_grid
+from bapmos.evaluation.evaluator import MetricsEvaluator
+from bapmos.evaluation.evaluation_grid import EVALUATION_GRID, to_reference_grid
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
 logger = logging.getLogger(__name__)
