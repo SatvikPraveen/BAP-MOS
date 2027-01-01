@@ -5,7 +5,6 @@ Writes per_slice_metrics.csv, summary_metrics.csv and failure_analysis.csv. Mask
 """
 
 import argparse
-import pickle
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -56,7 +55,8 @@ from bapmos.evaluation.slice_selection import (
 )
 
 from bapmos.evaluation.evaluator import MetricsEvaluator
-from bapmos.legacy.optimization.trainer import PER_ORGAN_PROMPT_STRATEGIES
+from bapmos.prompt_schedules.samplers import load_sampler
+from bapmos.prompt_schedules.train import PER_ORGAN_PROMPT_STRATEGIES
 
 
 def _csv_metric_float(x: float) -> str:
@@ -79,7 +79,7 @@ def jitter_box(box, noise_pixels, rng):
     return box  # No jitter during inference
 
 
-class OptimizationInference:
+class PromptScheduleInference:
     """Loads best_checkpoint.pth and predicts on the test split."""
     
     def __init__(
@@ -113,7 +113,7 @@ class OptimizationInference:
             and ckpt.get("sampler_state") is not None
         ):
             try:
-                sampler = pickle.loads(ckpt["sampler_state"])
+                sampler = load_sampler(ckpt["sampler_state"])
                 if hasattr(sampler, "get_best_arms_per_organ"):
                     self.per_organ_prompt_policy = sampler.get_best_arms_per_organ()
             except Exception:
@@ -975,7 +975,7 @@ def main():
     prompt_config_path = (
         resolve_under_project(args.prompt_config) if args.prompt_config else None
     )
-    inference = OptimizationInference(
+    inference = PromptScheduleInference(
         checkpoint_path,
         device=args.device,
         prompt_config_path=prompt_config_path,

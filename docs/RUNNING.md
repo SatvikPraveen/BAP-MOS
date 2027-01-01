@@ -311,7 +311,7 @@ python -m bapmos.multiorgan.run_test_inference \
 
 ### Ratios and policies
 
-`bapmos.legacy.optimization.trainer` reads one of the configs below and trains the experiment
+`bapmos.prompt_schedules.train` reads one of the configs below and trains the experiment
 named with `--experiment`. It ignores `run_root` in the YAML and writes to
 `<--run_root>/<strategy>/<--run_name>/` (default `--run_root` is `runs/<bundle>/Optimization`).
 Pass both flags.
@@ -330,15 +330,15 @@ Ratio configs have one entry per ratio (seed 42). Set `PI_TRAIN_SEED` for the re
 ```bash
 CFG=experiments/prostate/legacy/box_point/config.yaml
 
-python -m bapmos.legacy.optimization.trainer --config "${CFG}" \
+python -m bapmos.prompt_schedules.train --config "${CFG}" \
   --experiment box50_point50 \
   --run_root runs/prostate/legacy --run_name box50_point50_seed42
 
-PI_TRAIN_SEED=43 python -m bapmos.legacy.optimization.trainer --config "${CFG}" \
+PI_TRAIN_SEED=43 python -m bapmos.prompt_schedules.train --config "${CFG}" \
   --experiment box50_point50 \
   --run_root runs/prostate/legacy --run_name box50_point50_seed43_rep2
 
-PI_TRAIN_SEED=44 python -m bapmos.legacy.optimization.trainer --config "${CFG}" \
+PI_TRAIN_SEED=44 python -m bapmos.prompt_schedules.train --config "${CFG}" \
   --experiment box50_point50 \
   --run_root runs/prostate/legacy --run_name box50_point50_seed44_rep3
 ```
@@ -346,7 +346,7 @@ PI_TRAIN_SEED=44 python -m bapmos.legacy.optimization.trainer --config "${CFG}" 
 Policy configs carry one entry per seed:
 
 ```bash
-python -m bapmos.legacy.optimization.trainer \
+python -m bapmos.prompt_schedules.train \
   --config experiments/prostate/legacy/policies/ucb1_global/config.yaml \
   --experiment ucb1_global_seed42 \
   --run_root runs/prostate/legacy --run_name ucb1_global_seed42
@@ -355,7 +355,7 @@ python -m bapmos.legacy.optimization.trainer \
 Test export (`--method-slug` is the method id; add `--force-inference-output` for seeds 43/44):
 
 ```bash
-python -m bapmos.legacy.optimization.run_test_inference \
+python -m bapmos.prompt_schedules.run_test_inference \
   --checkpoint runs/prostate/legacy/box_point/box50_point50_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/box_point/box50_point50_seed42 \
   --method-slug box_point

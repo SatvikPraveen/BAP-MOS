@@ -47,14 +47,15 @@ from bapmos.paths import (
 from bapmos.evaluation.evaluation_grid import to_reference_grid
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
-from bapmos.legacy.optimization.prompts import (
-    BoxPointSampler, 
-    ThreeWaySampler, 
+from bapmos.prompt_schedules.samplers import (
+    BoxPointSampler,
+    ThreeWaySampler,
     UCB1Bandit,
     UCB1PerOrganBandit,
     EpsilonGreedyPerOrganBandit,
     EpsilonDecayPerOrganBandit,
-    UCBTunedPerOrganBandit
+    UCBTunedPerOrganBandit,
+    load_sampler,
 )
 from bapmos.evaluation.validation_metrics import organ_balanced_validation_summary
 from bapmos.evaluation.checkpoint_selection import (
@@ -203,7 +204,7 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
 
 
 # Trainer
-class OptimizationTrainer:
+class PromptScheduleTrainer:
     """Trainer of the fixed-ratio and policy experiments.
 
     config["prompt_strategy"] is box_point, three_way or adaptive. The rest of the config holds the
@@ -249,7 +250,7 @@ class OptimizationTrainer:
         self._organs_for_per_organ_metrics = tax.organ_definitions
         self.num_classes = tax.num_classes
         self.logger.info(
-            "OptimizationTrainer: taxonomy=%s | num_classes=%s | evaluator organs=%s",
+            "PromptScheduleTrainer: taxonomy=%s | num_classes=%s | evaluator organs=%s",
             tax.taxonomy_name,
             self.num_classes,
             self._evaluator_organ_labels,
@@ -1829,7 +1830,7 @@ class OptimizationTrainer:
         if "collapse_per_organ_arms_to_majority" in ckpt:
             self.collapse_per_organ_arms_to_majority = bool(ckpt["collapse_per_organ_arms_to_majority"])
 
-        self.sampler = pickle.loads(ckpt["sampler_state"])
+        self.sampler = load_sampler(ckpt["sampler_state"])
 
         rs = ckpt.get("rng_state")
         if rs:
@@ -2565,7 +2566,7 @@ def main():
     )
     
     logger.info("Initializing trainer...")
-    trainer = OptimizationTrainer(config)
+    trainer = PromptScheduleTrainer(config)
     if ckpt_obj is not None:
         trainer.apply_checkpoint(ckpt_obj, g)
     

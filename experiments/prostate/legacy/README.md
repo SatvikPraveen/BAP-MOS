@@ -16,7 +16,7 @@ that difference in mind. The final method is under `../bapmos/`.
 
 - Reward (policies): negated validation MSD, clipped at 20 mm (`reward_clip_max_msd_mm: 20`)
 - Negative-point ring: fixed `ring_width: 20` px (BAP-MOS scales the ring with organ size)
-- Loss: CE + Dice. `bapmos.legacy.optimization.trainer` enforces this for the ratios and
+- Loss: CE + Dice. `bapmos.prompt_schedules.train` enforces this for the ratios and
   policies.
 - Checkpointing: fold-balanced validation MSD on the PTV, as in BAP-MOS
 
@@ -29,7 +29,7 @@ BAP-MOS instead uses the composite reward, the organ-scaled ring and the boundar
   `bapmos.multiorgan.train_sam_multiorgan_decoder_points`, with `--data_root`, `--run_root`,
   `--run_name` and `--seed` on the command line. Their `config.yaml` files record the intended
   values; the trainers do not read them.
-- Ratios and policies: `bapmos.legacy.optimization.trainer --config <config.yaml>
+- Ratios and policies: `bapmos.prompt_schedules.train --config <config.yaml>
   --experiment <name> --run_root runs/prostate/legacy --run_name <run_name>`. Ratio experiments
   are `box10_point90`, `box50_point50`, `box90_point10` and `ratio_*`; set `PI_TRAIN_SEED=43` or
   `44` for their replicates. Policy configs have one experiment per seed

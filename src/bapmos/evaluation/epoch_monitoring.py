@@ -115,7 +115,7 @@ def build_epoch_wandb_log(
     train_per_organ_wandb: Optional[Dict[str, float]] = None,
     extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """WandB dict aligned with legacy `bapmos.legacy.optimization.trainer` epoch logging."""
+    """WandB dict aligned with legacy `bapmos.prompt_schedules.train` epoch logging."""
     log: Dict[str, Any] = {
         "epoch": epoch,
         "train/loss": train_loss,

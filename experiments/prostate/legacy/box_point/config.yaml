@@ -1,7 +1,7 @@
 # Legacy CE+Dice, fixed-ring, MSD-only protocol - see experiments/prostate/legacy/README.md.
 # Fixed Box:Point prompt schedules reported in the paper. Run with
-# python -m bapmos.legacy.optimization.trainer; see docs/RUNNING.md.
-# Train via: python -m bapmos.legacy.optimization.trainer --config <this> --experiment <name>
+# python -m bapmos.prompt_schedules.train; see docs/RUNNING.md.
+# Train via: python -m bapmos.prompt_schedules.train --config <this> --experiment <name>
 # Box vs Point prompt ratios (mutually exclusive per sample).
 # Canonical set: 10/90, 50/50, 90/10 only.
 wandb_project: bapmos_prostate_box_point

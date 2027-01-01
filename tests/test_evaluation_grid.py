@@ -107,7 +107,7 @@ def test_export_reports_distances_at_native_scale(tmp_path):
         "bapmos.external_baselines.nnunet2d.evaluate_nnunet_predictions",
         "bapmos.external_baselines.medsam_init.run_test_inference",
         "bapmos.multiorgan.run_test_inference",
-        "bapmos.legacy.optimization.run_test_inference",
+        "bapmos.prompt_schedules.run_test_inference",
     ],
 )
 def test_test_export_entry_points_import(module):

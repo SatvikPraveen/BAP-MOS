@@ -131,22 +131,29 @@ def test_evaluation_block_checkpoint_metric():
     assert cfg.kfold_seed == 42
 
 
-def test_legacy_package_importable():
-    import bapmos.legacy
-    import bapmos.legacy.optimization  # noqa: F401
-    assert bapmos.legacy.__doc__ or True
+def _sampler_examples():
+    from bapmos.prompt_schedules.samplers import SAMPLERS
+
+    args = {"BoxPointSampler": (0.9, 0.1), "ThreeWaySampler": (1, 5, 1)}
+    for name, cls in SAMPLERS.items():
+        yield name, cls(["PTV", "Bladder"]) if "PerOrgan" in name else cls(*args.get(name, ()))
 
 
-def test_old_checkpoint_sampler_unpickles():
-    """Checkpoints written before the move to bapmos.legacy name the old package."""
+def test_old_checkpoint_samplers_load():
+    """Samplers saved when the code was in bapmos.optimization or bapmos.legacy.optimization."""
     import pickle
 
-    from bapmos.legacy.optimization.prompts.ucb1_global_bandit import UCB1Bandit
+    from bapmos.prompt_schedules.samplers import load_sampler
 
-    new = pickle.dumps(UCB1Bandit(seed=42), protocol=0)
-    old = new.replace(b"bapmos.legacy.optimization", b"bapmos.optimization")
-    assert old != new
-    assert type(pickle.loads(old)) is UCB1Bandit
+    here = b"bapmos.prompt_schedules.samplers."
+    for name, sampler in _sampler_examples():
+        new = pickle.dumps(sampler, protocol=0)
+        assert here in new
+        for before in (b"bapmos.optimization.prompts.", b"bapmos.legacy.optimization.prompts.per_organ."):
+            old = new.replace(here, before)
+            loaded = load_sampler(old)
+            assert type(loaded) is type(sampler), name
+            assert pickle.dumps(loaded, protocol=0) == new, name
 
 
 def test_inference_output_protocol_seed42_and_viz():

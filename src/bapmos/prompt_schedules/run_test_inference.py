@@ -15,14 +15,14 @@ from bapmos.evaluation.prediction_panels import distance_unit_short
 from bapmos.evaluation.test_export import export_stratified_test_bundle
 from bapmos.evaluation.pfus1_defaults import export_viz_kwargs_for_data_root
 from bapmos.evaluation.export_protocol import require_primary_inference_seed_run
-from bapmos.legacy.optimization.inference import OptimizationInference
+from bapmos.prompt_schedules.inference import PromptScheduleInference
 from bapmos.method.data_adapter import iter_test_split_datasets
 from bapmos.multiorgan.dataset_multi_organ import multi_organ_collate_fn
 from bapmos.paths import is_pooled_prostate_training_root, resolve_under_project
 from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
 
 
-def run_legacy_optimization_test_export(
+def run_prompt_schedule_test_export(
     checkpoint: Path,
     output_dir: Path,
     *,
@@ -39,7 +39,7 @@ def run_legacy_optimization_test_export(
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent
-    inference = OptimizationInference(checkpoint, device=device)
+    inference = PromptScheduleInference(checkpoint, device=device)
     cfg = inference.config
     require_primary_inference_seed_run(
         cfg=cfg,
@@ -85,7 +85,7 @@ def run_legacy_optimization_test_export(
             data_root=data_root,
             method_slug=method_slug,
             evaluation_meta_extra={
-                "family": "legacy_optimization",
+                "family": "prompt_schedules",
                 "prompt_strategy": inference.prompt_strategy,
                 "run_name": run_name,
                 "test_site": label,
@@ -101,10 +101,10 @@ def run_legacy_optimization_test_export(
 
 
 def main() -> None:
-    """CLI wrapper around `run_legacy_optimization_test_export`."""
+    """CLI wrapper around `run_prompt_schedule_test_export`."""
     p = argparse.ArgumentParser(
         description=(
-            "Export legacy optimization test split under inference_output/ "
+            "Export the prompt-schedule test split under inference_output/ "
             "(primary seed-42 only unless --force-inference-output)."
         )
     )
@@ -117,7 +117,7 @@ def main() -> None:
     p.add_argument("--device", type=str, default="cuda")
     args = p.parse_args()
 
-    run_legacy_optimization_test_export(
+    run_prompt_schedule_test_export(
         Path(args.checkpoint),
         resolve_under_project(args.output_dir),
         method_slug=str(args.method_slug),
