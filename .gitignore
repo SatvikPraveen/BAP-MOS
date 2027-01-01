@@ -1,6 +1,6 @@
 # BAP-MOS: ignore local and runtime artifacts.
 # Tracked: src/, configs/, experiments/, docs/, tests/,
-#       scripts/{bapmos.sh,populate_*.sh,_populate_*.sh}, requirements*.txt,
+#       scripts/, requirements*.txt,
 #       results/README.md, results/example/ (placeholder CSVs), data/*/README.md, models/**/.gitkeep
 
 # Python

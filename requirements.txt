@@ -6,8 +6,6 @@
 #   export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 #   python -m bapmos.method.bap_mos_trainer --help
 #
-# Or use `./scripts/bapmos.sh …` (sets PYTHONPATH for you).
-#
 # Python 3.10 or 3.11 (torch 2.13 and Pillow 13 require >= 3.10; 3.13 may lag for some wheels).
 #
 # PyTorch / CUDA:

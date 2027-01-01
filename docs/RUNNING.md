@@ -24,13 +24,12 @@ pip install -r requirements_dev.txt    # pytest and notebook extras (optional)
 export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
-There is no package install. Modules run with `src/` on `PYTHONPATH`. `./scripts/bapmos.sh`
-sets `PYTHONPATH` itself and wraps the preprocessing, test and result-collation steps:
+There is no package install. Modules run with `src/` on `PYTHONPATH`. To check the setup:
 
 ```bash
-./scripts/bapmos.sh preprocess-prostate --dry-run
-./scripts/bapmos.sh preprocess-bladder --dry-run
-./scripts/bapmos.sh test
+python -m bapmos.preprocess.prostate --dry-run
+python -m bapmos.preprocess.bladder --dry-run
+python -m pytest tests -q
 ```
 
 Weights go under `models/` ([`WEIGHTS.md`](WEIGHTS.md)). Data go under `data/prostate/pooled/`
@@ -151,11 +150,11 @@ variants, with output folders `bapmos_medsam/`, `bapmos_random/`, `bapmos_greedy
 ### Result tables
 
 ```bash
-bash scripts/populate_results_prostate.sh
+python scripts/make_tables.py prostate
 ```
 
-The script ingests every export it finds under `inference_output/prostate/pooled/`, skips
-missing runs with a warning, and builds the mean ± std tables. Manual `collate_seeds` commands
+It reads every export it finds under `inference_output/prostate/pooled/`, skips the missing ones
+and builds the mean ± std tables. Manual `collate_seeds` commands
 are in [`RESULTS.md`](RESULTS.md#manual-collation).
 
 ## 3. Baselines on prostate
@@ -284,8 +283,8 @@ name it with `--run-name pooled_seed43_rep2 --experiment-seed 43 --force-inferen
 
 ### Result tables
 
-`bash scripts/populate_results_prostate.sh` also ingests the baseline exports
-(`MAIN_ONLY=1` restricts it to BAP-MOS and the baselines).
+`python scripts/make_tables.py prostate` also reads the baseline exports. Add `--only main` for
+just BAP-MOS and the baselines.
 
 ## 4. Fixed-schedule and policy experiments (prostate)
 
@@ -365,7 +364,7 @@ python -m bapmos.legacy.optimization.run_test_inference \
 Result tables for this group only:
 
 ```bash
-LADDER_ONLY=1 bash scripts/populate_results_prostate.sh
+python scripts/make_tables.py prostate --only legacy
 ```
 
 ## 5. Bladder (PFUS1)
@@ -501,10 +500,9 @@ python -m bapmos.external_baselines.nnunet2d.run_test_inference \
 ### Result tables
 
 ```bash
-bash scripts/populate_results_bladder.sh
+python scripts/make_tables.py bladder
 ```
 
-The script ingests every run folder under `inference_output/bladder/pfus1/<method>/` whose name
-ends in `_seed42`, `_seed43_rep2` or `_seed44_rep3`, skips missing runs with a warning, and
-builds `results/bladder/pfus1/combined/`. The manual form is in
+It reads every run folder under `inference_output/bladder/pfus1/<method>/` whose name ends in
+`_seed42`, `_seed43_rep2` or `_seed44_rep3`, skips runs without metrics, and builds `results/bladder/pfus1/combined/`. The manual form is in
 [`RESULTS.md`](RESULTS.md#manual-collation).

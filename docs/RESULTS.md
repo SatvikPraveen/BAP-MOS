@@ -135,17 +135,14 @@ Each experiment has three seeds: `*_seed42`, `*_seed43_rep2`, `*_seed44_rep3`
 ## Automated collation
 
 ```bash
-bash scripts/populate_results_prostate.sh                  # all prostate exports
-LADDER_ONLY=1 bash scripts/populate_results_prostate.sh    # fixed schedules and policies only
-MAIN_ONLY=1 bash scripts/populate_results_prostate.sh      # BAP-MOS and baselines only
-BUILD_ONLY=1 bash scripts/populate_results_prostate.sh     # rebuild combined/ only
-
-bash scripts/populate_results_bladder.sh                   # all bladder exports
-BUILD_ONLY=1 bash scripts/populate_results_bladder.sh
+python scripts/make_tables.py prostate                 # all prostate exports
+python scripts/make_tables.py prostate --only legacy   # box, point, fixed ratios and policies
+python scripts/make_tables.py prostate --only main     # BAP-MOS and baselines
+python scripts/make_tables.py bladder                  # all bladder exports
 ```
 
-Both scripts skip missing runs with a warning. `./scripts/bapmos.sh populate-prostate` and
-`./scripts/bapmos.sh populate-bladder` call the same scripts.
+Runs that are not there are skipped. With `--build-only` the exports are not read again and only
+`combined/` is rebuilt.
 
 ## Manual collation
 
