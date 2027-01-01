@@ -70,8 +70,8 @@ Collated metrics are Dice, MSD and HD95.
 From the repository root, after the test exports:
 
 ```bash
-bash scripts/populate_results_prostate.sh
-bash scripts/populate_results_bladder.sh
+python scripts/make_tables.py prostate
+python scripts/make_tables.py bladder
 ```
 
 Options and the manual `collate_seeds` commands are in

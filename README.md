@@ -57,7 +57,7 @@ pip install -r requirements.txt        # training, preprocessing, inference
 pip install -r requirements-hpo.txt    # Optuna, for the outer TPE loop
 pip install -r requirements_dev.txt    # optional: pytest and notebooks
 
-export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"   # scripts/bapmos.sh sets this for you
+export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 On a GPU cluster, install `torch` and `torchvision` for your CUDA version first (see the header of [`requirements.txt`](requirements.txt)). The nnU-Net baseline uses a separate environment: [`requirements_nnunet.txt`](requirements_nnunet.txt).
@@ -98,8 +98,8 @@ These are the commands for prostate. All the others, including PFUS1, are in [`d
 1\. Preprocess (`--dry-run` only prints the steps)
 
 ```bash
-./scripts/bapmos.sh preprocess-prostate --dry-run
-./scripts/bapmos.sh preprocess-bladder --dry-run
+python -m bapmos.preprocess.prostate --dry-run
+python -m bapmos.preprocess.bladder --dry-run
 ```
 
 2\. Outer loop: search the hyperparameters with TPE. This can be skipped, since the values we selected are already in `experiments/`.
@@ -127,7 +127,7 @@ python -m bapmos.external_baselines.unet.train_multiclass --data_root data/prost
 
 ```bash
 python -m bapmos.method.run_test_inference --help
-bash scripts/populate_results_prostate.sh
+python scripts/make_tables.py prostate
 ```
 
 `runs/`, `inference_output/`, the W&B logs and the Optuna databases are git-ignored.
@@ -147,7 +147,7 @@ src/bapmos/
     preprocess/          prostate and bladder data
     inference_output/    test export
     results/             tables over seeds
-scripts/       shell wrappers
+scripts/       result tables and the prompt-selection figure
 tests/
 docs/
 ```
