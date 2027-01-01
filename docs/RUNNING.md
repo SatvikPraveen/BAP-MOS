@@ -1,7 +1,7 @@
 # Running experiments
 
-This page is the command reference for the repository. Every step is a `python -m …` command
-run from the repository root. Wrap any of them in your own batch system if you use one.
+All commands, run from the repository root. There are no scheduler scripts in the repository, so
+wrap them in your own job scripts on a cluster.
 
 Related pages:
 
@@ -10,8 +10,6 @@ Related pages:
 - Seeds and run names: [`SEEDS.md`](SEEDS.md)
 - Result tables: [`RESULTS.md`](RESULTS.md)
 - Where outputs are written: [`RUNTIME_LAYOUT.md`](RUNTIME_LAYOUT.md)
-
----
 
 ## 1. Setup
 
@@ -48,8 +46,6 @@ or run `wandb offline` / `wandb disabled` for the other trainers.
 | `requirements_dev.txt` | pytest, Jupyter, Plotly, PyVista |
 | `requirements-hpo.txt` | Optuna for the outer loop |
 | `requirements_nnunet.txt` | nnU-Net v2 (separate environment) |
-
----
 
 ## 2. BAP-MOS on prostate
 
@@ -121,6 +117,8 @@ BAPMOS_SELECTED_SUBDIR=selected/random python -m bapmos.method.bap_mos_trainer \
   --version bapmos --dataset pooled --experiment pooled_seed42
 ```
 
+`BAPMOS_SELECTED_SUBDIR=random` works too.
+
 Always pass `--version` and `--dataset`. `--config` loads a YAML as-is and does not merge the
 `selected/` file ([`INNER_OUTER_LOOP.md`](INNER_OUTER_LOOP.md#how-configuration-is-composed)).
 
@@ -160,8 +158,6 @@ The script ingests every export it finds under `inference_output/prostate/pooled
 missing runs with a warning, and builds the mean ± std tables. Manual `collate_seeds` commands
 are in [`RESULTS.md`](RESULTS.md#manual-collation).
 
----
-
 ## 3. Baselines on prostate
 
 Three seeds per baseline (42, 43, 44). The commands below show seed 42; change `--seed` and the
@@ -182,7 +178,8 @@ python -m bapmos.external_baselines.unet.run_test_inference \
 ```
 
 The trainer writes to `<run_root>/unet/<run_name>/` (default `--run_root` is
-`runs/ExternalBaselines`).
+`runs/ExternalBaselines`). It picks the prostate schedule (300 epochs, patience 40, batch 1) from
+the data root.
 
 ### MedSAM (`medsam`)
 
@@ -290,8 +287,6 @@ name it with `--run-name pooled_seed43_rep2 --experiment-seed 43 --force-inferen
 `bash scripts/populate_results_prostate.sh` also ingests the baseline exports
 (`MAIN_ONLY=1` restricts it to BAP-MOS and the baselines).
 
----
-
 ## 4. Fixed-schedule and policy experiments (prostate)
 
 These are the paper's fixed-schedule experiments (box only, point only, Box:Point and
@@ -372,8 +367,6 @@ Result tables for this group only:
 ```bash
 LADDER_ONLY=1 bash scripts/populate_results_prostate.sh
 ```
-
----
 
 ## 5. Bladder (PFUS1)
 
@@ -465,6 +458,23 @@ from `configs/bladder/common.yaml`. Test export uses the same `run_test_inferenc
 prostate, with output folders `inference_output/bladder/pfus1/<method>/<run_name>/`
 (`unet`, `medsam`, `box`).
 
+Point only:
+
+```bash
+python -m bapmos.multiorgan.train_sam_multiorgan_decoder_points \
+  --data_root data/bladder/pfus1 \
+  --run_root runs/bladder/legacy/point --run_name point_pfus1_seed42 --seed 42 \
+  --max_epochs 100 --patience 20 --batch_size 128 \
+  --checkpoint-objective-metric ptv_kfold_msd --checkpoint-objective-organ Bladder
+
+python -m bapmos.multiorgan.run_test_inference \
+  --checkpoint runs/bladder/legacy/point/point_pfus1_seed42/best_checkpoint.pth \
+  --output_dir inference_output/bladder/pfus1/point/point_pfus1_seed42
+```
+
+The box and point trainers only read the command line. The `config.yaml` files in
+`experiments/bladder/legacy/` only record the intended values.
+
 nnU-Net on PFUS1 uses dataset id 503 and the default (PFUS1) schedule:
 
 ```bash
@@ -498,21 +508,3 @@ The script ingests every run folder under `inference_output/bladder/pfus1/<metho
 ends in `_seed42`, `_seed43_rep2` or `_seed44_rep3`, skips missing runs with a warning, and
 builds `results/bladder/pfus1/combined/`. The manual form is in
 [`RESULTS.md`](RESULTS.md#manual-collation).
-
----
-
-## 6. Batch systems
-
-The repository has no scheduler scripts. Wrap any command above in your own job script and run
-it from the repository root with `src/` on `PYTHONPATH`.
-
----
-
-## 7. Reproduction checklist
-
-- [ ] Three training seeds (42, 43, 44) for each reported method
-- [ ] Test export for all three seeds under `inference_output/…/<method>/<run_name>/`
-      (seeds 43 and 44 with `--force-inference-output`)
-- [ ] `populate_results_prostate.sh` / `populate_results_bladder.sh`, or manual
-      `collate_seeds` ingest and `build`
-- [ ] Prostate numbers read from `results/prostate/pooled/combined/` rows with `site=pooled`

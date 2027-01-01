@@ -7,7 +7,7 @@ under `by_seed/`.
 
 The repository ships no result tables. `results/` holds only a README and
 [`results/example/`](../results/example/), which shows every table a full run produces with
-placeholder values. The paper's numbers are in the [main README](../README.md#main-results).
+placeholder values. The paper's numbers are in the [main README](../README.md#results).
 
 ## Paper tables and method ids
 

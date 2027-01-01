@@ -3,7 +3,7 @@
 Running the pipeline writes per-seed tables to `by_seed/` and mean ± std tables to `combined/`,
 under `results/prostate/` and `results/bladder/`. These files are generated locally and are
 git-ignored. The repository ships no result tables; the paper's numbers are in the
-[main README](../README.md#main-results).
+[main README](../README.md#results).
 
 ## Example files
 
@@ -32,7 +32,7 @@ PFUS1: distances are in pixel units, although the columns are still named `msd_m
 
 ## Method IDs (`by_seed/<method>/`)
 
-Pass these strings to `collate_seeds --method`. Source of truth: `src/bapmos/results/layout.py`.
+Pass these strings to `collate_seeds --method`. The list is in `src/bapmos/results/layout.py`.
 
 - Prostate: `box`, `point`, `box_point`, `boxpoint_box_point`, `ucb1_global`, `ucb1_per_organ`,
   `epsilon_greedy_per_organ`, `epsilon_decay_per_organ`, `bapmos`, `bapmos_medsam`,

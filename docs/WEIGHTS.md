@@ -42,7 +42,7 @@ python -m bapmos.external_baselines.medsam_init.verify_weights
 ```
 
 Loading fails if more than `MEDSAM_MAX_MISSING_KEYS` (default 50) keys are missing, or if the
-overlap ratio is below `MEDSAM_MIN_OVERLAP_RATIO` (default 0.95). The canonical Zenodo file
+overlap ratio is below `MEDSAM_MIN_OVERLAP_RATIO` (default 0.95). The Zenodo file
 typically misses 0–10 keys. Both thresholds can be set as environment variables, or passed to
 `verify_weights` as `--max-missing-keys` and `--min-overlap-ratio`.
 
