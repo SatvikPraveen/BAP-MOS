@@ -242,8 +242,6 @@ def dataset_bundle_tag(dataset_root: str | Path) -> str:
         "prostate" in parts_lower or "prostate_investigation" in parts_lower
     ):
         return "prostate_pooled"
-    if "pfus1_advanced" in parts_lower:
-        return "pfus1_advanced"
     if "pfus1" in parts_lower:
         return "pfus1"
     if "simulation_data" in parts_lower or (
@@ -436,25 +434,6 @@ def pfus1_bundle_dir() -> Path:
     return project_root() / "data" / "bladder" / "pfus1"
 
 
-def pfus1_advanced_bundle_dir() -> Path:
-    """PFUS1 advanced bundle: cone-cropped, letterboxed images + warped masks.
-
-    Prefer `BAPMOS/data/bladder/pfus1_advanced`; optional parent-layout
-    fallback to `preprocessing/pfus1_advanced`.
-    """
-    research = research_tree_root()
-    return _first_existing_dir(
-        project_root() / "data" / "bladder" / "pfus1_advanced",
-        *( [research / "preprocessing" / "pfus1_advanced"] if research else [] ),
-        project_root() / "data" / "bladder" / "pfus1_advanced",
-    )
-
-
-def pfus1_advanced_image_root() -> Path:
-    """Standardized PFUS1 frames: `…/pfus1_advanced/images/Pxxx/`."""
-    return pfus1_advanced_bundle_dir() / "images"
-
-
 def pfus1_image_root() -> Path:
     """Raw PFUS1 acquisitions: `Pxxx/frame_*.png` (+ JSON).
 
@@ -473,16 +452,6 @@ def is_pfus1_training_root(data_root) -> bool:
     return _resolve_under_project_root(Path(data_root)) == pfus1_bundle_dir().resolve()
 
 
-def is_pfus1_advanced_training_root(data_root) -> bool:
-    """True when `data_root` resolves to the PFUS1-advanced bundle."""
-    return _resolve_under_project_root(Path(data_root)) == pfus1_advanced_bundle_dir().resolve()
-
-
-def is_pfus1_family_training_root(data_root) -> bool:
-    """True for PFUS1 or PFUS1-advanced."""
-    return is_pfus1_training_root(data_root) or is_pfus1_advanced_training_root(data_root)
-
-
 _RUNS_BUNDLES = (
     "prostate",
     "bladder",
@@ -490,7 +459,6 @@ _RUNS_BUNDLES = (
     "case_1",
     "case_2",
     "pfus1",
-    "pfus1_advanced",
 )
 # old name
 _INTERNAL_RUNS_BUNDLES = _RUNS_BUNDLES
@@ -511,8 +479,6 @@ def inference_output_layout_root(
         return root / "inference_output" / "prostate" / "pooled"
     if tag == "pfus1":
         return root / "inference_output" / "bladder" / "pfus1"
-    if tag == "pfus1_advanced":
-        return root / "inference_output" / "bladder" / "pfus1_advanced"
     if tag == "simulation":
         return root / "output" / "simulation"
     if tag == "case_1":
@@ -521,7 +487,7 @@ def inference_output_layout_root(
         return root / "output" / "real_data" / "case2"
     raise ValueError(
         f"No inference output layout for data_root={data_root!r} (tag={tag!r}). "
-        "Expected prostate pooled, pfus1, simulation, clinical case1/case2, or pfus1_advanced."
+        "Expected prostate pooled, pfus1, simulation, or clinical case1/case2."
     )
 
 

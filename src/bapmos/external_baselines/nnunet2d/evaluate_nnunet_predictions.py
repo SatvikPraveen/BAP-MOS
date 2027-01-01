@@ -20,7 +20,7 @@ from bapmos.metrics.evaluation_grid import EVALUATION_GRID, to_reference_grid
 from bapmos.paths import (
     dataset_bundle_tag,
     find_combined_masks_dir,
-    is_pfus1_family_training_root,
+    is_pfus1_training_root,
     method_test_output_dir,
     project_root,
     write_method_evaluation_meta,
@@ -183,7 +183,7 @@ def evaluate_nnunet_predictions_for_entries(
 
 def _gt_mask_path(data_root: Path, entry: Dict[str, Any], masks_dir: Path) -> Path:
     sample_key = entry["sample_key"]
-    if is_pfus1_family_training_root(data_root):
+    if is_pfus1_training_root(data_root):
         patient, stem = parse_sample_line(sample_key)
         img_id = f"{patient}_{stem}"
     else:

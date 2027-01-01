@@ -199,8 +199,6 @@ def dataset_filename(dataset: str) -> str:
         "case_1": "case1",
         "case2": "case2",
         "case_2": "case2",
-        "pfus1advanced": "pfus1_advanced",
-        "pfus1_advanced": "pfus1_advanced",
         "pfus1": "pfus1",
         "pooled": "pooled",
         "prostatepooled": "pooled",
@@ -209,7 +207,7 @@ def dataset_filename(dataset: str) -> str:
     fname = aliases.get(key)
     if fname is None:
         raise ValueError(
-            f"Unknown dataset {dataset!r}; use simulation, case1, case2, pfus1, pfus1_advanced, or pooled"
+            f"Unknown dataset {dataset!r}; use simulation, case1, case2, pfus1, or pooled"
         )
     return fname
 
@@ -270,14 +268,6 @@ def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
                 common,
                 dataset_name="pfus1",
                 data_root="data/bladder/pfus1",
-            )
-    if fname == "pfus1_advanced":
-        common = package_config_dir() / "bladder" / "common.yaml"
-        if common.is_file():
-            return _dataset_fragment_from_site_common(
-                common,
-                dataset_name="pfus1_advanced",
-                data_root="data/bladder/pfus1_advanced",
             )
 
     searched = "\n  - ".join(str(p) for p in candidates)

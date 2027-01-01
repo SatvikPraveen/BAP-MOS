@@ -22,10 +22,8 @@ from ..data.organ_registry import (
 from ..paths import (
     find_combined_masks_dir,
     find_training_images_dir,
-    is_pfus1_advanced_training_root,
     is_pfus1_training_root,
     is_pooled_prostate_training_root,
-    pfus1_advanced_image_root,
     pfus1_image_root,
     project_root,
 )
@@ -93,8 +91,6 @@ class MultiOrganDataset(Dataset):
         self.mask_files = []
         self.sample_ids: list[str] = []
         self._is_pfus1 = is_pfus1_training_root(self.data_root)
-        self._is_pfus1_advanced = is_pfus1_advanced_training_root(self.data_root)
-        self._is_pfus1_family = self._is_pfus1 or self._is_pfus1_advanced
         self._embedding_dir: Optional[Path] = None
         # Loaded packs, kept per dataset instance so each file is read once per run.
         self._pack_cache: Dict[str, dict] = {}
@@ -102,11 +98,10 @@ class MultiOrganDataset(Dataset):
         # a full PFUS1 split is ~42 GB of float32 packs per worker.
         self._cache_embedding_packs = bool(cache_embedding_packs)
         if image_embedding_dir is not None:
-            if not (self._is_pfus1_family or is_pooled_prostate_training_root(self.data_root)):
+            if not (self._is_pfus1 or is_pooled_prostate_training_root(self.data_root)):
                 raise ValueError(
                     "image_embedding_dir is only supported when data_root resolves to "
-                    "data/bladder/pfus1, data/bladder/pfus1_advanced or the pooled prostate "
-                    "corpus (data/prostate/pooled)."
+                    "data/bladder/pfus1 or the pooled prostate corpus (data/prostate/pooled)."
                 )
             ed = Path(image_embedding_dir)
             if not ed.is_absolute():
@@ -116,14 +111,9 @@ class MultiOrganDataset(Dataset):
         with open(split_file, "r") as f:
             split_lines = [line.strip() for line in f if line.strip() and not line.startswith("#")]
 
-        if self._is_pfus1_family:
-            images_dir = (
-                pfus1_advanced_image_root()
-                if self._is_pfus1_advanced
-                else pfus1_image_root()
-            )
+        if self._is_pfus1:
+            images_dir = pfus1_image_root()
             masks_dir = find_combined_masks_dir(self.data_root)
-            bundle_label = "PFUS1-advanced" if self._is_pfus1_advanced else "PFUS1"
             for sample_key in split_lines:
                 patient, stem = parse_sample_line(sample_key)
                 img_path = images_dir / patient / f"{stem}.png"
@@ -138,7 +128,7 @@ class MultiOrganDataset(Dataset):
             n_fg = len(PFUS1_ORGAN_KEYS)
             organ_line = ", ".join(PFUS1_ORGAN_KEYS)
             print(f"\n{'='*60}")
-            print(f"MultiOrganDataset initialized - {bundle_label}")
+            print("MultiOrganDataset initialized - PFUS1")
             print(f"{'='*60}")
             print(f"Split: {split}")
             print(f"Frames: {len(self.image_files)}")
@@ -193,7 +183,7 @@ class MultiOrganDataset(Dataset):
         if mask is None:
             raise IOError(f"Failed to load mask: {mask_path}")
         
-        if getattr(self, "_is_pfus1_family", False):
+        if getattr(self, "_is_pfus1", False):
             has_flags = pfus1_has_flags(mask)
             filename = self.sample_ids[idx]
         else:

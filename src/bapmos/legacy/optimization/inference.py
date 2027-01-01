@@ -236,30 +236,15 @@ class OptimizationInference:
         # test prompts are reproducible.
         rng = stable_rng_from_id(sample_id, self.config["seed"])
         
-        from bapmos.legacy.pfus1_advanced.scale_aware_prompts import (
-            is_scale_aware_prompt_geometry,
-            sample_per_organ_points_with_scale_aware_geometry,
+        point_sets = sample_per_organ_points_with_negatives(
+            mask_multi,
+            num_pos_per_organ=self.config.get("num_pos_per_organ", 1),
+            num_neg=self.config.get("num_neg_points", 3),
+            ring_width=self.config.get("ring_width", 20),
+            rng=rng,
+            organ_to_class=self._organ_to_class,
         )
 
-        if is_scale_aware_prompt_geometry(self.config):
-            point_sets = sample_per_organ_points_with_scale_aware_geometry(
-                mask_multi,
-                self.config,
-                num_pos_per_organ=self.config.get("num_pos_per_organ", 1),
-                num_neg=self.config.get("num_neg_points", 3),
-                rng=rng,
-                organ_to_class=self._organ_to_class,
-            )
-        else:
-            point_sets = sample_per_organ_points_with_negatives(
-                mask_multi,
-                num_pos_per_organ=self.config.get("num_pos_per_organ", 1),
-                num_neg=self.config.get("num_neg_points", 3),
-                ring_width=self.config.get("ring_width", 20),
-                rng=rng,
-                organ_to_class=self._organ_to_class,
-            )
-        
         valid_point_sets = []
         present_organs = []
         
@@ -280,16 +265,12 @@ class OptimizationInference:
         )
         
         rng = stable_rng_from_id(str(sample_id), self.config["seed"])
-        image_hw = (int(mask_multi.shape[0]), int(mask_multi.shape[1]))
-        from bapmos.legacy.pfus1_advanced.scale_aware_prompts import apply_box_margin
-
         boxes_list = []
         present_organs = []
 
         for organ_name in self._organ_keys:
             box = organ_boxes_dict[organ_name]
             if box is not None:
-                box = apply_box_margin(box, self.config, image_hw=image_hw)
                 box = jitter_box(box, 0, rng)  # No jitter for inference
                 boxes_list.append(box)
                 present_organs.append(organ_name)
@@ -920,7 +901,7 @@ def main():
         type=str,
         default=None,
         help=(
-            "YAML with a common: section (e.g. pfus1_advanced geometry). "
+            "YAML with a common: section, e.g. another ring_width. "
             "Merged into checkpoint config for infer-only prompt tests; does not reload weights."
         ),
     )

@@ -20,9 +20,7 @@ import cv2
 from bapmos.paths import (
     find_combined_masks_dir,
     find_training_images_dir,
-    is_pfus1_advanced_training_root,
-    is_pfus1_family_training_root,
-    pfus1_advanced_image_root,
+    is_pfus1_training_root,
     pfus1_image_root,
 )
 from bapmos.preprocess.bladder.dataset import parse_sample_line
@@ -186,14 +184,10 @@ def main() -> None:
     tax = get_baseline_taxonomy_profile(data_root)
     splits_subdir = args.splits_subdir or default_splits_subdir(data_root)
     masks_dir = find_combined_masks_dir(data_root)
-    pfus1_mode = is_pfus1_family_training_root(data_root)
+    pfus1_mode = is_pfus1_training_root(data_root)
     if pfus1_mode:
         images_dir = None
-        img_root = (
-            pfus1_advanced_image_root()
-            if is_pfus1_advanced_training_root(data_root)
-            else pfus1_image_root()
-        )
+        img_root = pfus1_image_root()
     else:
         images_dir = find_training_images_dir(data_root)
         img_root = None

@@ -254,23 +254,7 @@ class OptimizationTrainer:
             self.num_classes,
             self._evaluator_organ_labels,
         )
-        from bapmos.legacy.pfus1_advanced.scale_aware_prompts import (
-            is_scale_aware_prompt_geometry,
-            prompt_geometry_summary,
-        )
-
-        if is_scale_aware_prompt_geometry(config):
-            # Letterboxed PFUS1-advanced canvas (768x576) when data_root is pfus1_advanced
-            self.logger.info(
-                "Prompt geometry: scale-aware | profile=%s | %s",
-                config.get("prompt_geometry_profile", "unspecified"),
-                prompt_geometry_summary(config, image_hw=(576, 768)),
-            )
-        else:
-            self.logger.info(
-                "Prompt geometry: fixed | ring_width=%s",
-                config.get("ring_width", 20),
-            )
+        self.logger.info("Prompt geometry: ring_width=%s", config.get("ring_width", 20))
 
         params = [p for p in self.model.parameters() if p.requires_grad]
         self.optimizer = optim.AdamW(params, lr=config["lr"], weight_decay=1e-4)
@@ -937,30 +921,15 @@ class OptimizationTrainer:
         epoch_offset = (self.current_epoch * 1000) if is_train else 0
         rng = stable_rng_from_id(sample_id, base + epoch_offset)
         
-        from bapmos.legacy.pfus1_advanced.scale_aware_prompts import (
-            is_scale_aware_prompt_geometry,
-            sample_per_organ_points_with_scale_aware_geometry,
+        point_sets = sample_per_organ_points_with_negatives(
+            mask_multi,
+            num_pos_per_organ=self.cfg["num_pos_per_organ"],
+            num_neg=self.cfg.get("num_neg_points", 3),
+            ring_width=self.cfg.get("ring_width", 20),
+            rng=rng,
+            organ_to_class=self._organ_to_class,
         )
 
-        if is_scale_aware_prompt_geometry(self.cfg):
-            point_sets = sample_per_organ_points_with_scale_aware_geometry(
-                mask_multi,
-                self.cfg,
-                num_pos_per_organ=self.cfg["num_pos_per_organ"],
-                num_neg=self.cfg.get("num_neg_points", 3),
-                rng=rng,
-                organ_to_class=self._organ_to_class,
-            )
-        else:
-            point_sets = sample_per_organ_points_with_negatives(
-                mask_multi,
-                num_pos_per_organ=self.cfg["num_pos_per_organ"],
-                num_neg=self.cfg.get("num_neg_points", 3),
-                ring_width=self.cfg.get("ring_width", 20),
-                rng=rng,
-                organ_to_class=self._organ_to_class,
-            )
-        
         valid_point_sets = []
         present_organs = []
 
@@ -982,13 +951,9 @@ class OptimizationTrainer:
         
         boxes_list = []
         present_organs = []
-        image_hw = (int(mask_multi.shape[0]), int(mask_multi.shape[1]))
-        from bapmos.legacy.pfus1_advanced.scale_aware_prompts import apply_box_margin
-
         for organ_name in self._organ_keys:
             box = organ_boxes_dict[organ_name]
             if box is not None:
-                box = apply_box_margin(box, self.cfg, image_hw=image_hw)
                 box = jitter_box(box, self.cfg.get("box_noise_pixels", 0), rng)
                 boxes_list.append(box)
                 present_organs.append(organ_name)
@@ -2349,8 +2314,7 @@ def main():
         default=None,
         help=(
             "Checkpoint parent before strategy subfolder. Default: runs/<bundle>/Optimization "
-            "with <bundle> inferred from YAML data_root (case_1, case_2, simulation, pfus1). "
-            "For ablation sweeps use runs/Ablation (see bapmos.legacy.ablations)."
+            "with <bundle> inferred from YAML data_root (case_1, case_2, simulation, pfus1)."
         ),
     )
     parser.add_argument(

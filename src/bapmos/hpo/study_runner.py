@@ -60,12 +60,9 @@ from bapmos.hpo.trial_utils import (
 logger = logging.getLogger(__name__)
 
 DATASETS = ("simulation", "case1", "case2")
-PFUS1_DATASETS = ("pfus1_advanced",)
 BLADDER_PFUS1_DATASETS = ("pfus1",)
 PROSTATE_POOL_DATASETS = ("pooled",)
-ALL_DATASETS = DATASETS + PFUS1_DATASETS + BLADDER_PFUS1_DATASETS + PROSTATE_POOL_DATASETS
-
-PFUS1_HPO_SUITES = frozenset()  # reserved; PFUS1-advanced HPO suites not shipped
+ALL_DATASETS = DATASETS + BLADDER_PFUS1_DATASETS + PROSTATE_POOL_DATASETS
 
 PROSTATE_HPO_SUITES = frozenset(
     {

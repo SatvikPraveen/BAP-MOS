@@ -14,7 +14,6 @@ from typing import Iterable, Iterator, List, Optional
 from bapmos.paths import (
     inference_output_layout_root,
     method_slug_from_checkpoint,
-    pfus1_advanced_bundle_dir,
     pfus1_bundle_dir,
     project_root,
     real_case_dataset_dir,
@@ -25,9 +24,9 @@ from bapmos.paths import (
 _TS_SUFFIX = re.compile(r"_\d{8}_\d{6}$")
 
 # Bundle ids match `runs/<bundle>/` (underscore form: case_1, case_2).
-_RUNS_BUNDLES = frozenset({"simulation", "case_1", "case_2", "pfus1", "pfus1_advanced"})
+_RUNS_BUNDLES = frozenset({"simulation", "case_1", "case_2", "pfus1"})
 
-_NNUNET_PTV_BUNDLES = frozenset({"simulation", "case_1", "case_2", "pfus1_advanced"})
+_NNUNET_PTV_BUNDLES = frozenset({"simulation", "case_1", "case_2"})
 
 
 def strip_run_timestamp(name: str) -> str:
@@ -66,8 +65,6 @@ def data_root_for_runs_bundle(bundle: str) -> str:
         return str(real_case_dataset_dir("case2"))
     if bundle == "pfus1":
         return str(pfus1_bundle_dir())
-    if bundle == "pfus1_advanced":
-        return str(pfus1_advanced_bundle_dir())
     raise ValueError(f"Unknown runs bundle {bundle!r}")
 
 
@@ -76,7 +73,7 @@ class InferenceJob:
     """One stratified test export job."""
 
     family: str  # core | unet | nnunet | bapmos
-    bundle: str  # simulation | case_1 | case_2 | pfus1 | pfus1_advanced
+    bundle: str  # simulation | case_1 | case_2 | pfus1
     data_root: str
     output_dir: Path
     label: str

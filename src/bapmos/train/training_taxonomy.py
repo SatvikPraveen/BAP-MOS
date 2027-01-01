@@ -29,10 +29,8 @@ from bapmos.data.organ_registry import (
     simulation_metrics_organ_list,
 )
 from bapmos.paths import (
-    is_pfus1_advanced_training_root,
     is_pfus1_training_root,
     is_pooled_prostate_training_root,
-    pfus1_advanced_bundle_dir,
     pfus1_bundle_dir,
     pooled_prostate_dataset_dir,
     project_root,
@@ -91,7 +89,7 @@ def is_real_clinical_training_root(data_root) -> bool:
 
 def default_splits_subdir(data_root) -> str:
     """Name of the split folder in data_root."""
-    if is_pfus1_training_root(data_root) or is_pfus1_advanced_training_root(data_root):
+    if is_pfus1_training_root(data_root):
         return PFUS1_SPLITS_SUBDIR
     return "splits_stratified"
 
@@ -102,19 +100,6 @@ def get_baseline_taxonomy_profile(data_root) -> BaselineTaxonomyProfile:
     Raises `ValueError` for unknown roots (no silent default to clinical).
     """
     resolved = resolve_training_data_root_path(data_root)
-    if is_pfus1_advanced_training_root(resolved):
-        return BaselineTaxonomyProfile(
-            taxonomy_name="pfus1_advanced_eight_organ",
-            is_simulation=False,
-            num_classes=len(PFUS1_ORGAN_TO_CLASS) + 1,
-            organ_keys=tuple(PFUS1_ORGAN_KEYS),
-            organ_to_class=dict(PFUS1_ORGAN_TO_CLASS),
-            multiclass_eval_mapping=dict(PFUS1_EVAL_CLASS_MAPPING),
-            evaluator_organ_labels=tuple(pfus1_metrics_organ_list()),
-            pixel_spacing_mm=PIXEL_SPACING_PFUS1_MM,
-            data_root_resolved=pfus1_advanced_bundle_dir().resolve(),
-            organ_definitions=PFUS1_EIGHT_ORGANS,
-        )
     if is_pfus1_training_root(resolved):
         return BaselineTaxonomyProfile(
             taxonomy_name="pfus1_eight_organ",
@@ -173,7 +158,6 @@ def get_baseline_taxonomy_profile(data_root) -> BaselineTaxonomyProfile:
         real_case_dataset_dir("case2"),
         pooled_prostate_dataset_dir(),
         pfus1_bundle_dir(),
-        pfus1_advanced_bundle_dir(),
     )
     allowed_str = ", ".join(str(p.resolve()) for p in allowed)
     raise ValueError(
