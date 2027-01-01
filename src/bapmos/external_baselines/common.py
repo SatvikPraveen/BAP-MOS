@@ -34,11 +34,10 @@ def resize_for_baseline(
     mask_multi: np.ndarray,
     size: int = 256,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    """image_rgb: (H, W, 3) uint8
-    mask_multi: (H, W) uint8 class ids
-    Returns:
-        x: (1, 3, size, size) float32 in [0, 1] (apply ImageNet mean/std on device in trainer)
-        y: (1, size, size) int64 class indices
+    """Resize one slice to size x size.
+
+    image_rgb is (H, W, 3) uint8 and mask_multi is (H, W) class ids. Returns x (1, 3, size, size) in
+    [0, 1] and y (1, size, size). The trainer applies the ImageNet mean and std later.
     """
     h0, w0 = image_rgb.shape[:2]
     x = torch.from_numpy(image_rgb).permute(2, 0, 1).float() / 255.0  # 3,H,W
@@ -71,11 +70,10 @@ def multiclass_ce_dice_loss(
     kervadec_alpha_schedule: str = "linear",
     dist_maps: Optional[torch.Tensor] = None,
 ) -> torch.Tensor:
-    """Regional CE + mean foreground Dice for external baselines.
+    """Cross-entropy plus mean foreground Dice loss.
 
-    Kervadec is not used on the external-baseline path (UNet / MedSAM-box /
-    nnU-Net). Extra keyword args are accepted for call-site compatibility and
-    ignored. Passing `loss_mode='kervadec'` raises.
+    Other keyword arguments are ignored, except that loss_mode='kervadec' raises, since the baselines
+    do not use the boundary loss.
     """
     del epoch, max_epochs, kervadec_alpha_start, kervadec_alpha_end
     del kervadec_alpha_schedule, dist_maps

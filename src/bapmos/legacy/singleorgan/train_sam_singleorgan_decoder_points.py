@@ -91,11 +91,10 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes: int):
 
 
 class SAMSingleOrganTrainer:
-    """SAM ViT-B decoder-only trainer for one organ as a binary (background/organ) task.
+    """SAM ViT-B trained on one organ with point prompts.
 
-    Each slice is prompted with positive points inside the organ plus ring negatives around it.
-    Image and prompt encoders are frozen; the mask decoder is trained with AdamW
-    (weight_decay 1e-4) and cosine annealing to `max_epochs`. The best checkpoint minimises validation MSD for that organ.
+    Positive points inside the organ, negative points in a ring around it. Only the mask decoder is
+    trained (AdamW, weight decay 1e-4, cosine schedule). The best checkpoint has the lowest validation MSD.
     """
     def __init__(self, config):
         self.cfg = config
@@ -362,11 +361,9 @@ class SAMSingleOrganTrainer:
         torch.save(ckpt, path)
 
     def train_loop(self, train_loader, val_loader):
-        """Train with per-epoch validation, MSD-based checkpointing and early stopping.
+        """Train and validate every epoch, with early stopping.
 
-        Writes `last_checkpoint.pth` every epoch and `best_checkpoint.pth` when
-        validation MSD improves by more than `val_msd_min_delta`; appends to
-        `run_dir/metrics.csv` and logs to wandb.
+        best_checkpoint.pth is replaced when the validation MSD drops by more than val_msd_min_delta.
         """
         run_dir = Path(self.cfg["run_dir"])
         run_dir.mkdir(parents=True, exist_ok=True)

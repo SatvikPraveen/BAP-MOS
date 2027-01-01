@@ -1,8 +1,6 @@
-"""Re-export nnU-Net test predictions into the inference_output bundle (metrics + viz).
+"""Test export of the nnU-Net baseline, from predictions made with nnUNetv2_predict.
 
-Pooled prostate: one folder per `site_tests/<site>/` under `output_dir` (same
-layout as other methods). Pass `--splits-subdir site_tests/<site>` to export a
-single site after a per-site `nnUNetv2_predict`.
+Pooled prostate gets one folder per test site. --splits-subdir site_tests/<site> exports one site.
 """
 
 from __future__ import annotations
@@ -50,11 +48,9 @@ def run_nnunet_test_export(
     experiment_seed: Optional[int] = None,
     run_name: Optional[str] = None,
 ) -> None:
-    """Package existing `nnUNetv2_predict` PNGs into the stratified `inference_output` layout.
+    """Write the export from existing prediction PNGs. No model is run.
 
-    No model is run: each test filename is mapped to its nnU-Net `case_id` via
-    `case_mapping.json` and the matching prediction PNG is read and scored against the
-    bundle's ground truth. Metrics and first-N panels are written under `output_dir`.
+    case_mapping.json tells which PNG belongs to which slice.
     """
     data_root = Path(resolve_under_project(data_root))
     predictions_dir = Path(resolve_under_project(predictions_dir))

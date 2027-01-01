@@ -1,23 +1,10 @@
-"""Export a BAP-MOS `data/` bundle to nnU-Net v2 raw dataset layout.
+"""Export one of our datasets to the nnU-Net v2 raw format.
 
-This does not run nnU-Net training inside this repo; install `nnunetv2` in a
-separate environment (see `requirements_nnunet.txt`), set `nnUNet_raw`, then::
+    python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset --data_root data/prostate/pooled --dataset_id 505
 
-    nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
-    nnUNetv2_train DATASET_ID 2d 0 -tr nnUNetTrainerBapMosProtocol
-
-`DATASET_ID` is the integer you pass with `--dataset_id` (e.g. `505` maps to
-`Dataset505_<name>` for pooled prostate; PFUS1 uses `503`).
-
-Training export (default): only `train` + `val` splits go into `imagesTr/`
-and `labelsTr/`. Do not merge the `test` split into training folds for paper
-runs-doing so causes label leakage. For debugging only you can pass
-`--splits train,val,test` explicitly.
-
-Images are written as single-channel grayscale PNGs under `imagesTr/` (must match
-`channel_names` / `NaturalImage2DIO` - do not save 3-channel BGR for 1-channel datasets);
-labels are uint8 multiclass PNGs under `labelsTr/` with the same class IDs as
-`*_combined_mask.png` in this project.
+Only train and val are exported for training. Adding test there would leak it into the folds.
+Images are saved with one channel, as dataset.json says, and labels keep our class ids.
+We used id 505 for pooled prostate and 503 for PFUS1.
 """
 
 from __future__ import annotations
@@ -144,11 +131,10 @@ def export_test_images_ts(
 
 
 def main() -> None:
-    """Write `Dataset<ID>_<name>/` (nnU-Net v2 raw layout) from a BAP-MOS data bundle.
+    """Write Dataset<ID>_<name>/.
 
-    Default mode recreates the folder with `imagesTr/`, `labelsTr/`, `dataset.json` and
-    `case_mapping.json` (case id -> sample key / split). `--test_images_only` instead adds
-    `imagesTs/` and the `test` section of an existing `case_mapping.json`.
+    By default the folder is recreated with imagesTr, labelsTr, dataset.json and case_mapping.json.
+    --test_images_only adds imagesTs and the test section of case_mapping.json to an existing folder.
     """
     p = argparse.ArgumentParser(description="Export data/ bundle to nnUNet_raw")
     p.add_argument("--data_root", type=str, required=True, help="e.g. data/prostate/pooled")

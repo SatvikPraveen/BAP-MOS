@@ -1,14 +1,7 @@
-"""Stratified test export for single-organ SAM checkpoints (Table I single-organ rows).
+"""Test export of the single-organ runs (Table I).
 
-Same export path and scoring as the multi-organ runs (`export_stratified_sites`: native
-GT grid, pooled prostate one bundle per `site_tests/<site>`). The binary prediction is
-written into the organ's class of the multi-class label map, so `summary_metrics.csv`
-holds the trained organ's Dice / HD95 / MSD; the other organs have empty predictions and
-carry no information. Prompts come from the trained organ's GT mask, as in training.
-
-    python -m bapmos.legacy.singleorgan.run_test_inference \\
-      --checkpoint runs/.../best_checkpoint.pth --output_dir inference_output/... \\
-      --force-inference-output
+The prediction is written as that organ's class, so only its row in summary_metrics.csv means
+anything; the other organs are empty. Prompts come from the ground-truth mask, as in training.
 """
 
 from __future__ import annotations

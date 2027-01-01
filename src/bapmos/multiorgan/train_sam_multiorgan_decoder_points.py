@@ -99,15 +99,9 @@ def stable_rng_from_id(sample_id: str, base_seed: int):
     return np.random.default_rng(h)
 
 def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
-    """Compute mean dice across all classes (except background).
+    """Mean Dice over the foreground classes.
 
-    Args:
-        logits: (1, num_classes, 256, 256) - logits for each class
-        gt_multi: (1, 1, 256, 256) - multi-class ground truth {0,1,2,3,4}
-        num_classes: Number of classes (5)
-
-    Returns:
-        Mean dice score across foreground classes (1,2,3,4)
+    logits is (1, num_classes, 256, 256) and gt_multi is (1, 1, 256, 256).
     """
     # Convert logits to predictions
     probs = torch.softmax(logits, dim=1)  # (1, 5, 256, 256)
@@ -131,13 +125,12 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
 
 # Trainer
 class SAMMultiOrganTrainer:
-    """SAM ViT-B decoder-only multi-organ trainer with GT-derived point prompts per present organ.
+    """SAM ViT-B trained with point prompts for each organ.
 
-    Each organ is prompted with positive points inside it plus negatives from a ring
-    around it. The image encoder and prompt encoder are frozen; only the mask decoder is
-    optimised with AdamW (weight_decay 1e-4), a flat LR by default (cosine annealing when
-    `flat_lr` is False). The best checkpoint minimises the configured validation
-    boundary objective (default organ-balanced MSD).
+    Positive points inside the organ, negative points in a ring around it. Only the mask decoder is
+    trained (AdamW, weight decay 1e-4). The learning rate is constant, or cosine if flat_lr is false. The
+    best checkpoint has the lowest validation MSD averaged over the organs, unless the config says
+    otherwise.
     """
     def __init__(self, config):
         self.cfg = config
@@ -360,12 +353,10 @@ class SAMMultiOrganTrainer:
         return logits, gt
 
     def run_epoch(self, loader, train: bool, return_evaluator: bool = False):
-        """Run one pass over `loader` (train step per slice, or no-grad evaluation).
+        """One pass over the loader, with or without training.
 
-        Slices with an empty mask, or with no promptable organ, are skipped. Returns
-        `(mean_loss, mean_dice, summary)` where `summary` is the organ-balanced validation
-        summary (`None` when training); with `return_evaluator` the `MetricsEvaluator`
-        is appended as a fourth element.
+        Slices without an organ to prompt are skipped. Returns loss, Dice and the validation summary (None
+        when training), and also the MetricsEvaluator if return_evaluator is set.
         """
         if train:
             self.model.train()
@@ -444,11 +435,9 @@ class SAMMultiOrganTrainer:
         return (avg_loss, avg_dice, None, None) if return_evaluator else (avg_loss, avg_dice, None)
 
     def save_checkpoint(self, path: Path, val_msd: Optional[float] = None):
-        """Write a `format_version=2` epoch-boundary checkpoint to `path`.
+        """Save everything needed to continue training exactly from this epoch.
 
-        Stores the mask-decoder weights, optimizer/scheduler state, best tracked
-        `val_msd`, patience counter, config and all RNG states (including the train
-        loader generator when set) so `resume_from` can continue exactly.
+        Decoder, optimizer, scheduler, best validation value, patience counter, config and random states.
         """
         rng_bundle = {
             "torch": torch.get_rng_state(),
@@ -478,12 +467,9 @@ class SAMMultiOrganTrainer:
         torch.save(ckpt, path)
 
     def train_loop(self, train_loader, val_loader):
-        """Train for up to `max_epochs` with validation-based checkpointing and early stopping.
+        """Train until max_epochs, or stop after patience epochs without improvement.
 
-        Each epoch writes `last_checkpoint.pth`, updates `best_checkpoint.pth` when the
-        validation objective improves by more than `min_delta`, appends a row to
-        `run_dir/metrics.csv` and logs to wandb. Stops after `patience` epochs without
-        improvement.
+        best_checkpoint.pth is replaced when the validation score improves by more than min_delta.
         """
         run_dir = Path(self.cfg["run_dir"])
         run_dir.mkdir(parents=True, exist_ok=True)
@@ -721,11 +707,9 @@ class SAMMultiOrganTrainer:
 
 # Main
 def main():
-    """CLI entry point: train (or resume) the multi-organ SAM decoder baseline with per-organ point prompts.
+    """Train or resume the point baseline.
 
-    Writes `config.json`, checkpoints and `metrics.csv` under
-    `<run_root>/<run_name>/`; runs the test evaluation afterwards unless skipped or the
-    dataset has no global test split.
+    It is tested afterwards, unless that is turned off or the dataset only has per-site test lists.
     """
     root = project_root()
     parser = argparse.ArgumentParser()

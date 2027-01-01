@@ -1,12 +1,8 @@
-"""Image-only PFUS1 ultrasound field standardization (no mask leakage).
+"""Crop PFUS1 frames to the ultrasound cone and pad them to one size.
 
-Pipeline per frame:
-  1. Optional right-side legend / annotation strip removal (heuristic).
-  2. Ultrasound cone bounding box from non-black foreground (+ margin).
-  3. Aspect-preserving resize + letterbox pad to a fixed canvas.
-
-The same crop box and letterbox mapping are applied to masks in
-`bapmos.legacy.pfus1_advanced.build_advanced_bundle`.
+Uses only the image, never the mask: remove the legend on the right, find the box around the
+non-black area, resize without changing the aspect ratio, pad. build_advanced_bundle applies the
+same crop to the masks.
 """
 
 from __future__ import annotations

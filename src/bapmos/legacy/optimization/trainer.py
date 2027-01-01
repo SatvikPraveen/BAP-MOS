@@ -204,13 +204,10 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
 
 # Trainer
 class OptimizationTrainer:
-    """Trainer for multi-organ segmentation optimization experiments.
+    """Trainer of the fixed-ratio and policy experiments.
 
-    Args:
-        config (dict): Configuration dictionary containing:
-            - prompt_strategy: "box_point", "three_way", or "adaptive"
-            - Strategy-specific params (ratios, weights, bandit config)
-            - Training params (lr, epochs, etc.)
+    config["prompt_strategy"] is box_point, three_way or adaptive. The rest of the config holds the
+    ratios or bandit settings and the training settings.
     """
     
     def __init__(self, config):
@@ -593,11 +590,10 @@ class OptimizationTrainer:
         return Counter(organ_arms.values()).most_common(1)[0][0]
 
     def _get_prompt_mode(self, sample_id: str) -> str:
-        """Global prompt mode for one slice (box / point / both).
+        """One prompt type (box, point or both) for the whole slice.
 
-        Per-organ strategies with `collapse_per_organ_arms_to_majority` use the
-        plurality of per-organ arms. True per-organ execution should call
-        `_forward_one_true_per_organ` instead.
+        With collapse_per_organ_arms_to_majority it is the arm most organs chose. To give each organ its own
+        arm use _forward_one_true_per_organ.
         """
         if self.prompt_strategy == "box_point":
             return self.sampler.sample_prompt_type(sample_id, self.current_epoch)
@@ -1643,11 +1639,10 @@ class OptimizationTrainer:
         return total_loss / n, total_dice / n, val_msd, val_metrics, prompt_mode_counts
     
     def _quick_validation(self):
-        """Quick validation run to compute MSD for bandit reward.
+        """MSD on a few validation slices, used as the bandit reward.
 
-        Uses a fixed deterministic probe set to reduce noise in reward signal.
-        `organ_balanced` uses equal weight per organ in `_evaluator_organ_labels`
-        (simulation: Rectum, Bladder, PTV1; clinical: Bladder, PTV, Rectum, Urethra).
+        The slices are always the same, which keeps the reward less noisy. organ_balanced gives every organ
+        the same weight.
         """
         if self._val_dataset_ref is None:
             raise ValueError("Validation dataset not initialized. Call train_loop() first.")
@@ -2184,11 +2179,9 @@ class OptimizationTrainer:
         self.logger.info(f"Checkpoints saved to: {run_dir}")
 
     def run_test_export_if_configured(self, test_loader) -> Optional[Dict[str, Any]]:
-        """Evaluate `best_checkpoint.pth` on the test split when `run_test_after_train` is set.
+        """Test best_checkpoint.pth if run_test_after_train is set.
 
-        Writes evaluation metadata and test metrics to the method's test output
-        directory (derived from the checkpoint path), logs `test/*` scalars to
-        W&B, and returns the metrics dict, or `None` when skipped.
+        Returns the metrics, or None if the test was skipped.
         """
         if not self.run_test_after_train or test_loader is None:
             return None
@@ -2345,12 +2338,7 @@ def apply_replicate_seed_overrides(config: dict) -> None:
 
 
 def main():
-    """CLI entry point: train one optimization experiment from YAML (or resume) and optionally export test metrics.
-
-    Writes `config.json`, `metrics.csv`, `last_checkpoint.pth` and
-    `best_checkpoint.pth` under `<run_root>/<strategy>/<run_name>/` and a
-    log file under `<log_root>/<strategy>/`.
-    """
+    """Train one experiment from a YAML file, or resume it, and test it if asked."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, required=True, help="Path to YAML config file")
     parser.add_argument("--experiment", type=str, required=True, help="Experiment name from config")

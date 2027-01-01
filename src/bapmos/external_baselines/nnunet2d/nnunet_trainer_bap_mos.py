@@ -1,28 +1,19 @@
-"""Protocol-constrained nnU-Net trainer (not untouched stock nnU-Net).
+"""nnU-Net trainer with the BAP-MOS schedule, splits and checkpoint rule.
 
-Aligned with the external U-Net / BAP-MOS training protocol (optimizer schedule, batch,
-patience, patient splits, checkpoint objective). Loss remains nnU-Net's stock Dice+CE
-(`DC_and_CE_loss` family) - not Kervadec (reserved for the main BAP-MOS method).
+The loss is still nnU-Net's Dice + CE. Settings come from environment variables:
 
-Defaults (override via env before `nnUNetv2_train`):
+NNUNET_BATCH_SIZE            128, use 4-8 if the GPU runs out of memory
+NNUNET_LR                    1e-4, constant
+NNUNET_OPTIMIZER             sgd (Nesterov, momentum 0.99) or adam (no weight decay, like our U-Net)
+NNUNET_MAX_EPOCHS            100
+NNUNET_PATIENCE              20
+NNUNET_CHECKPOINT_OBJECTIVE  ptv_kfold_msd, or ema_fg_dice for organ-balanced MSD
+NNUNET_CHECKPOINT_OBJECTIVE_ORGAN  set it to Bladder for PFUS1
+NNUNET_PATIENT_SPLIT         0 goes back to nnU-Net's own 5-fold split
+NNUNET_BOUNDARY_VAL_ONLY     0 also scores the training slices after each epoch
+NNUNET_KEEP_VALIDATION_DIR   1 keeps the predictions that were scored
 
-- `NNUNET_BATCH_SIZE` - default **128** (BAP-MOS PFUS1 parity). Lower to 4–8 if OOM on full-res 2d patches.
-- `NNUNET_LR` - default **1e-4** (flat; no poly decay)
-- `NNUNET_OPTIMIZER` - `sgd` (default: Nesterov, momentum 0.99, nnU-Net weight decay) or
-  `adam` (Adam without weight decay, as the external U-Net baseline)
-- `NNUNET_MAX_EPOCHS` (100)
-- `NNUNET_PATIENCE` (20) - early stop when validation checkpoint metric does not improve
-- `NNUNET_CHECKPOINT_OBJECTIVE` - default `ptv_kfold_msd` (BAP-MOS / U-Net parity).
-  For PFUS1 set `NNUNET_CHECKPOINT_OBJECTIVE_ORGAN=Bladder`. Alias `ema_fg_dice` maps to
-  organ-balanced MSD without requiring a named organ.
-
-Each epoch iterates `ceil(n_train/batch)` train steps and `ceil(n_val/batch)` val steps (full cohort).
-Training uses the patient-level train/val split from `data/` (via `splits_final.json`),
-not nnU-Net's default 5-fold CV. Set `NNUNET_PATIENT_SPLIT=0` to restore stock nnU-Net splitting.
-Boundary MSD/HD95 logged to W&B every epoch via `epoch_boundary_wandb` (BAP-MOS metric keys).
-Default: val cohort only (`NNUNET_BOUNDARY_VAL_ONLY=1`); set `=0` for train+val.
-Predictions for boundary scoring go to a temp dir (not under the run folder) and are
-deleted after metrics unless `NNUNET_KEEP_VALIDATION_DIR=1`.
+An epoch goes through the whole training and validation set.
 """
 
 from __future__ import annotations
@@ -286,7 +277,7 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         return scores.primary_msd
 
     def _restore_best_ptv_msd_if_needed(self) -> None:
-        """After resume, keep the historical best so we do not clobber checkpoint_best."""
+        """Keep the best value from before the resume, so checkpoint_best is not overwritten by a worse one."""
         if self._bapmos_best_ptv_msd is not None:
             return
         raw = os.environ.get("NNUNET_RESUME_BEST_PTV_MSD", "").strip()
@@ -378,12 +369,10 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         return bool(int(flag.item()))
 
     def run_training(self) -> None:
-        """nnU-Net training loop with BAP-MOS checkpoint selection and early stopping.
+        """Training loop with our checkpoint rule and early stopping.
 
-        In `ptv_kfold_msd` mode an epoch improves when the k-fold MSD beats the best
-        by `min_delta`; otherwise the EMA foreground Dice must increase. An epoch with
-        no k-fold score counts as not improving, and the stop decision is broadcast
-        so all DDP ranks exit together.
+        With ptv_kfold_msd an epoch counts as better if the MSD drops by at least min_delta, otherwise if the
+        EMA Dice goes up. An epoch without a score is not better. Rank 0 tells the others when to stop.
         """
         self.on_train_start()
         self._restore_best_ptv_msd_if_needed()
@@ -563,11 +552,10 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         self.current_epoch += 1
 
     def perform_inference_on_split_keys(self, keys: List[str], folder_name: str) -> Path:
-        """Sliding-window inference; PNG label maps go to a temp dir (not the run folder).
+        """Predict the given cases into a temporary folder and return it.
 
-        Writing under `output_folder/boundary_*` exhausted disk quota on PFUS1 (~12k
-        train+val PNGs/epoch). Callers must delete the returned directory when done
-        (see `epoch_boundary_wandb` / `NNUNET_KEEP_VALIDATION_DIR`).
+        Not the run folder, since about 12000 PNGs per epoch filled the disk quota on PFUS1. The caller
+        deletes the folder.
         """
         from batchgenerators.utilities.file_and_folder_operations import join, maybe_mkdir_p
         from nnunetv2.inference.export_prediction import export_prediction_from_logits

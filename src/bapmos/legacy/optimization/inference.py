@@ -1,12 +1,7 @@
-"""Shared Inference Script for Optimization Experiments
+"""Test a checkpoint of the fixed-ratio and policy experiments.
 
-Evaluates trained models on test set using boundary-aware metrics.
-Generates:
-- per_slice_metrics.csv
-- summary_metrics.csv
-- failure_analysis.csv
-- Prediction masks (--save_predictions)
-- Optional PNG+PDF panels + `visualization_index.csv` (--save_visualizations)
+Writes per_slice_metrics.csv, summary_metrics.csv and failure_analysis.csv. Masks are saved with
+--save_predictions and panels with --save_visualizations.
 """
 
 import argparse
@@ -85,12 +80,7 @@ def jitter_box(box, noise_pixels, rng):
 
 
 class OptimizationInference:
-    """Inference engine for optimization experiments.
-
-    Args:
-        checkpoint_path (Path): Path to best_checkpoint.pth
-        device (str): Device to run inference on
-    """
+    """Loads best_checkpoint.pth and predicts on the test split."""
     
     def __init__(
         self,

@@ -72,13 +72,10 @@ def run_multiorgan_sam_test_export(
     prompt_noise_seed: int = 0,
     prompt_mask_dir: Path | None = None,
 ) -> None:
-    """Load a multi-organ SAM box/points checkpoint and export the stratified test split.
+    """Predict the test split with one box or point checkpoint and write the export to output_dir.
 
-    The prompt type is read from the run config (falling back to the checkpoint), the
-    matching trainer is rebuilt and its mask decoder loaded from `checkpoint`.
-    Predictions use the same eval-time GT prompts as validation and are written by
-    `export_stratified_sites` under `output_dir` (one subfolder per test site for
-    pooled data). Refuses non-primary-seed runs unless `force_inference_output`.
+    The prompt type comes from the run's config. Pooled prostate gets one folder per test site. Seeds
+    other than 42 need force_inference_output.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent

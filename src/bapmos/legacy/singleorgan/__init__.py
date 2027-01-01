@@ -1,1 +1,1 @@
-"""Historical single-organ SAM decoder trainers (not the main multi-organ BAP-MOS path)."""
+"""SAM trained on one organ at a time (Table I)."""

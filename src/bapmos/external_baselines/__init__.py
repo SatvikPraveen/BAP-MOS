@@ -1,21 +1,9 @@
-"""External-style segmentation baselines (same `data/` corpora as SAM / BAP-MOS).
+"""Baselines trained on the same data: U-Net, MedSAM and nnU-Net.
 
-Loss policy (`bapmos.losses.loss_policy`):
+unet          multiclass U-Net from segmentation_models_pytorch
+medsam_init   SAM ViT-B with MedSAM weights, only the mask decoder is trained, box prompts
+nnunet2d      nnU-Net v2 with our splits, schedule and checkpoint rule
 
-- BAP-MOS method (`bapmos.method`, SAM or MedSAM): Kervadec-style.
-- These baselines: regional CE+Dice only (nnU-Net: stock Dice+CE).
-  Never Kervadec.
-
-- `unet` - multiclass U-Net via `segmentation_models_pytorch`
-- `medsam_init` - MedSAM-init SAM ViT-B decoder-only box fine-tuning (not frozen MedSAM;
-  MedSAM encoder re-applied on resume/inference)
-- `nnunet2d` - protocol-constrained nnU-Net v2 (not untouched stock): export to
-  `nnUNet_raw`, trainer `nnUNetTrainerBapMosProtocol`, stratified test re-export
-
-Entrypoints (from the BAPMOS checkout, with `PYTHONPATH=src`)::
-
-    python -m bapmos.external_baselines.medsam_init.verify_weights
-    python -m bapmos.external_baselines.medsam_init.train_decoder_boxes --data_root data/bladder/pfus1
-    python -m bapmos.external_baselines.unet.train_multiclass --data_root data/prostate/pooled
-    python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset --data_root data/prostate/pooled
+They all use CE + Dice. The boundary loss is only for BAP-MOS (see losses/loss_policy.py).
+Commands are in docs/RUNNING.md.
 """

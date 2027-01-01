@@ -1,8 +1,6 @@
-"""Patient-level train/val splits for nnU-Net (BAP-MOS / U-Net parity).
+"""Write our patient-level split as nnU-Net's splits_final.json.
 
-nnU-Net reads `splits_final.json` under the preprocessed dataset folder. By default it
-builds a random 5-fold CV. This module writes a single fold from `case_mapping.json` +
-`data/.../splits_*` (or explicit `train`/`val` sections in the mapping).
+Without it nnU-Net makes its own random 5-fold split.
 """
 
 from __future__ import annotations

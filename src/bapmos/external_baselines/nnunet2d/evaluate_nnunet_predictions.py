@@ -1,12 +1,7 @@
-"""Evaluate nnU-Net 2D multiclass predictions with the same `MetricsEvaluator` as U-Net / BAP-MOS.
+"""Score nnU-Net predictions with the same MetricsEvaluator as the other methods.
 
-Expects:
-- `case_mapping.json` from `export_nnunet_dataset` (`test` section populated via `--test_images_only`)
-- nnU-Net prediction PNGs under `--predictions_dir` (one label map per case, uint8 class ids)
-- Ground-truth combined masks under the PFUS1 (or case) `data/` bundle
-
-Writes under `--output_dir` (default: `.../test_results/`):
-  summary_metrics.csv, per_slice_metrics.csv, per_organ_metrics.csv, failure_analysis.csv
+Needs the prediction PNGs, the case_mapping.json of export_nnunet_dataset (with its test section,
+from --test_images_only) and the ground-truth masks. Writes the metric CSVs to --output_dir.
 """
 
 from __future__ import annotations

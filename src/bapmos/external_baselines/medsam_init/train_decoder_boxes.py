@@ -1,24 +1,10 @@
-"""MedSAM-initialized SAM ViT-B decoder fine-tuning with box prompts.
+"""Train the mask decoder of SAM ViT-B with MedSAM weights, using box prompts.
 
-This is not frozen MedSAM fixed-box inference: it builds SAM ViT-B, loads
-MedSAM-compatible weights, then trains the mask decoder only (same protocol as
-`bapmos.multiorgan.train_sam_multiorgan_decoder_box`). Paper label:
-MedSAM-init + box decoder fine-tuning.
+    python -m bapmos.external_baselines.medsam_init.train_decoder_boxes --data_root data/bladder/pfus1
 
-Requires Meta ViT-B architecture file for `sam_model_registry` init, then loads
-MedSAM (or other compatible) weights on top.
-
-Example:
-
-    python -m bapmos.external_baselines.medsam_init.train_decoder_boxes \\
-        --data_root data/bladder/pfus1 \\
-        --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \\
-        --medsam_checkpoint models/medsam/medsam_vit_b.pth
-
-Checkpoints default: `runs/ExternalBaselines/medsam_init/<run_name>/`; optional
-`--run_root runs/pfus1/ExternalBaselines` for cohort-specific layouts.
-
-Resume with `--resume auto` and a fixed `--run_name`.
+Needs the SAM ViT-B checkpoint for the architecture and the MedSAM one for the weights. Runs go to
+runs/ExternalBaselines/medsam_init/<run_name>/ unless --run_root is given. To resume, use
+--resume auto with the same --run_name.
 """
 
 from __future__ import annotations
@@ -76,12 +62,10 @@ def _apply_training_cli_overrides(
 
 
 def main() -> None:
-    """Train (or resume / test-only evaluate) the MedSAM-init box-prompt decoder baseline.
+    """Train, resume or only test the MedSAM baseline.
 
-    Builds SAM ViT-B via `SAMMultiOrganTrainer` (decoder-only, AdamW with
-    weight_decay 1e-4, flat LR), overlays MedSAM weights, and writes `config.json`
-    and checkpoints under `<run_root>/medsam_init/<run_name>/`. Epoch, patience and
-    batch defaults follow the PFUS1 vs. clinical production protocol.
+    AdamW with weight decay 1e-4 and a constant learning rate. The default epochs, patience and batch
+    size depend on the dataset (PFUS1 or prostate).
     """
     root = project_root()
     p = argparse.ArgumentParser(description="MedSAM-init SAM multi-organ box baseline")

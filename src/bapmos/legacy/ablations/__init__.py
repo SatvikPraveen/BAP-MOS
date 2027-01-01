@@ -1,10 +1,6 @@
-"""Historical ablation/sweep helpers (not the main paper training path).
+"""Names and paths for the earlier ablation runs.
 
-Training still goes through `bapmos.legacy.optimization.trainer` (and baseline
-modules) with YAML + CLI overrides. This package holds naming presets and path
-constants so ablation job scripts and configs stay organized.
-
-See `docs/EXPERIMENT_LADDER.md`.
+The training code is in bapmos.legacy.optimization.trainer. See docs/EXPERIMENT_LADDER.md.
 """
 
 from .paths import (
