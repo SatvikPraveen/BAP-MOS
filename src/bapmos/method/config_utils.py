@@ -70,29 +70,6 @@ SUITE_BY_VERSION: Dict[str, str] = {
     "bapmos_ablations_pfus1_medsam": "bapmos_ablations_pfus1_medsam",
 }
 
-# Removed pre-rename keys - do not silently remap (public API must stay unambiguous).
-REMOVED_VERSION_KEYS: Dict[str, str] = {
-    "bapmos_inner_loop": (
-        "Removed: --version bapmos_inner_loop. "
-        "Use --version bapmos_outer_loop for prostate search (TPE), "
-        "or --version bapmos for production."
-    ),
-    "bapmos_sam_inner_loop": (
-        "Removed: --version bapmos_sam_inner_loop. "
-        "Use --version bapmos_sam_outer_loop for bladder SAM search, "
-        "or --version bapmos_sam for production."
-    ),
-    "bapmos_medsam_inner_loop": (
-        "Removed: --version bapmos_medsam_inner_loop. "
-        "Use --version bapmos_medsam_outer_loop for bladder MedSAM search, "
-        "or --version bapmos_medsam for production."
-    ),
-    "bapmos_kervadec": (
-        "Removed: --version bapmos_kervadec. "
-        "Use --version bapmos (same prostate production suite)."
-    ),
-}
-
 # Suites with optional per-dataset method overrides under suite/datasets/
 SUITE_DATASET_OVERRIDE_DIRS: frozenset[str] = frozenset()
 
@@ -139,15 +116,7 @@ def normalize_version_key(version: str) -> str:
     return key
 
 
-def reject_removed_version_key(version: str) -> None:
-    """Raise if *version* is a removed pre-rename CLI key."""
-    msg = REMOVED_VERSION_KEYS.get(normalize_version_key(version))
-    if msg:
-        raise ValueError(msg)
-
-
 def suite_dir_for_version(version: str) -> Optional[str]:
-    reject_removed_version_key(version)
     return SUITE_BY_VERSION.get(normalize_version_key(version))
 
 
@@ -241,7 +210,7 @@ def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
         if path.is_file():
             return _load_yaml_path(path)
 
-    # Site commons (migrated layout) when dedicated dataset YAMLs are absent.
+    # Site commons when dedicated dataset YAMLs are absent.
     if fname == "pooled":
         common = package_config_dir() / "prostate" / "common.yaml"
         if common.is_file():

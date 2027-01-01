@@ -81,15 +81,12 @@ def test_error_map_colors():
 
 def test_outer_loop_tpe_budget_constants():
     from bapmos.search.catalog_search import (
-        INNER_LOOP_TPE_N_STARTUP_TRIALS,
         OUTER_LOOP_TPE_N_STARTUP_TRIALS,
         OUTER_LOOP_TPE_N_TRIALS,
     )
 
     assert OUTER_LOOP_TPE_N_STARTUP_TRIALS == 20
     assert OUTER_LOOP_TPE_N_TRIALS == 100
-    # Deprecated alias kept for older scripts.
-    assert INNER_LOOP_TPE_N_STARTUP_TRIALS == OUTER_LOOP_TPE_N_STARTUP_TRIALS
 
 
 def test_trainer_requires_protocol_fields():
@@ -241,16 +238,8 @@ def test_outer_loop_search_budgets_and_loss():
         assert cfg["run_root"].endswith(f"outer_loop/{method}")
         assert cfg["evaluation"]["cleanup_checkpoints_after_train"] is True
 
-    # Removed pre-rename / silent aliases must fail loudly.
-    for removed in (
-        "bapmos_inner_loop",
-        "bapmos_sam_inner_loop",
-        "bapmos_medsam_inner_loop",
-        "bapmos_kervadec",
-    ):
-        ds = "pfus1" if "sam" in removed else "pooled"
-        with pytest.raises(ValueError, match="Removed"):
-            compose_config(removed, ds)
+    with pytest.raises(FileNotFoundError, match="Use a suite key"):
+        compose_config("bapmos_unknown", "pooled")
 
     for suite in ("bapmos_sam_outer_loop", "bapmos_medsam_outer_loop"):
         cfg = compose_config(suite, "pfus1")
@@ -773,10 +762,7 @@ def test_external_baselines_reject_kervadec_loss():
     import pytest
     import torch
 
-    from bapmos.baselines.training_protocol import (
-        EXTERNAL_BASELINE_LOSS_MODE,
-        force_external_baseline_ce_dice_loss,
-    )
+    from bapmos.losses.loss_policy import NON_METHOD_LOSS_MODE, force_non_method_ce_dice_loss
     from bapmos.baselines.common import multiclass_ce_dice_loss
     from bapmos.losses.loss_policy import (
         BAPMOS_METHOD_LOSS_MODE,
@@ -784,8 +770,8 @@ def test_external_baselines_reject_kervadec_loss():
     )
 
     cfg = {"training": {"loss_mode": "kervadec", "kervadec": {"alpha_start": 1.0}}}
-    force_external_baseline_ce_dice_loss(cfg)
-    assert cfg["training"]["loss_mode"] == EXTERNAL_BASELINE_LOSS_MODE
+    force_non_method_ce_dice_loss(cfg)
+    assert cfg["training"]["loss_mode"] == NON_METHOD_LOSS_MODE
     assert "kervadec" not in cfg["training"]
 
     method_cfg = {"training": {"loss_mode": "ce_dice"}}

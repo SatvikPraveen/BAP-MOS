@@ -53,10 +53,10 @@ from bapmos.baselines.training_protocol import (
     PFUS1_BATCH_SIZE,
     PFUS1_MAX_EPOCHS,
     PFUS1_PATIENCE,
-    force_external_baseline_ce_dice_loss,
     log_epoch_wandb,
     make_constant_lr_scheduler,
 )
+from bapmos.losses.loss_policy import force_non_method_ce_dice_loss
 from bapmos.baselines.common import (
     external_run_dir,
     imagenet_normalize_bchw,
@@ -159,7 +159,7 @@ class UNetMultiOrganTrainer:
         )
         self.run_test_after_train = bool(config.get("run_test_after_train", True))
         # External baselines: regional CE+Dice only (never Kervadec).
-        force_external_baseline_ce_dice_loss(self.cfg)
+        force_non_method_ce_dice_loss(self.cfg)
 
     def _forward_one(self, image_rgb, mask_multi, filename, is_train: bool):
         """Same interface as `SAMMultiOrganTrainer._forward_one` for shared test viz."""
@@ -913,7 +913,7 @@ def main() -> None:
         }
         apply_checkpoint_objective_cli(config, args)
 
-    force_external_baseline_ce_dice_loss(config)
+    force_non_method_ce_dice_loss(config)
     seed_everything(int(config["seed"]), deterministic=True)
     run_dir = Path(config["run_dir"])
     run_dir.mkdir(parents=True, exist_ok=True)

@@ -9,12 +9,8 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
 from bapmos.evaluation.export_protocol import (
-    DEFAULT_VIZ_PDF_MAX,
     export_viz_protocol_kwargs,
 )
-
-# old name
-DEFAULT_PFUS1_VIZ_PER_PATIENT = DEFAULT_VIZ_PDF_MAX
 
 
 def export_viz_kwargs_for_data_root(

@@ -10,12 +10,6 @@ from typing import Any, Dict, List, Optional
 from torch.optim import Optimizer
 from torch.optim.lr_scheduler import LRScheduler
 
-# Re-exported under the baseline-facing names used by the trainers and tests.
-from bapmos.losses.loss_policy import (  # noqa: F401
-    NON_METHOD_LOSS_MODE as EXTERNAL_BASELINE_LOSS_MODE,
-    force_non_method_ce_dice_loss as force_external_baseline_ce_dice_loss,
-)
-
 # PFUS1 / clinical production defaults (match configs/bladder/common.yaml).
 PFUS1_BATCH_SIZE = 128
 PFUS1_LR = 1e-4

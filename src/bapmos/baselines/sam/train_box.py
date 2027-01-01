@@ -55,10 +55,10 @@ from bapmos.evaluation.epoch_monitoring import (
     validation_checkpoint_scores,
 )
 from bapmos.baselines.training_protocol import (
-    force_external_baseline_ce_dice_loss,
     log_epoch_wandb,
     make_constant_lr_scheduler,
 )
+from bapmos.losses.loss_policy import force_non_method_ce_dice_loss
 from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.losses.kervadec_style import BoundaryDistMapCache, DecoderLossComputer, DecoderLossConfig
 from bapmos.paths import (
@@ -1103,11 +1103,11 @@ def main():
             },
         }
         # Paper SAM+box baseline: regional CE+Dice only (Kervadec is BAP-MOS method-only).
-        force_external_baseline_ce_dice_loss(config)
+        force_non_method_ce_dice_loss(config)
         apply_checkpoint_objective_cli(config, args)
 
     # Always pin CE+Dice (including resume from older configs that may have carried kervadec).
-    force_external_baseline_ce_dice_loss(config)
+    force_non_method_ce_dice_loss(config)
 
     if ckpt_obj is not None:
         seed_everything(config["seed"], deterministic=True)

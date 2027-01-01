@@ -191,9 +191,6 @@ def save_pred_gt_difference_map(
     return png_path, pdf_path
 
 
-# old name
-save_difference_maps_by_label = save_pred_gt_difference_map
-
 
 def save_overlay_pred_pair_png_pdf(
     *,

@@ -59,9 +59,9 @@ from bapmos.paths import (
 )
 from bapmos.data.taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from bapmos.baselines.training_protocol import (
-    force_external_baseline_ce_dice_loss,
     make_constant_lr_scheduler,
 )
+from bapmos.losses.loss_policy import force_non_method_ce_dice_loss
 from bapmos.data.multi_organ_dataset import (
     MultiOrganDataset,
     multi_organ_collate_fn,
@@ -865,7 +865,7 @@ def main():
         apply_checkpoint_objective_cli(config, args)
 
     # Non-method SAM points baseline: regional CE+Dice only (never Kervadec).
-    force_external_baseline_ce_dice_loss(config)
+    force_non_method_ce_dice_loss(config)
 
     if ckpt_obj is not None:
         seed_everything(config["seed"], deterministic=True)
