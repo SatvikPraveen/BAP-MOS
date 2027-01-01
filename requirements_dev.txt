@@ -1,6 +1,6 @@
 # BAP-MOS: optional development stack
 #
-# Install core first, then::
+# Install core first, then:
 #
 #   pip install -r requirements_dev.txt
 #
@@ -9,7 +9,7 @@
 
 -r requirements.txt
 
-# --- tests ---
+# tests
 pytest==9.0.3
 pytest-cov==7.0.0
 pytest-timeout==2.4.0
@@ -20,7 +20,7 @@ tomli==2.3.0
 Pygments==2.20.0
 exceptiongroup==1.3.1
 
-# --- notebooks / interactive analysis ---
+# notebooks / interactive analysis
 jupyter==1.1.1
 jupyterlab==4.6.4
 ipython==8.18.1

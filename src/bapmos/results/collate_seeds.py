@@ -571,7 +571,7 @@ def _corpus_primary_organ_mean_std_name(
 
 
 def _corpus_ptv_mean_std_name(corpus: str, dataset: Optional[str] = None) -> str:
-    """Backward-compatible alias for the prostate PTV primary-organ table."""
+    """Old name of the prostate PTV table."""
     return _corpus_primary_organ_mean_std_name(
         corpus, organ_slug="ptv", dataset=dataset
     )

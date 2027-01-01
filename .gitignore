@@ -3,7 +3,7 @@
 #       scripts/{bapmos.sh,populate_*.sh,_populate_*.sh}, requirements*.txt,
 #       results/README.md, results/example/ (placeholder CSVs), data/*/README.md, models/**/.gitkeep
 
-# --- Python ---
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -22,7 +22,7 @@ htmlcov/
 venv/
 env/
 
-# --- OS / editor ---
+# OS / editor
 .DS_Store
 Thumbs.db
 .idea/
@@ -30,12 +30,12 @@ Thumbs.db
 *.swp
 *~
 
-# --- Secrets / local env ---
+# Secrets / local env
 .env
 .env.*
 !.env.example
 
-# --- Foundation weights (download locally; see docs/WEIGHTS.md) ---
+# Foundation weights (download locally; see docs/WEIGHTS.md)
 # Do not commit SAM/MedSAM (or other) checkpoints. Ship only models/**/.gitkeep
 # so the directory layout exists after clone.
 *.pth
@@ -47,7 +47,7 @@ models/**
 !models/**/
 !models/**/.gitkeep
 
-# --- Training / inference / logging (not shipped) ---
+# Training / inference / logging (not shipped)
 runs/
 /inference_output/
 wandb/
@@ -55,14 +55,14 @@ logs/
 optuna_studies/
 results_scratch/
 
-# --- Local data corpora (not shipped; keep READMEs) ---
+# Local data corpora (not shipped; keep READMEs)
 # Symlinks or real trees under data/* except documentation
 data/prostate/**
 !data/prostate/README.md
 data/bladder/**
 !data/bladder/README.md
 
-# --- Results: tables written by a run stay local; only the placeholder examples are shipped ---
+# Results: tables written by a run stay local; only the placeholder examples are shipped
 /results/**/*.csv
 !/results/example/**/*.csv
 results/**/_tmp_*/
@@ -70,7 +70,7 @@ results/**/_tmp_*
 results/**/*audit*
 results/**/*status*
 
-# --- Notebooks / misc local ---
+# Notebooks / misc local
 .ipynb_checkpoints/
 *.log
 debug.log

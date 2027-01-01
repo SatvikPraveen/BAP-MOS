@@ -1,4 +1,4 @@
-"""Canonical roots for ablation sweeps (keep separate from `runs/Optimization`)."""
+"""Folders of the ablation runs (keep separate from `runs/Optimization`)."""
 
 from __future__ import annotations
 

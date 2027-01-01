@@ -204,7 +204,7 @@ def resolve_trial_resume_checkpoint(
             return False
         return key == target_key
 
-    # Canonical trial dir first - but only if its saved search params match.
+    # the trial's own folder first, but only if its saved search params match
     # After purge/re-enqueue, trial numbers can collide with stale orphan dirs.
     primary = root / paths.trial_run_name(trial_number) / "last_checkpoint.pth"
     if primary.is_file():

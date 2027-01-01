@@ -1,11 +1,7 @@
-# Legacy library modules
+# Fixed-ratio and policy experiments
 
-Historical trainers and helpers for prompt/policy ablations under
-`experiments/*/legacy/`. **Not required** to reproduce main BAP-MOS results
-(`experiments/*/bapmos/` + `experiments/*/baselines/`).
+Trainers and samplers for the configs in `experiments/*/legacy/`. They use an earlier protocol
+than BAP-MOS, described in `experiments/prostate/legacy/README.md`.
 
-The legacy *trainers* are optional: they are needed only for the fixed-schedule and policy
-experiments. `bapmos.legacy.optimization.metrics` is not optional: the main evaluation path
-(validation and checkpoint metrics in `bapmos.metrics`) imports its `MetricsEvaluator`.
-
-See `experiments/prostate/legacy/README.md` for the legacy protocol note.
+Most of this folder is not needed for the main results. The exception is `optimization/metrics`:
+its `MetricsEvaluator` scores every method.

@@ -1,10 +1,10 @@
-# BAP-MOS inner loop — pooled prostate with MedSAM backbone.
-# Sibling ``../version.yaml`` is Meta SAM (main paper path).
+# BAP-MOS inner loop - pooled prostate with MedSAM backbone.
+# Sibling `../version.yaml` is Meta SAM (main paper path).
 #
 # Outer search (independent of Meta SAM TPE):
 #   python -m bapmos.hpo.study_runner run \
 #     --hpo-suite bapmos_bo_medsam_pooled --dataset pooled --n-trials 1
-# Export → selected/pooled.yaml under this directory.
+# Export -> selected/pooled.yaml under this directory.
 #
 # Required production (merges selected/):
 #   python -m bapmos.method.bap_mos_trainer \

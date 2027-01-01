@@ -144,7 +144,7 @@ DEFAULT_HPO_SUITE = "bapmos_bo"
 
 
 def normalize_hpo_suite(suite: str) -> str:
-    """Canonical suite key (lower-case, hyphens->underscores); raise if not in `HPO_SUITES`."""
+    """Suite key in lower case with underscores. Raises if it is not in HPO_SUITES."""
     key = suite.lower().replace("-", "_")
     if key not in HPO_SUITES:
         choices = ", ".join(sorted(HPO_SUITES))

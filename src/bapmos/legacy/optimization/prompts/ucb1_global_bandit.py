@@ -75,10 +75,10 @@ class UCB1Bandit:
                     
                     # UCB term: c * sqrt(ln(t) / N_a(t))
                     if N_a == 0:
-                        # Should not happen after warmup, but handle gracefully
+                        # cannot happen after warmup
                         ucb_term = float('inf')
                     else:
-                        # Defensive: ensure t >= 1 to avoid log(0)
+                        # avoid log(0)
                         t = max(self.total_pulls, 1)
                         ucb_term = self.exploration_constant * math.sqrt(
                             math.log(t) / N_a

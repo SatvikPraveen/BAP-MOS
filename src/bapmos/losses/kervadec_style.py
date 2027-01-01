@@ -106,7 +106,7 @@ class BoundaryDistMapCache:
 
     Trainers resize masks to a fixed decoder resolution (e.g. 256×256) with
     nearest-neighbor; the same sample therefore yields the same φ_G every epoch.
-    Caching avoids repeated CPU `distance_transform_edt` on the training critical path.
+    distance_transform_edt runs on the CPU, so the maps are cached.
 
     Entries are LRU-bounded (`max_entries`) so host RAM cannot grow without limit
     across large datasets or multi-fold jobs. Call `clear()` at fold boundaries

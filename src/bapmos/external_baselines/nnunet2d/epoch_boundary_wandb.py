@@ -364,7 +364,7 @@ def maybe_log_boundary_metrics(
     dataset_id: int,
     dataset_name: str,
 ) -> None:
-    """Backward-compatible entry: infer losses from nnU-Net logger and log full metrics."""
+    """Take the losses from the nnU-Net logger and log all metrics."""
     try:
         train_loss = float(trainer.logger.get_value("train_losses", step=-1))
         val_loss = float(trainer.logger.get_value("val_losses", step=-1))

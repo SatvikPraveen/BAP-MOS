@@ -46,6 +46,6 @@ INTERNAL_BLOCK_SIZE_GRID: List[int] = [10, 25, 50]
 PFUS1_PROBE_SIZE_GRID: List[int] = [5, 10, 20]
 PFUS1_BLOCK_SIZE_GRID: List[int] = [25, 50, 100]
 
-# Backward-compatible aliases (PFUS1-scale defaults).
+# old names, with the PFUS1 values
 PROBE_SIZE_GRID: List[int] = PFUS1_PROBE_SIZE_GRID
 BLOCK_SIZE_GRID: List[int] = PFUS1_BLOCK_SIZE_GRID

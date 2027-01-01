@@ -448,7 +448,7 @@ class OptimizationInference:
         return pred_resized.astype(np.uint8)
 
     def predict_one(self, image_rgb, mask_multi, filename):
-        """Predict segmentation for one sample with robust fallback logic."""
+        """Predict one sample. Falls back to the other prompt type when one cannot be built."""
         from bapmos.multiorgan.dataset_multi_organ import has_any_organ
         
         # Guard: Check if any organ present

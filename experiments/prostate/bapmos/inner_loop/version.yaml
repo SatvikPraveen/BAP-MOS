@@ -1,11 +1,11 @@
-# BAP-MOS inner loop — production train with kervadec-style loss + composite reward.
+# BAP-MOS inner loop - production train with kervadec-style loss + composite reward.
 #
 # Required path (merges selected/tpe by default):
 #   python -m bapmos.method.bap_mos_trainer \
 #     --version bapmos --dataset pooled --experiment pooled_seed42
 #
 # Override search export: BAPMOS_SELECTED_SUBDIR=selected/random|greedy|heuristic
-# (bare names like ``tpe`` / ``random`` are also accepted and normalized).
+# (bare names like `tpe` / `random` are also accepted and normalized).
 # Production run dirs are isolated per method:
 #   runs/prostate/bapmos/inner_loop/{tpe,random,greedy,heuristic}/pooled_seed*
 # The committed selected/ files hold the parameters exported from the paper's searches.

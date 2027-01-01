@@ -1175,7 +1175,7 @@ class BAPMOSTrainer:
 
             test_out_dir = run_dir / "test_metrics"
             method_slug = method_slug_from_config(self.cfg)
-            # Canonical shared inference/output mirrors: primary seed-42 only.
+            # Only the seed-42 run is copied to the shared output/ folder.
             # Replicate runs still write isolated metrics under this run_dir.
             canon_dir = None
             if is_primary_inference_seed_run(cfg=self.cfg, run_name=run_dir.name):
@@ -1271,7 +1271,7 @@ def run_training_job(
     training continues in the original run folder. Pass `cli_overrides` to
     re-apply flags such as `no_wandb` / `skip_test` after that replacement.
     Runtime speed settings (`eval_train_metrics`, cached embeddings) are overlaid
-    from the freshly composed YAML so resume picks up operator speedups.
+    from the freshly composed YAML so they can be changed between the two runs.
     """
     fresh_cfg = copy.deepcopy(cfg)
     ckpt_obj: Optional[dict] = None

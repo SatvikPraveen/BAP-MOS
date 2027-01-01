@@ -1,8 +1,7 @@
-"""Portable path helpers for the BAPMOS checkout.
+"""Paths of the datasets, model weights, runs and outputs.
 
-`project_root()` is the BAPMOS package root (contains `src/`, `data/`, `configs/`).
-Optional parent-layout fallbacks are available via `BAP_MOS_RESEARCH_ROOT` for
-legacy nested checkouts; a standalone tree only needs paths under this package.
+Everything is relative to the repository root. Set BAP_MOS_RESEARCH_ROOT only for the older
+layout, where this repository sat inside a larger project folder.
 """
 
 from __future__ import annotations
@@ -13,15 +12,12 @@ from typing import Any, Dict, List, Optional
 
 
 def project_root() -> Path:
-    """BAPMOS checkout root (contains `src/`, `data/`, `configs/`)."""
+    """Repository root."""
     return Path(__file__).resolve().parents[2]
 
 
 def research_tree_root() -> Optional[Path]:
-    """Optional parent directory for legacy nested layouts.
-
-    Override with `BAP_MOS_RESEARCH_ROOT`. Returns `None` for a standalone checkout.
-    """
+    """BAP_MOS_RESEARCH_ROOT, or None when it is not set."""
     import os
 
     env = os.environ.get("BAP_MOS_RESEARCH_ROOT", "").strip()
@@ -105,12 +101,12 @@ def real_case_dataset_dir(case: str) -> Path:
 
 
 def pooled_prostate_dataset_dir() -> Path:
-    """Canonical pooled corpus: `BAPMOS/data/prostate/pooled` (create or symlink as needed)."""
+    """data/prostate/pooled"""
     return project_root() / "data" / "prostate" / "pooled"
 
 
 def is_pooled_prostate_training_root(data_root) -> bool:
-    """True when `data_root` resolves to the canonical pooled prostate bundle."""
+    """True if data_root is data/prostate/pooled."""
     p = Path(data_root)
     if not p.is_absolute():
         p = project_root() / p
@@ -167,7 +163,7 @@ def list_pooled_site_test_names(data_root: str | Path | None = None) -> list[str
 
 
 def simulation_cleaned_dataset_dir() -> Path:
-    """Canonical simulation `data_root` (same as `simulation_dataset_dir`)."""
+    """Same as simulation_dataset_dir."""
     return simulation_dataset_dir()
 
 
@@ -404,7 +400,7 @@ def resolve_under_project(path_like) -> Path:
 def resolve_model_checkpoint(path_like) -> Path:
     """Resolve a foundation model weight under `BAPMOS/models/`.
 
-    Canonical layout (standalone checkout)::
+    Expected files::
 
         BAPMOS/models/sam_base/sam_vit_b_01ec64.pth
         BAPMOS/models/medsam/medsam_vit_b.pth
@@ -465,7 +461,7 @@ def resolve_model_checkpoint(path_like) -> Path:
 
 
 def pfus1_bundle_dir() -> Path:
-    """Canonical PFUS1 training bundle: `BAPMOS/data/bladder/pfus1` (create or symlink)."""
+    """data/bladder/pfus1"""
     return project_root() / "data" / "bladder" / "pfus1"
 
 
@@ -502,7 +498,7 @@ def pfus1_image_root() -> Path:
 
 
 def is_pfus1_training_root(data_root) -> bool:
-    """True when `data_root` resolves to the canonical PFUS1 bundle."""
+    """True if data_root is data/bladder/pfus1."""
     return _resolve_under_project_root(Path(data_root)) == pfus1_bundle_dir().resolve()
 
 
@@ -512,7 +508,7 @@ def is_pfus1_advanced_training_root(data_root) -> bool:
 
 
 def is_pfus1_family_training_root(data_root) -> bool:
-    """True for canonical PFUS1 or PFUS1-advanced preprocessing bundles."""
+    """True for PFUS1 or PFUS1-advanced."""
     return is_pfus1_training_root(data_root) or is_pfus1_advanced_training_root(data_root)
 
 
@@ -711,7 +707,7 @@ def write_method_evaluation_meta(
     split: str = "test",
     extra: Optional[Dict[str, Any]] = None,
 ) -> Path:
-    """Write `evaluation_meta.json` at the method output root for traceability."""
+    """Write `evaluation_meta.json` at the method output root."""
     import json
     from datetime import datetime, timezone
 

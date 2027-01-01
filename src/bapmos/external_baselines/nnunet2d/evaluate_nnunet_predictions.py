@@ -239,7 +239,7 @@ def evaluate_nnunet_test_predictions(
     data_root: Path,
     output_dir: Path,
 ) -> tuple[MetricsEvaluator, Dict[str, Any]]:
-    """Backward-compatible wrapper for held-out test evaluation."""
+    """Evaluate the test split."""
     return evaluate_nnunet_split_predictions(
         predictions_dir=predictions_dir,
         case_mapping_path=case_mapping_path,

@@ -1,10 +1,10 @@
 # BAP-MOS: nnU-Net v2 baseline. Use a separate environment (not the main SAM env).
 #
 # On GPU machines, install PyTorch with a CUDA build that matches the cluster driver
-# *before* or *after* nnunetv2. ``pip install nnunetv2`` alone often pulls a torch
+# *before* or *after* nnunetv2. `pip install nnunetv2` alone often pulls a torch
 # build that fails at train time with "driver too old" / cuda.is_available() == False.
 #
-# Recommended pattern (adjust cuXXX to your CUDA version)::
+# Recommended pattern (adjust cuXXX to your CUDA version):
 #
 #   conda create -n nnunet python=3.10 -y
 #   conda activate nnunet
@@ -13,13 +13,13 @@
 #   wandb login
 #   python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 #
-# On a GPU machine, the last line must print True. If False, reinstall torch::
+# On a GPU machine, the last line must print True. If False, reinstall torch:
 #
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128 \
 #     --force-reinstall
 #
-# Entry points live under ``bapmos.external_baselines.nnunet2d``
-# (run with ``PYTHONPATH=src`` from the repository root).
+# Entry points live under `bapmos.external_baselines.nnunet2d`
+# (run with `PYTHONPATH=src` from the repository root).
 # See: https://github.com/MIC-DKFZ/nnUNet
 #
 # Unlike requirements.txt, this environment is not pinned: entries are minimum versions.

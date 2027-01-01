@@ -199,7 +199,7 @@ def _load_yaml_path(path: Path) -> dict:
 
 
 def dataset_filename(dataset: str) -> str:
-    """Canonical dataset fragment name for a CLI dataset alias (e.g. `case_1` -> `case1`)."""
+    """Config name for a CLI dataset alias (e.g. `case_1` -> `case1`)."""
     key = dataset.lower().replace("-", "").replace("_", "")
     aliases = {
         "simulation": "simulation",
@@ -323,7 +323,7 @@ def normalize_selected_subdir(subdir: str) -> str:
     """Normalize `BAPMOS_SELECTED_SUBDIR` / CLI aliases.
 
     Accepts bare search-method names (`tpe`, `random`, …) and expands them to
-    `selected/<method>` so operators are not forced to remember the prefix.
+    `selected/<method>`.
     """
     s = (subdir or "").strip().strip("/")
     if not s:
@@ -434,7 +434,7 @@ def apply_selected_hyperparameters(
 ) -> Dict[str, Any]:
     """Merge `selected/<dataset>.yaml` when the suite uses Bayesian-selected params.
 
-    `selection_meta` is kept on `cfg['meta']['selection']` for traceability.
+    `selection_meta` is kept in `cfg['meta']['selection']`.
 
     Refuses `generation: 0` (placeholder) selected files unless
     `BAPMOS_ALLOW_PLACEHOLDER_SELECTED=1`.

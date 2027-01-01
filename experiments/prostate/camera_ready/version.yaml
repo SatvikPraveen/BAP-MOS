@@ -2,7 +2,7 @@
 #
 # Every variant starts from the production inner loop (experiments/prostate/bapmos/
 # inner_loop/version.yaml) with the paper's TPE trial-61 parameters (selected/paper_tpe/)
-# and changes one thing through its experiment ``overrides``. Three seeds per variant (docs/SEEDS.md).
+# and changes one thing through its experiment `overrides`. Three seeds per variant (docs/SEEDS.md).
 #
 #   python -m bapmos.method.bap_mos_trainer --version bapmos_camera_ready \
 #     --dataset pooled --experiment global_seed42 --run-name global_seed42

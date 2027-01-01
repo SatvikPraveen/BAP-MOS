@@ -1,4 +1,4 @@
-"""Generate Comprehensive 3D Inference Visualizations for Optimization Experiments
+"""3D figures of the predictions of the fixed-ratio and policy experiments.
 
 Creates multiplane, rotation_3d, and slices visualizations for each optimization experiment.
 Similar structure to 3D_Project_Inference_Image/Multi_Organ_Segmentation/
@@ -62,7 +62,7 @@ COMBINATION_CLASSES = {
 
 
 class Optimization3DInferenceGenerator:
-    """Generate comprehensive 3D visualizations for optimization experiments."""
+    """3D figures for one set of experiments."""
     
     def __init__(self, viz_base: Path, output_base: Path):
         self.viz_base = viz_base  # Optimization_Visualization/

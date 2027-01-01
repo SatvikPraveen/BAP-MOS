@@ -1,4 +1,4 @@
-"""Comprehensive inference + visualization for real clinical Case 1/2 only.
+"""Inference and figures for clinical case 1 and 2.
 
 QA / qualitative figures only - metrics in `metrics.csv` from this script use
 local boundary helpers, not the canonical `MetricsEvaluator` training pipeline.

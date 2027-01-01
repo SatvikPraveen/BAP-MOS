@@ -1154,7 +1154,7 @@ def _outer_loop_search_distributions():
 def cmd_record_catalog_complete(args: argparse.Namespace) -> None:
     """Backfill a successful COMPLETE startup-catalog trial from a finished GPU run.
 
-    Idempotent: skips when the catalog config already has a successful COMPLETE trial.
+    Skips when the catalog config already has a successful COMPLETE trial.
     """
     from optuna.trial import TrialState, create_trial
 

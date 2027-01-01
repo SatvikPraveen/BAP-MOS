@@ -1,4 +1,4 @@
-"""Comprehensive visualization generator for simulation optimization experiments.
+"""Figures for the simulation fixed-ratio and policy experiments.
 
 Uses simulation-only organ/color definitions. For Case 1/2/PFUS1, extend taxonomy
 support or use dataset-specific viz scripts before relying on this module.
@@ -398,7 +398,7 @@ def save_difference_map_as_pdf(gt_mask, pred_mask, output_path):
     plt.close(fig)
 
 
-# Backward-compatible alias (deprecated)
+# old name
 save_difference_map_as_eps = save_difference_map_as_pdf
 
 
@@ -415,7 +415,7 @@ def create_prediction_mask(pred_mask):
 
 
 class OptimizationVisualizer:
-    """Generate comprehensive visualizations for optimization experiments."""
+    """Figures for one set of experiments."""
     
     def __init__(self, checkpoint_path: Path, output_base: Path, device: str = "cuda"):
         self.device = torch.device(device if torch.cuda.is_available() else "cpu")

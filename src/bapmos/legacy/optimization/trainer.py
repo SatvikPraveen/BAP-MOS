@@ -518,7 +518,7 @@ class OptimizationTrainer:
             self.logger.info(f"  Probe: {self.probe_size} images (seed={self.probe_seed})")
         
         elif self.prompt_strategy in ("ucb_tuned_per_organ", "bap_mos_tuned"):
-            # Per-organ UCB-Tuned bandit (variance-aware); bap_mos_tuned is the paper-facing name.
+            # Per-organ UCB-Tuned bandit ; bap_mos_tuned is its name in the paper.
             bandit_cfg = self.cfg["bandit"]
             warmup_blocks_per_arm = bandit_cfg.get("warmup_blocks_per_arm", 10)
             self.block_size_batches = bandit_cfg.get("block_size_batches", 50)

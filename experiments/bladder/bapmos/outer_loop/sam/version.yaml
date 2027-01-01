@@ -1,4 +1,4 @@
-# BAP-MOS outer loop (SAM) — Optuna trial training on PFUS1 bladder.
+# BAP-MOS outer loop (SAM) - Optuna trial training on PFUS1 bladder.
 # Objective: Bladder k-fold validation MSD (K=5, seed 42) on the HPO val cohort.
 #
 # Used by: compose_config("bapmos_sam_outer_loop", "pfus1") via HPO objective.
@@ -48,7 +48,7 @@ bandit:
   window_size: 50
   block_size_batches: 50
   arms: [box, point, both]
-  # Cheaper than inner (10 / 5) but still faithful — not zero-warmup.
+  # Cheaper than inner (10 / 5) but still faithful - not zero-warmup.
   warmup_blocks_per_arm: 5
   min_pulls_per_arm: 3
   probe_size: 20

@@ -11,7 +11,7 @@ from typing import Any, Dict, Optional, Tuple
 import torch
 
 
-# Canonical `medsam_vit_b.pth` (Zenodo) should load with very few missing keys.
+# medsam_vit_b.pth from Zenodo should load with very few missing keys.
 DEFAULT_MAX_MISSING_KEYS = int(os.environ.get("MEDSAM_MAX_MISSING_KEYS", "50"))
 # Warn when overlap drops below this ratio (matched / model keys).
 DEFAULT_MIN_OVERLAP_RATIO = float(os.environ.get("MEDSAM_MIN_OVERLAP_RATIO", "0.95"))
