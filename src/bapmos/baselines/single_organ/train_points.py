@@ -1,4 +1,8 @@
-"""SAM decoder-only fine-tuning for one organ using a single box prompt per slice (binary segmentation)."""
+"""SAM decoder-only fine-tuning for a single organ (binary segmentation).
+
+Checkpoint layout matches multi-organ baselines: mask_decoder, config with num_classes=2,
+prompt_type points, plus organ name and task marker.
+"""
 
 import argparse
 import csv
@@ -8,7 +12,6 @@ import random
 import time
 from datetime import datetime
 from pathlib import Path
-
 from typing import Optional
 
 import cv2
@@ -21,7 +24,7 @@ from segment_anything import sam_model_registry
 from segment_anything.utils.transforms import ResizeLongestSide
 from torch.utils.data import DataLoader
 
-from bapmos.multiorgan.finetune_scope import (
+from bapmos.baselines.sam.finetune_scope import (
     apply_finetune_scope,
     check_finetune_scope,
     encoder_grad,
@@ -32,12 +35,14 @@ from bapmos.evaluation.validation_metrics import (
     append_single_organ_validation_slice,
     organ_balanced_validation_summary,
 )
-from bapmos.method.prompt_geometry import jitter_box as bapmos_jitter_box
-from bapmos.multiorgan.dataset_multi_organ import compute_bounding_box
+from bapmos.data.multi_organ_dataset import (
+    sample_negative_points_from_ring,
+    sample_positive_points,
+)
 from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.paths import project_root, resolve_training_data_root, resolve_under_project
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
-from bapmos.legacy.singleorgan.dataset_single_organ import SingleOrganDataset
+from bapmos.data.single_organ_dataset import SingleOrganDataset
 
 
 def seed_everything(seed: int, deterministic: bool = False):
@@ -67,12 +72,6 @@ def stable_rng_from_id(sample_id: str, base_seed: int):
     return np.random.default_rng(h)
 
 
-def _box_jitter_px(cfg: dict) -> int:
-    if cfg.get("box_jitter_px") is not None:
-        return int(cfg["box_jitter_px"])
-    return int(cfg.get("box_noise_pixels", 0))
-
-
 def multi_class_dice_from_logits(logits, gt_multi, num_classes: int):
     """Mean Dice of the argmax prediction over foreground classes present in pred or GT.
 
@@ -91,11 +90,11 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes: int):
     return np.mean(dices) if dices else 0.0
 
 
-class SAMSingleOrganBoxTrainer:
-    """SAM ViT-B trained on one organ with box prompts.
+class SAMSingleOrganTrainer:
+    """SAM ViT-B trained on one organ with point prompts.
 
-    The box comes from the ground truth, with jitter during training. Only the mask decoder is trained
-    (AdamW, weight decay 1e-4, cosine schedule). The best checkpoint has the lowest validation MSD.
+    Positive points inside the organ, negative points in a ring around it. Only the mask decoder is
+    trained (AdamW, weight decay 1e-4, cosine schedule). The best checkpoint has the lowest validation MSD.
     """
     def __init__(self, config):
         self.cfg = config
@@ -112,7 +111,7 @@ class SAMSingleOrganBoxTrainer:
         self._eval_organ_label = {
             o.key: o.evaluator_label for o in self._taxonomy.organ_definitions
         }[self.organ]
-        log_baseline_taxonomy_startup(self._taxonomy, prefix=f"SAMSingleOrganBoxTrainer({self.organ})")
+        log_baseline_taxonomy_startup(self._taxonomy, prefix=f"SAMSingleOrganPointsTrainer({self.organ})")
 
         self.model = sam_model_registry["vit_b"](checkpoint=config["sam_checkpoint"]).to(self.device)
         self.model.train()
@@ -148,7 +147,8 @@ class SAMSingleOrganBoxTrainer:
             union = pred_c.sum(dim=(2, 3)) + gt_c.sum(dim=(2, 3))
             dice = (2.0 * inter + 1e-7) / (union + 1e-7)
             dice_losses.append(1.0 - dice.mean())
-        return ce_loss + torch.stack(dice_losses).mean()
+        dice_loss = torch.stack(dice_losses).mean()
+        return ce_loss + dice_loss
 
     def resume_from(self, ckpt: dict, train_generator=None):
         """Restore decoder training state (epoch-boundary checkpoints only)."""
@@ -203,37 +203,50 @@ class SAMSingleOrganBoxTrainer:
         gt = torch.as_tensor(mask_resized, device=self.device, dtype=torch.float32)
         return gt.unsqueeze(0).unsqueeze(0)
 
-    def _box_prompt(self, mask_bin, original_size, sample_id, is_train: bool):
+    def _points_prompt(self, mask_bin, original_size, sample_id, is_train: bool):
+        base = self.cfg["seed"]
+        # Train prompts are re-drawn every epoch; eval prompts depend only on (sample_id, seed).
+        epoch_offset = (self.current_epoch * 1000) if is_train else 0
+        rng = stable_rng_from_id(sample_id, base + epoch_offset)
         organ_u8 = (mask_bin > 0).astype(np.uint8)
-        box = compute_bounding_box(organ_u8)
-        if box is None:
+        if organ_u8.sum() == 0:
             return None
-        # Per-slice, per-epoch RNG; jitter is applied only in training, so eval boxes are the tight GT box.
-        rng = stable_rng_from_id(str(sample_id), self.cfg["seed"] + self.current_epoch * 1000)
-        jitter_px = _box_jitter_px(self.cfg)
-        if is_train and jitter_px > 0:
-            box = bapmos_jitter_box(
-                np.asarray(box, dtype=np.int64),
-                jitter_px,
-                original_size,
-                rng,
+        pos = sample_positive_points(
+            organ_u8, num_points=self.cfg.get("num_pos_per_organ", 1), rng=rng
+        )
+        if pos is None:
+            return None
+        neg = sample_negative_points_from_ring(
+            organ_u8,
+            ring_width=self.cfg.get("ring_width", 20),
+            num_neg=self.cfg.get("num_neg_points", 3),
+            rng=rng,
+        )
+        if neg is not None:
+            all_points = np.vstack([pos, neg])
+            all_labels = np.concatenate(
+                [np.ones(len(pos), dtype=np.int32), np.zeros(len(neg), dtype=np.int32)]
             )
-        boxes_t = self.transform.apply_boxes(np.array([box]), original_size)
-        return torch.as_tensor(boxes_t, device=self.device, dtype=torch.float32)
+        else:
+            all_points = pos
+            all_labels = np.ones(len(pos), dtype=np.int32)
+        return {"points": all_points, "labels": all_labels}
 
     def _forward_one(self, image_rgb, mask_bin, filename, is_train: bool):
         x, original_size = self._prepare_image(image_rgb)
         gt = self._prepare_mask(mask_bin)
         with encoder_grad(self.finetune_scope, is_train):
             img_emb = self.model.image_encoder(x)
-        boxes_t = self._box_prompt(mask_bin, original_size, filename, is_train)
-        if boxes_t is None:
+        point_set = self._points_prompt(mask_bin, original_size, str(filename), is_train=is_train)
+        if point_set is None:
             return None
-        box_i = boxes_t[0:1, :]
+        pts_t = self.transform.apply_coords(point_set["points"], original_size)
+        pts_t = torch.as_tensor(pts_t, device=self.device, dtype=torch.float32).unsqueeze(0)
+        lab_t = torch.as_tensor(point_set["labels"], device=self.device, dtype=torch.int32).unsqueeze(0)
+
         with encoder_grad(self.finetune_scope, is_train):
-            sparse, dense = self.model.prompt_encoder(
-                points=None, boxes=box_i.unsqueeze(1), masks=None
-            )
+            sparse, dense = self.model.prompt_encoder(points=(pts_t, lab_t), boxes=None, masks=None)
+
         low_res_mask, _ = self.model.mask_decoder(
             image_embeddings=img_emb,
             image_pe=self.model.prompt_encoder.get_dense_pe(),
@@ -242,7 +255,7 @@ class SAMSingleOrganBoxTrainer:
             multimask_output=False,
         )
         logits = torch.zeros(1, 2, 256, 256, device=self.device, dtype=torch.float32)
-        logits[0, 1, :, :] = low_res_mask[0, 0]
+        logits[0, 1, :, :] = low_res_mask.squeeze(1).squeeze(0)
         # Background logit = logit(1 - organ prob), so the 2-class softmax matches the decoder's sigmoid.
         organ_probs = torch.sigmoid(logits[:, 1:, :, :])
         organ_union_prob = organ_probs.max(dim=1, keepdim=True)[0]
@@ -328,7 +341,7 @@ class SAMSingleOrganBoxTrainer:
             "format_version": 2,
             "completed_full_epoch": True,
             "epoch_index": int(self.current_epoch),
-            "prompt_type": "box",
+            "prompt_type": "points",
             "num_classes": self.num_classes,
             "task": "single_organ",
             "organ": self.organ,
@@ -483,14 +496,19 @@ class SAMSingleOrganBoxTrainer:
 
 
 def main():
-    """CLI entry point: train (or resume) a single-organ SAM decoder with box prompts.
+    """CLI entry point: train (or resume) a single-organ SAM decoder with points prompts.
 
     Writes `config.json`, checkpoints and `metrics.csv` under `<run_root>/<run_name>/`
     and evaluates the test split afterwards unless skipped.
     """
     root = project_root()
     p = argparse.ArgumentParser()
-    p.add_argument("--organ", type=str, required=True, help="Organ key for this dataset taxonomy")
+    p.add_argument(
+        "--organ",
+        type=str,
+        required=True,
+        help="Organ key for this dataset taxonomy (binary foreground)",
+    )
     p.add_argument("--data_root", type=str, default=None)
     p.add_argument("--sam_checkpoint", type=str, default=None)
     p.add_argument("--run_name", type=str, default=None)
@@ -504,8 +522,9 @@ def main():
         help="decoder: frozen encoders (default); full: train every SAM parameter (Table I).",
     )
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--box_jitter_px", type=int, default=None, help="BAP-MOS train box jitter (0..N px per edge).")
-    p.add_argument("--box_noise_pixels", type=int, default=10, help="Legacy alias for --box_jitter_px.")
+    p.add_argument("--num_pos_per_organ", type=int, default=1)
+    p.add_argument("--num_neg_points", type=int, default=3)
+    p.add_argument("--ring_width", type=int, default=20)
     p.add_argument("--patience", type=int, default=40)
     p.add_argument(
         "--skip_test_eval",
@@ -543,7 +562,7 @@ def main():
         default=None,
         help=(
             "Directory containing per-run folders (each with last_checkpoint.pth). "
-            "Default: runs/SingleOrgan/Baseline/<organ>_box"
+            "Default: runs/SingleOrgan/Baseline/<organ>_points"
         ),
     )
     p.add_argument(
@@ -556,7 +575,7 @@ def main():
 
     ckpt_obj = None
     resume_arg = (args.resume or "").strip()
-    default_run_root = Path("runs") / "SingleOrgan" / "Baseline" / f"{args.organ}_box"
+    default_run_root = Path("runs") / "SingleOrgan" / "Baseline" / f"{args.organ}_points"
     run_root_base = Path(args.run_root) if args.run_root else default_run_root
 
     if resume_arg:
@@ -587,15 +606,10 @@ def main():
 
         seed_everything(args.seed, deterministic=True)
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        run_name = args.run_name or f"{args.organ}_single_box_{ts}"
+        run_name = args.run_name or f"{args.organ}_single_points_{ts}"
         run_dir = run_root_base / run_name
         run_dir.mkdir(parents=True, exist_ok=True)
 
-        jitter_px = (
-            int(args.box_jitter_px)
-            if args.box_jitter_px is not None
-            else int(args.box_noise_pixels)
-        )
         config = {
             "data_root": data_root,
             "sam_checkpoint": str(sam_resolved),
@@ -608,10 +622,11 @@ def main():
             "lr": args.lr,
             "finetune_scope": args.finetune_scope,
             "seed": args.seed,
-            "box_jitter_px": jitter_px,
-            "box_noise_pixels": jitter_px,
+            "num_pos_per_organ": args.num_pos_per_organ,
+            "num_neg_points": args.num_neg_points,
+            "ring_width": args.ring_width,
             "patience": args.patience,
-            "prompt_type": "box",
+            "prompt_type": "points",
             "num_classes": 2,
             "splits_subdir": args.splits_subdir,
             "test_visualizations": {
@@ -695,7 +710,7 @@ def main():
         val_ds, batch_size=config["batch_size"], shuffle=False, num_workers=4, pin_memory=True
     )
 
-    trainer = SAMSingleOrganBoxTrainer(config)
+    trainer = SAMSingleOrganTrainer(config)
     trainer._train_generator_ref = g
     if ckpt_obj is not None:
         trainer.resume_from(ckpt_obj, g)

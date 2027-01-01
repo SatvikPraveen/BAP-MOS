@@ -166,12 +166,12 @@ run name (`…_seed43_rep2`, `…_seed44_rep3`) for the other seeds, and add
 ### U-Net (`unet`)
 
 ```bash
-python -m bapmos.external_baselines.unet.train_multiclass \
+python -m bapmos.baselines.unet.train \
   --data_root data/prostate/pooled \
   --run_root runs/prostate/baselines --run_name unet_pooled_seed42 --seed 42 \
   --checkpoint-objective-metric ptv_kfold_msd
 
-python -m bapmos.external_baselines.unet.run_test_inference \
+python -m bapmos.baselines.unet.run_test_inference \
   --checkpoint runs/prostate/baselines/unet/unet_pooled_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/unet/unet_pooled_seed42
 ```
@@ -185,15 +185,15 @@ the data root.
 MedSAM weights initialise SAM ViT-B; only the mask decoder is fine-tuned with box prompts.
 
 ```bash
-python -m bapmos.external_baselines.medsam_init.verify_weights
+python -m bapmos.baselines.medsam.verify_weights
 
-python -m bapmos.external_baselines.medsam_init.train_decoder_boxes \
+python -m bapmos.baselines.medsam.train \
   --data_root data/prostate/pooled \
   --medsam_checkpoint models/medsam/medsam_vit_b.pth \
   --run_root runs/prostate/baselines --run_name medsam_pooled_seed42 --seed 42 \
   --checkpoint-objective-metric ptv_kfold_msd
 
-python -m bapmos.external_baselines.medsam_init.run_test_inference \
+python -m bapmos.baselines.medsam.run_test_inference \
   --checkpoint runs/prostate/baselines/medsam_init/medsam_pooled_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/medsam/medsam_pooled_seed42
 ```
@@ -206,13 +206,13 @@ The paper's SAM row is the SAM ViT-B mask decoder fine-tuned with box prompts. I
 trainer and run folder with the box-only rung of the fixed-schedule experiments.
 
 ```bash
-python -m bapmos.multiorgan.train_sam_multiorgan_decoder_box \
+python -m bapmos.baselines.sam.train_box \
   --data_root data/prostate/pooled \
   --run_root runs/prostate/legacy/box --run_name box_pooled_seed42 --seed 42 \
   --box_jitter_px 2 \
   --checkpoint-objective-metric ptv_kfold_msd
 
-python -m bapmos.multiorgan.run_test_inference \
+python -m bapmos.baselines.sam.run_test_inference \
   --checkpoint runs/prostate/legacy/box/box_pooled_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/box/box_pooled_seed42
 ```
@@ -225,7 +225,7 @@ writes to `<run_root>/<run_name>/` (default `--run_root` is `runs/<bundle>/Basel
 
 nnU-Net v2 runs in its own environment (`requirements_nnunet.txt`) with `src/` on
 `PYTHONPATH`. Training uses `nnUNetTrainerBapMosProtocol`
-(`src/bapmos/external_baselines/nnunet2d/nnunet_trainer_bap_mos.py`): stock Dice+CE loss,
+(`src/bapmos/baselines/nnunet/nnunet_trainer_bap_mos.py`): stock Dice+CE loss,
 flat learning rate, the repository's patient-level train/val split, and validation-MSD
 checkpointing. nnU-Net v2 looks up trainer classes inside its own
 `nnunetv2/training/nnUNetTrainer/` package, so link or copy that file there.
@@ -236,7 +236,7 @@ export nnUNet_preprocessed=/path/to/nnUNet_preprocessed
 export nnUNet_results=/path/to/nnUNet_results
 
 # 1. Export train + val to nnU-Net raw format (dataset id 505 for pooled prostate)
-python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset \
+python -m bapmos.baselines.nnunet.export_dataset \
   --data_root data/prostate/pooled --output_parent "${nnUNet_raw}" \
   --dataset_id 505 --dataset_name BapMosPooledTrainVal
 
@@ -258,7 +258,7 @@ Pooled prostate keeps a separate test list per site, so predict and export one s
 ```bash
 DS=Dataset505_BapMosPooledTrainVal
 for site in simulation case1 case2; do
-  python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset \
+  python -m bapmos.baselines.nnunet.export_dataset \
     --data_root data/prostate/pooled --output_parent "${nnUNet_raw}" \
     --dataset_id 505 --dataset_name BapMosPooledTrainVal \
     --splits_subdir "site_tests/${site}" --test_images_only
@@ -266,7 +266,7 @@ for site in simulation case1 case2; do
   nnUNetv2_predict -i "${nnUNet_raw}/${DS}/imagesTs" -o "nnunet_pred/${site}" \
     -d 505 -c 2d -f 0 -tr nnUNetTrainerBapMosProtocol -chk checkpoint_best.pth
 
-  python -m bapmos.external_baselines.nnunet2d.run_test_inference \
+  python -m bapmos.baselines.nnunet.run_test_inference \
     --predictions_dir "nnunet_pred/${site}" \
     --case_mapping "${nnUNet_raw}/${DS}/case_mapping.json" \
     --data_root data/prostate/pooled \
@@ -299,12 +299,12 @@ a fixed 20 px negative-point ring. See
 Box only is the SAM baseline above. Point only:
 
 ```bash
-python -m bapmos.multiorgan.train_sam_multiorgan_decoder_points \
+python -m bapmos.baselines.sam.train_points \
   --data_root data/prostate/pooled \
   --run_root runs/prostate/legacy/point --run_name point_pooled_seed42 --seed 42 \
   --checkpoint-objective-metric ptv_kfold_msd
 
-python -m bapmos.multiorgan.run_test_inference \
+python -m bapmos.baselines.sam.run_test_inference \
   --checkpoint runs/prostate/legacy/point/point_pooled_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/point/point_pooled_seed42
 ```
@@ -434,18 +434,18 @@ Same trainers as prostate, with `--data_root data/bladder/pfus1`. U-Net and MedS
 PFUS1 schedule (100 epochs, patience 20, batch 128) from the data root.
 
 ```bash
-python -m bapmos.external_baselines.unet.train_multiclass \
+python -m bapmos.baselines.unet.train \
   --data_root data/bladder/pfus1 \
   --run_root runs/bladder/baselines --run_name unet_pfus1_seed42 --seed 42 \
   --checkpoint-objective-metric ptv_kfold_msd --checkpoint-objective-organ Bladder
 
-python -m bapmos.external_baselines.medsam_init.train_decoder_boxes \
+python -m bapmos.baselines.medsam.train \
   --data_root data/bladder/pfus1 \
   --medsam_checkpoint models/medsam/medsam_vit_b.pth \
   --run_root runs/bladder/baselines --run_name medsam_pfus1_seed42 --seed 42 \
   --checkpoint-objective-metric ptv_kfold_msd --checkpoint-objective-organ Bladder
 
-python -m bapmos.multiorgan.train_sam_multiorgan_decoder_box \
+python -m bapmos.baselines.sam.train_box \
   --data_root data/bladder/pfus1 \
   --run_root runs/bladder/legacy/box --run_name box_pfus1_seed42 --seed 42 \
   --max_epochs 100 --patience 20 --batch_size 128 --box_jitter_px 10 \
@@ -460,13 +460,13 @@ prostate, with output folders `inference_output/bladder/pfus1/<method>/<run_name
 Point only:
 
 ```bash
-python -m bapmos.multiorgan.train_sam_multiorgan_decoder_points \
+python -m bapmos.baselines.sam.train_points \
   --data_root data/bladder/pfus1 \
   --run_root runs/bladder/legacy/point --run_name point_pfus1_seed42 --seed 42 \
   --max_epochs 100 --patience 20 --batch_size 128 \
   --checkpoint-objective-metric ptv_kfold_msd --checkpoint-objective-organ Bladder
 
-python -m bapmos.multiorgan.run_test_inference \
+python -m bapmos.baselines.sam.run_test_inference \
   --checkpoint runs/bladder/legacy/point/point_pfus1_seed42/best_checkpoint.pth \
   --output_dir inference_output/bladder/pfus1/point/point_pfus1_seed42
 ```
@@ -477,19 +477,19 @@ The box and point trainers only read the command line. The `config.yaml` files i
 nnU-Net on PFUS1 uses dataset id 503 and the default (PFUS1) schedule:
 
 ```bash
-python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset \
+python -m bapmos.baselines.nnunet.export_dataset \
   --data_root data/bladder/pfus1 --output_parent "${nnUNet_raw}" \
   --dataset_id 503 --dataset_name BapMosPfus1TrainVal
 nnUNetv2_plan_and_preprocess -d 503 --verify_dataset_integrity
 BAPMOS_NNUNET_DATA_ROOT=data/bladder/pfus1 NNUNET_CHECKPOINT_OBJECTIVE_ORGAN=Bladder \
   nnUNetv2_train 503 2d 0 -tr nnUNetTrainerBapMosProtocol
 
-python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset \
+python -m bapmos.baselines.nnunet.export_dataset \
   --data_root data/bladder/pfus1 --output_parent "${nnUNet_raw}" \
   --dataset_id 503 --dataset_name BapMosPfus1TrainVal --test_images_only
 nnUNetv2_predict -i "${nnUNet_raw}/Dataset503_BapMosPfus1TrainVal/imagesTs" -o nnunet_pred/pfus1 \
   -d 503 -c 2d -f 0 -tr nnUNetTrainerBapMosProtocol -chk checkpoint_best.pth
-python -m bapmos.external_baselines.nnunet2d.run_test_inference \
+python -m bapmos.baselines.nnunet.run_test_inference \
   --predictions_dir nnunet_pred/pfus1 \
   --case_mapping "${nnUNet_raw}/Dataset503_BapMosPfus1TrainVal/case_mapping.json" \
   --data_root data/bladder/pfus1 \

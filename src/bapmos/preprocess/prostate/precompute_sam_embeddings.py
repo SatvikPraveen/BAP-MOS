@@ -19,7 +19,7 @@ import torch
 
 from bapmos.method.bap_mos_trainer import BAPMOSTrainer
 from bapmos.method.sam_model import FrozenSAMMultiOrgan
-from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
+from bapmos.data.multi_organ_dataset import MultiOrganDataset
 from bapmos.paths import pooled_prostate_dataset_dir
 
 

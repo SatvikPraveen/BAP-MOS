@@ -234,7 +234,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise FileNotFoundError(
                 f"Meta SAM architecture checkpoint not found for MedSAM init: {meta_ckpt}"
             )
-        from bapmos.external_baselines.medsam_init.weight_loader import (
+        from bapmos.baselines.medsam.weights import (
             load_medsam_weights_into_sam_vit_b,
         )
 

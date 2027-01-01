@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from bapmos.external_baselines.nnunet2d.export_nnunet_dataset import dataset_folder
+from bapmos.baselines.nnunet.export_dataset import dataset_folder
 from bapmos.evaluation.evaluation_grid import EVALUATION_GRID, to_reference_grid
 from bapmos.paths import (
     dataset_bundle_tag,

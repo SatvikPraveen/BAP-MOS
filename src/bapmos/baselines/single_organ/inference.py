@@ -14,10 +14,10 @@ from segment_anything.utils.transforms import ResizeLongestSide
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from bapmos.multiorgan.dataset_multi_organ import compute_bounding_box
-from bapmos.multiorgan.finetune_scope import load_sam_model_state
+from bapmos.data.multi_organ_dataset import compute_bounding_box
+from bapmos.baselines.sam.finetune_scope import load_sam_model_state
 from bapmos.paths import resolve_model_checkpoint, resolve_training_data_root
-from bapmos.legacy.singleorgan.dataset_single_organ import SingleOrganDataset
+from bapmos.data.single_organ_dataset import SingleOrganDataset
 
 
 def stable_rng_from_id(sample_id: str, base_seed: int):
@@ -54,7 +54,7 @@ class SingleOrganInference:
         self.config = ckpt["config"]
         self.organ = ckpt.get("organ") or self.config.get("organ")
         if self.organ is None:
-            raise ValueError("Checkpoint missing organ; train with bapmos.legacy.singleorgan trainers.")
+            raise ValueError("Checkpoint missing organ; train with bapmos.baselines.single_organ trainers.")
         if ckpt.get("num_classes", 2) != 2:
             raise ValueError(f"Expected single-organ checkpoint num_classes=2, got {ckpt.get('num_classes')}")
         self.prompt_type = ckpt.get("prompt_type") or self.config.get("prompt_type", "points")
@@ -83,7 +83,7 @@ class SingleOrganInference:
         return x.unsqueeze(0), original_size
 
     def _points_from_gt(self, mask_bin, original_size, image_id):
-        from bapmos.multiorgan.dataset_multi_organ import sample_negative_points_from_ring, sample_positive_points
+        from bapmos.data.multi_organ_dataset import sample_negative_points_from_ring, sample_positive_points
 
         # Eval-time sampling (no epoch offset), keyed on the file stem rather than the full filename.
         rng = stable_rng_from_id(image_id, self.seed)

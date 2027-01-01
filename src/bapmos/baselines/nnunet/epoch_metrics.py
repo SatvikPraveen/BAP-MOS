@@ -14,12 +14,12 @@ from bapmos.evaluation.epoch_monitoring import (
     per_organ_wandb_dict,
     summarize_evaluator_metrics,
 )
-from bapmos.external_baselines.baseline_training_protocol import log_epoch_wandb
-from bapmos.external_baselines.nnunet2d.evaluate_nnunet_predictions import (
+from bapmos.baselines.training_protocol import log_epoch_wandb
+from bapmos.baselines.nnunet.evaluate_predictions import (
     case_entries_for_ids,
     evaluate_nnunet_predictions_for_entries,
 )
-from bapmos.external_baselines.nnunet2d.export_nnunet_dataset import dataset_folder
+from bapmos.baselines.nnunet.export_dataset import dataset_folder
 
 
 def extend_ddp_timeout_for_boundary_eval(*, seconds: int | None = None) -> None:
@@ -139,7 +139,7 @@ def _resolve_case_mapping(dataset_id: int, dataset_name: str) -> Optional[Path]:
 
 
 def _resolve_data_root() -> Optional[str]:
-    from bapmos.external_baselines.nnunet2d.bapmos_env import resolve_bapmos_data_root
+    from bapmos.baselines.nnunet.environment import resolve_bapmos_data_root
 
     return resolve_bapmos_data_root()
 
@@ -263,7 +263,7 @@ def log_epoch_boundary_wandb(
     t_boundary = time.time()
 
     try:
-        from bapmos.external_baselines.nnunet2d.bapmos_env import resolve_boundary_tmpdir
+        from bapmos.baselines.nnunet.environment import resolve_boundary_tmpdir
 
         boundary_scratch = resolve_boundary_tmpdir()
         trainer.print_to_log_file(

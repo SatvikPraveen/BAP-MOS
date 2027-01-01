@@ -7,7 +7,7 @@ checkpoints only hold the decoder.
 Run verify_weights first. For the Zenodo medsam_vit_b.pth it should report about 0-10 missing keys.
 """
 
-from bapmos.external_baselines.medsam_init.weight_loader import (
+from bapmos.baselines.medsam.weights import (
     MedsamLoadReport,
     apply_medsam_encoder_init,
     is_medsam_init_config,

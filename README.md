@@ -120,7 +120,7 @@ Without `--version` and `--dataset` the selected values are not loaded ([`docs/I
 4\. Baselines, also with three seeds (here U-Net)
 
 ```bash
-python -m bapmos.external_baselines.unet.train_multiclass --data_root data/prostate/pooled --seed 42 --run_name pooled_seed42
+python -m bapmos.baselines.unet.train --data_root data/prostate/pooled --seed 42 --run_name pooled_seed42
 ```
 
 5\. Test metrics and tables

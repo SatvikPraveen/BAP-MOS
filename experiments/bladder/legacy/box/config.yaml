@@ -3,7 +3,7 @@
 # command-line flags and does not read this file; see docs/RUNNING.md.
 # Bladder - box-only (PFUS1).
 # Defaults: configs/bladder/common.yaml (objective_organ: Bladder)
-# Train via: python -m bapmos.multiorgan.train_sam_multiorgan_decoder_box
+# Train via: python -m bapmos.baselines.sam.train_box
 
 inherits: ../../../configs/bladder/common.yaml
 prompt_type: box

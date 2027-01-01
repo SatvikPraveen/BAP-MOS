@@ -25,8 +25,8 @@ BAP-MOS instead uses the composite reward, the organ-scaled ring and the boundar
 
 ## Running
 
-- Box and point: `bapmos.multiorgan.train_sam_multiorgan_decoder_box` and
-  `bapmos.multiorgan.train_sam_multiorgan_decoder_points`, with `--data_root`, `--run_root`,
+- Box and point: `bapmos.baselines.sam.train_box` and
+  `bapmos.baselines.sam.train_points`, with `--data_root`, `--run_root`,
   `--run_name` and `--seed` on the command line. Their `config.yaml` files record the intended
   values; the trainers do not read them.
 - Ratios and policies: `bapmos.prompt_schedules.train --config <config.yaml>

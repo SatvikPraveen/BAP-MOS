@@ -14,9 +14,9 @@ placeholder values. The paper's numbers are in the [main README](../README.md#re
 | README row | Method id | Where it comes from |
 |------------|-----------|---------------------|
 | Prostate: nnU-Net | `nnunet` | nnU-Net v2 with `nnUNetTrainerBapMosProtocol` |
-| Prostate: U-Net | `unet` | `bapmos.external_baselines.unet` |
-| Prostate: SAM | `box` | SAM decoder fine-tuned with box prompts (`bapmos.multiorgan.train_sam_multiorgan_decoder_box`; runs under `runs/prostate/legacy/box/`) |
-| Prostate: MedSAM | `medsam` | MedSAM-initialised box decoder (`bapmos.external_baselines.medsam_init`) |
+| Prostate: U-Net | `unet` | `bapmos.baselines.unet` |
+| Prostate: SAM | `box` | SAM decoder fine-tuned with box prompts (`bapmos.baselines.sam.train_box`; runs under `runs/prostate/legacy/box/`) |
+| Prostate: MedSAM | `medsam` | MedSAM-initialised box decoder (`bapmos.baselines.medsam`) |
 | Prostate: BAP-MOS (SAM) | `bapmos` | `--version bapmos` |
 | Prostate: BAP-MOS (MedSAM) | `bapmos_medsam` | `--version bapmos_medsam_pooled` |
 | PFUS1: BAP-MOS (MedSAM) | `bapmos_medsam` (bladder) | `--version bapmos_medsam --dataset pfus1` |

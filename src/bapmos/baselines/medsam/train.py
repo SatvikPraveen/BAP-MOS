@@ -1,6 +1,6 @@
 """Train the mask decoder of SAM ViT-B with MedSAM weights, using box prompts.
 
-    python -m bapmos.external_baselines.medsam_init.train_decoder_boxes --data_root data/bladder/pfus1
+    python -m bapmos.baselines.medsam.train --data_root data/bladder/pfus1
 
 Needs the SAM ViT-B checkpoint for the architecture and the MedSAM one for the weights. Runs go to
 runs/ExternalBaselines/medsam_init/<run_name>/ unless --run_root is given. To resume, use
@@ -20,8 +20,8 @@ import torch
 import wandb
 from torch.utils.data import DataLoader
 
-from bapmos.external_baselines.common import external_run_dir, seed_everything
-from bapmos.external_baselines.baseline_training_protocol import (
+from bapmos.baselines.common import external_run_dir, seed_everything
+from bapmos.baselines.training_protocol import (
     CLINICAL_BATCH_SIZE,
     CLINICAL_MAX_EPOCHS,
     CLINICAL_PATIENCE,
@@ -32,9 +32,9 @@ from bapmos.external_baselines.baseline_training_protocol import (
 )
 from bapmos.evaluation.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
 from bapmos.evaluation.epoch_monitoring import init_external_baseline_wandb
-from bapmos.external_baselines.medsam_init.weight_loader import apply_medsam_encoder_init
-from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
-from bapmos.multiorgan.train_sam_multiorgan_decoder_box import (
+from bapmos.baselines.medsam.weights import apply_medsam_encoder_init
+from bapmos.data.multi_organ_dataset import MultiOrganDataset, multi_organ_collate_fn
+from bapmos.baselines.sam.train_box import (
     SAMMultiOrganTrainer,
     seed_worker as mo_seed_worker,
 )

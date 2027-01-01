@@ -1,6 +1,6 @@
 """Train the U-Net baseline.
 
-    python -m bapmos.external_baselines.unet.train_multiclass --data_root data/prostate/pooled --encoder resnet34
+    python -m bapmos.baselines.unet.train --data_root data/prostate/pooled --encoder resnet34
 
 Runs go to runs/ExternalBaselines/unet/<run_name>/ unless --run_root is given. Resume with
 --resume auto and the same --run_name, or with the path of a last_checkpoint.pth. --max_epochs and
@@ -46,7 +46,7 @@ from bapmos.evaluation.epoch_monitoring import (
     summarize_evaluator_metrics,
     validation_checkpoint_scores,
 )
-from bapmos.external_baselines.baseline_training_protocol import (
+from bapmos.baselines.training_protocol import (
     CLINICAL_BATCH_SIZE,
     CLINICAL_MAX_EPOCHS,
     CLINICAL_PATIENCE,
@@ -57,7 +57,7 @@ from bapmos.external_baselines.baseline_training_protocol import (
     log_epoch_wandb,
     make_constant_lr_scheduler,
 )
-from bapmos.external_baselines.common import (
+from bapmos.baselines.common import (
     external_run_dir,
     imagenet_normalize_bchw,
     mean_fg_dice_from_logits,
@@ -66,7 +66,7 @@ from bapmos.external_baselines.common import (
     seed_everything,
     seed_worker,
 )
-from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
+from bapmos.data.multi_organ_dataset import MultiOrganDataset, multi_organ_collate_fn
 from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.paths import (
     inference_output_dir_for_checkpoint,

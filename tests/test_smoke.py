@@ -773,11 +773,11 @@ def test_external_baselines_reject_kervadec_loss():
     import pytest
     import torch
 
-    from bapmos.external_baselines.baseline_training_protocol import (
+    from bapmos.baselines.training_protocol import (
         EXTERNAL_BASELINE_LOSS_MODE,
         force_external_baseline_ce_dice_loss,
     )
-    from bapmos.external_baselines.common import multiclass_ce_dice_loss
+    from bapmos.baselines.common import multiclass_ce_dice_loss
     from bapmos.losses.loss_policy import (
         BAPMOS_METHOD_LOSS_MODE,
         force_bapmos_method_kervadec_loss,
@@ -814,7 +814,7 @@ def test_legacy_fixed_ratio_path_forces_ce_dice():
 def test_medsam_weight_loader_parsing_and_config_detection():
     import torch
 
-    from bapmos.external_baselines.medsam_init.weight_loader import (
+    from bapmos.baselines.medsam.weights import (
         MedsamLoadReport,
         _pick_state_dict,
         is_medsam_init_config,
@@ -868,7 +868,7 @@ def test_medsam_vit_b_load_overlap_when_weights_present():
     pytest.importorskip("segment_anything")
     from segment_anything import sam_model_registry
 
-    from bapmos.external_baselines.medsam_init.weight_loader import load_medsam_weights_into_sam_vit_b
+    from bapmos.baselines.medsam.weights import load_medsam_weights_into_sam_vit_b
     from bapmos.paths import project_root
 
     medsam, sam = _require_model_weights(

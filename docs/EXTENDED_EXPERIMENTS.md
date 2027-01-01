@@ -50,9 +50,9 @@ python -m bapmos.method.bap_mos_trainer --version bapmos_camera_ready_pfus1_sam 
   --dataset pfus1 --experiment pfus1_seed42 --run-name pfus1_seed42
 ```
 
-Baselines use their own trainers with the same splits and seeds: `bapmos.external_baselines.unet`,
-`bapmos.external_baselines.medsam_init`, `bapmos.external_baselines.nnunet2d` and the
-multi-organ box decoder in `bapmos.multiorgan`.
+Baselines use their own trainers with the same splits and seeds: `bapmos.baselines.unet`,
+`bapmos.baselines.medsam`, `bapmos.baselines.nnunet` and the
+multi-organ box decoder in `bapmos.baselines.sam`.
 
 ## Test-time prompt conditions
 

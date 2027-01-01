@@ -245,7 +245,7 @@ def test_box_trainer_refuses_mismatched_cached_embedding():
     import pytest
 
     pytest.importorskip("segment_anything")
-    from bapmos.multiorgan.train_sam_multiorgan_decoder_box import SAMMultiOrganTrainer
+    from bapmos.baselines.sam.train_box import SAMMultiOrganTrainer
 
     fake = SimpleNamespace(cfg={"sam_checkpoint": "models/sam_base/sam_vit_b_01ec64.pth"})
     img = np.zeros((40, 50, 3), dtype=np.uint8)
@@ -504,7 +504,7 @@ def test_load_prompt_mask_finds_site_file_and_refuses_missing(tmp_path):
 def test_finetune_scope_grads_and_checkpoint_parts():
     import torch
 
-    from bapmos.multiorgan.finetune_scope import (
+    from bapmos.baselines.sam.finetune_scope import (
         apply_finetune_scope,
         encoder_grad,
         load_sam_model_state,
@@ -571,7 +571,7 @@ def test_camera_ready_pfus1_suites_use_paper_era_search(backbone, trial, clip, r
 def test_write_splits_final_skips_identical_and_replaces_changed(tmp_path):
     import json
 
-    from bapmos.external_baselines.nnunet2d.patient_splits import write_splits_final
+    from bapmos.baselines.nnunet.patient_splits import write_splits_final
 
     splits = [{"train": ["a", "b"], "val": ["c"]}]
     out = write_splits_final(tmp_path, splits)
@@ -658,8 +658,8 @@ def test_baseline_exports_accept_external_prompt_masks():
     """SAM (box) and MedSAM (box) exports can take boxes from a first-stage model's masks."""
     import inspect
 
-    from bapmos.external_baselines.medsam_init.run_test_inference import run_medsam_test_export
-    from bapmos.multiorgan.run_test_inference import run_multiorgan_sam_test_export
+    from bapmos.baselines.medsam.run_test_inference import run_medsam_test_export
+    from bapmos.baselines.sam.run_test_inference import run_multiorgan_sam_test_export
 
     for fn in (run_multiorgan_sam_test_export, run_medsam_test_export):
         assert inspect.signature(fn).parameters["prompt_mask_dir"].default is None

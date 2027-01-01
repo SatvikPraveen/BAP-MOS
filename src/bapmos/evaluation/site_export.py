@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 
 from bapmos.evaluation.test_export import export_stratified_test_bundle
 from bapmos.method.data_adapter import iter_test_split_datasets
-from bapmos.multiorgan.dataset_multi_organ import multi_organ_collate_fn
+from bapmos.data.multi_organ_dataset import multi_organ_collate_fn
 from bapmos.paths import is_pooled_prostate_training_root
 
 PredictFn = Callable[..., Any]
@@ -100,7 +100,7 @@ def export_stratified_sites(
     For pooled prostate, `splits_subdir` of the form `site_tests/<site>` exports
     only that site (needed after a per-site `nnUNetv2_predict`).
     """
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

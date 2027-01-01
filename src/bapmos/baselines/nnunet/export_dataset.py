@@ -1,6 +1,6 @@
 """Export one of our datasets to the nnU-Net v2 raw format.
 
-    python -m bapmos.external_baselines.nnunet2d.export_nnunet_dataset --data_root data/prostate/pooled --dataset_id 505
+    python -m bapmos.baselines.nnunet.export_dataset --data_root data/prostate/pooled --dataset_id 505
 
 Only train and val are exported for training. Adding test there would leak it into the folds.
 Images are saved with one channel, as dataset.json says, and labels keep our class ids.
@@ -300,7 +300,7 @@ def main() -> None:
         "reference": "BAP-MOS nnU-Net export",
         "overwrite_image_reader_writer": "NaturalImage2DIO",
         "licence": "See source DICOM / cohort agreements.",
-        "converted_by": "bapmos.external_baselines.nnunet2d.export_nnunet_dataset",
+        "converted_by": "bapmos.baselines.nnunet.export_dataset",
     }
     with open(ds_folder / "dataset.json", "w") as f:
         json.dump(dataset_json, f, indent=2)

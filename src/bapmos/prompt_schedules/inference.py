@@ -23,7 +23,7 @@ from torch.utils.data import DataLoader
 from segment_anything import sam_model_registry
 from segment_anything.utils.transforms import ResizeLongestSide
 
-from bapmos.multiorgan.dataset_multi_organ import (
+from bapmos.data.multi_organ_dataset import (
     MultiOrganDataset,
     compute_per_organ_boxes,
     multi_organ_collate_fn,
@@ -144,7 +144,7 @@ class PromptScheduleInference:
                 f"(tried project root {project_root()})"
             )
         self.model = sam_model_registry["vit_b"](checkpoint=str(ckpt_path)).to(self.device)
-        from bapmos.external_baselines.medsam_init.weight_loader import (
+        from bapmos.baselines.medsam.weights import (
             apply_medsam_encoder_init,
             is_medsam_init_config,
         )
@@ -420,7 +420,7 @@ class PromptScheduleInference:
 
     def predict_one(self, image_rgb, mask_multi, filename):
         """Predict one sample. Falls back to the other prompt type when one cannot be built."""
-        from bapmos.multiorgan.dataset_multi_organ import has_any_organ
+        from bapmos.data.multi_organ_dataset import has_any_organ
         
         # Guard: Check if any organ present
         if not has_any_organ(mask_multi):

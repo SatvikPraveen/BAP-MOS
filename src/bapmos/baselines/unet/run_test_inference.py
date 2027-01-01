@@ -11,8 +11,8 @@ from pathlib import Path
 
 import torch
 
-from bapmos.external_baselines.common import imagenet_normalize_bchw, resize_for_baseline
-from bapmos.external_baselines.unet.train_multiclass import (
+from bapmos.baselines.common import imagenet_normalize_bchw, resize_for_baseline
+from bapmos.baselines.unet.train import (
     UNetMultiOrganTrainer,
     multiclass_pred_uint8_from_logits,
 )

@@ -36,7 +36,7 @@ from bapmos.evaluation.checkpoint_selection import (
     checkpoint_scores_from_evaluator,
     is_better_checkpoint,
 )
-from bapmos.external_baselines.baseline_training_protocol import (
+from bapmos.baselines.training_protocol import (
     PFUS1_BATCH_SIZE,
     PFUS1_LR,
     PFUS1_MAX_EPOCHS,
@@ -166,10 +166,10 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         )
 
     def _install_patient_splits_final(self) -> None:
-        from bapmos.external_baselines.nnunet2d.epoch_boundary_wandb import (
+        from bapmos.baselines.nnunet.epoch_metrics import (
             _resolve_case_mapping,
         )
-        from bapmos.external_baselines.nnunet2d.patient_splits import (
+        from bapmos.baselines.nnunet.patient_splits import (
             ensure_patient_splits_final,
         )
 
@@ -226,7 +226,7 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         # Rank-0 epoch-end boundary eval can run 30–90+ min on PFUS1 val; extend
         # NCCL timeout on every rank so the post-boundary barrier does not die at 10m.
         try:
-            from bapmos.external_baselines.nnunet2d.epoch_boundary_wandb import (
+            from bapmos.baselines.nnunet.epoch_metrics import (
                 extend_ddp_timeout_for_boundary_eval,
             )
 
@@ -260,7 +260,7 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         )
 
     def _evaluator_organ_labels(self) -> List[str]:
-        from bapmos.external_baselines.nnunet2d.bapmos_env import resolve_evaluator_organ_labels
+        from bapmos.baselines.nnunet.environment import resolve_evaluator_organ_labels
 
         return resolve_evaluator_organ_labels()
 
@@ -472,7 +472,7 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
 
     def on_epoch_end(self) -> None:
         """nnU-Net hook: log boundary metrics, then pick `checkpoint_best` by PTV k-fold MSD or stock EMA Dice."""
-        from bapmos.external_baselines.nnunet2d.epoch_boundary_wandb import (
+        from bapmos.baselines.nnunet.epoch_metrics import (
             maybe_log_boundary_metrics,
         )
 
@@ -563,7 +563,7 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         from nnunetv2.inference.sliding_window_prediction import compute_gaussian
 
         if getattr(self, "local_rank", 0) != 0:
-            from bapmos.external_baselines.nnunet2d.bapmos_env import resolve_boundary_tmpdir
+            from bapmos.baselines.nnunet.environment import resolve_boundary_tmpdir
 
             return Path(
                 tempfile.mkdtemp(
@@ -576,7 +576,7 @@ class nnUNetTrainerBapMosProtocol(nnUNetTrainer):
         self.network.eval()
 
         # Prefer a large scratch dir (NNUNET_BOUNDARY_TMPDIR / exports tmp); node /tmp is often small.
-        from bapmos.external_baselines.nnunet2d.bapmos_env import resolve_boundary_tmpdir
+        from bapmos.baselines.nnunet.environment import resolve_boundary_tmpdir
 
         output_folder = tempfile.mkdtemp(
             prefix=f"nnunet_{folder_name}_",

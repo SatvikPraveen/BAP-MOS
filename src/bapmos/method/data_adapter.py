@@ -84,7 +84,7 @@ def build_dataloaders(
     import torch
     from torch.utils.data import DataLoader
 
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset, multi_organ_collate_fn
     from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
     root = resolve_path(data_root)
@@ -166,7 +166,7 @@ def iter_test_split_datasets(
     Pooled prostate has one per site. For splits_loco/heldout_<cohort> it is the cohort that was left
     out. Everything else has a single one called "test".
     """
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset
     from bapmos.paths import is_pooled_prostate_training_root, list_pooled_site_test_names
 
     root = resolve_path(data_root)
@@ -213,7 +213,7 @@ def build_test_dataloader(
     """Test DataLoader; concatenates pooled `site_tests` when applicable."""
     from torch.utils.data import ConcatDataset, DataLoader
 
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset, multi_organ_collate_fn
 
     if image_embedding_dir:
         emb = str(resolve_path(image_embedding_dir))

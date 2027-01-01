@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bapmos.external_baselines.medsam_init.weight_loader import (
+from bapmos.baselines.medsam.weights import (
     DEFAULT_MAX_MISSING_KEYS,
     DEFAULT_MIN_OVERLAP_RATIO,
     format_report_json,

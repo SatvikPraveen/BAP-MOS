@@ -31,7 +31,7 @@ from bapmos.evaluation.validation_metrics import (
     multiclass_pred_uint8_from_logits,
     organ_balanced_validation_summary,
 )
-from bapmos.multiorgan.finetune_scope import (
+from bapmos.baselines.sam.finetune_scope import (
     apply_finetune_scope,
     check_finetune_scope,
     encoder_grad,
@@ -54,7 +54,7 @@ from bapmos.evaluation.epoch_monitoring import (
     summarize_evaluator_metrics,
     validation_checkpoint_scores,
 )
-from bapmos.external_baselines.baseline_training_protocol import (
+from bapmos.baselines.training_protocol import (
     force_external_baseline_ce_dice_loss,
     log_epoch_wandb,
     make_constant_lr_scheduler,
@@ -71,7 +71,7 @@ from bapmos.paths import (
 from bapmos.train.training_taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from bapmos.method.prompt_geometry import jitter_box as bapmos_jitter_box
 from bapmos.method.prompt_geometry import perturb_box_paired
-from bapmos.multiorgan.dataset_multi_organ import (
+from bapmos.data.multi_organ_dataset import (
     MultiOrganDataset,
     compute_per_organ_boxes,
     multi_organ_collate_fn,

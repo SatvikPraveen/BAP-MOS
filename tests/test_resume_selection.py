@@ -243,7 +243,7 @@ class _TinySamModel(torch.nn.Module):
 
 
 def _box(tmp_path, monkeypatch, kill=None, run_dir=None):
-    import bapmos.multiorgan.train_sam_multiorgan_decoder_box as mod
+    import bapmos.baselines.sam.train_box as mod
 
     torch.manual_seed(0)
     np.random.seed(0)
@@ -342,7 +342,7 @@ def test_box_legacy_checkpoint_is_reconciled(tmp_path, monkeypatch, box_referenc
 
 
 def _unet(tmp_path, monkeypatch, kill=None):
-    import bapmos.external_baselines.unet.train_multiclass as mod
+    import bapmos.baselines.unet.train as mod
 
     torch.manual_seed(0)
     np.random.seed(0)

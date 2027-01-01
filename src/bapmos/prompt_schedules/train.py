@@ -31,7 +31,7 @@ from torch.utils.data import DataLoader
 from segment_anything import sam_model_registry
 from segment_anything.utils.transforms import ResizeLongestSide
 
-from bapmos.multiorgan.dataset_multi_organ import (
+from bapmos.data.multi_organ_dataset import (
     MultiOrganDataset,
     compute_per_organ_boxes,
     multi_organ_collate_fn,
@@ -765,7 +765,7 @@ class PromptScheduleTrainer:
         cached_embedding_pack: Optional[dict] = None,
     ):
         """Forward pass: each organ uses its own bandit-selected prompt mode."""
-        from bapmos.multiorgan.dataset_multi_organ import has_any_organ
+        from bapmos.data.multi_organ_dataset import has_any_organ
 
         if not has_any_organ(mask_multi):
             return None
@@ -1019,7 +1019,7 @@ class PromptScheduleTrainer:
                 cached_embedding_pack=cached_embedding_pack,
             )
 
-        from bapmos.multiorgan.dataset_multi_organ import has_any_organ
+        from bapmos.data.multi_organ_dataset import has_any_organ
         
         # GUARD 1: Check if any organ present
         if not has_any_organ(mask_multi):

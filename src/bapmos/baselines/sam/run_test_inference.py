@@ -1,7 +1,7 @@
-"""Test export of the MedSAM baseline.
+"""Stratified test export for multi-organ SAM box / points baselines.
 
-Pooled prostate gets one folder per test site. Only seed 42 is exported unless
---force-inference-output is given.
+Pooled prostate: one folder per `site_tests/<site>/` under `output_dir`.
+Primary seed-42 only unless `--force-inference-output`.
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ import torch
 
 from bapmos.evaluation.prompt_log import write_prompt_log
 from bapmos.evaluation.prediction_panels import distance_unit_short
-from bapmos.external_baselines.medsam_init.weight_loader import apply_medsam_encoder_init
 from bapmos.evaluation.pfus1_defaults import export_viz_kwargs_for_data_root
 from bapmos.evaluation.export_protocol import require_primary_inference_seed_run
 from bapmos.evaluation.site_export import (
@@ -25,53 +24,74 @@ from bapmos.evaluation.site_export import (
 )
 from bapmos.evaluation.validation_metrics import multiclass_pred_uint8_from_logits
 from bapmos.method.run_test_inference import load_prompt_mask
-from bapmos.multiorgan.train_sam_multiorgan_decoder_box import SAMMultiOrganTrainer
-from bapmos.paths import resolve_model_checkpoint, resolve_under_project
+from bapmos.baselines.sam.finetune_scope import load_sam_model_state
+from bapmos.paths import resolve_under_project
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
 
-def run_medsam_test_export(
+def _prompt_type(cfg: dict, checkpoint: Path) -> str:
+    pt = str(cfg.get("prompt_type") or "").strip().lower()
+    if pt in ("box", "points", "point"):
+        return "points" if pt == "point" else pt
+    try:
+        ckpt = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    except TypeError:
+        ckpt = torch.load(checkpoint, map_location="cpu")
+    pt = str(ckpt.get("prompt_type") or "").strip().lower()
+    if pt in ("box", "points", "point"):
+        return "points" if pt == "point" else pt
+    raise ValueError(
+        f"Cannot infer prompt_type from config/checkpoint for {checkpoint} "
+        "(expected box or points)."
+    )
+
+
+def _build_trainer(cfg: dict, prompt_type: str):
+    if prompt_type == "box":
+        from bapmos.baselines.sam.train_box import (
+            SAMMultiOrganTrainer as Trainer,
+        )
+    else:
+        from bapmos.baselines.sam.train_points import (
+            SAMMultiOrganTrainer as Trainer,
+        )
+    return Trainer(cfg)
+
+
+def run_multiorgan_sam_test_export(
     checkpoint: Path,
     output_dir: Path,
     *,
     splits_subdir: str | None = None,
     viz_per_patient_max: int | None = None,
     viz_pdf_max: int | None = None,
-    device: str = "cuda",
     force_inference_output: bool = False,
+    device: str = "cuda",
     prompt_noise_px: int = 0,
     prompt_noise_mode: str = "shift_paired",
     prompt_noise_seed: int = 0,
     prompt_mask_dir: Path | None = None,
 ) -> None:
-    """Predict the test split with one checkpoint and write the export to output_dir.
+    """Predict the test split with one box or point checkpoint and write the export to output_dir.
 
-    The trainer is rebuilt from the saved config, then gets the MedSAM encoder and the trained decoder.
-    Seeds other than 42 need force_inference_output.
+    The prompt type comes from the run's config. Pooled prostate gets one folder per test site. Seeds
+    other than 42 need force_inference_output.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent
     cfg = load_run_config(run_dir, checkpoint)
-    data_root = cfg.get("data_root")
-    if not data_root:
-        raise ValueError(f"checkpoint config missing data_root: {checkpoint}")
     run_name = str(cfg.get("run_name") or run_dir.name)
     require_primary_inference_seed_run(
         cfg=cfg,
         run_name=run_name,
         force=force_inference_output,
     )
+
+    prompt_type = _prompt_type(cfg, checkpoint)
+    data_root = cfg["data_root"]
     splits = resolve_splits_subdir(cfg.get("splits_subdir"), splits_subdir, data_root)
 
-    # Resolve weight paths relative to the checkout (portable configs).
-    cfg = dict(cfg)
-    if cfg.get("sam_checkpoint"):
-        cfg["sam_checkpoint"] = str(resolve_model_checkpoint(cfg["sam_checkpoint"]))
-    if cfg.get("medsam_checkpoint"):
-        cfg["medsam_checkpoint"] = str(resolve_model_checkpoint(cfg["medsam_checkpoint"]))
-
-    trainer = SAMMultiOrganTrainer(cfg)
-    apply_medsam_encoder_init(trainer.model, cfg)
+    trainer = _build_trainer(cfg, prompt_type)
     requested = resolve_torch_device(device)
     if trainer.device != requested:
         trainer.device = requested
@@ -81,11 +101,14 @@ def run_medsam_test_export(
         ckpt = torch.load(checkpoint, map_location=trainer.device, weights_only=False)
     except TypeError:
         ckpt = torch.load(checkpoint, map_location=trainer.device)
-    md = ckpt.get("model_state", {}).get("mask_decoder")
-    if md is None:
+    model_state = ckpt.get("model_state") or {}
+    if "mask_decoder" not in model_state:
         raise KeyError(f"No model_state.mask_decoder in {checkpoint}")
-    trainer.model.mask_decoder.load_state_dict(md)
+    # Full-model (Table I) checkpoints also carry encoder weights.
+    load_sam_model_state(trainer.model, model_state)
     trainer.model.eval()
+    if prompt_noise_px > 0 and prompt_type != "box":
+        raise ValueError("paired prompt noise is implemented for box checkpoints only")
     trainer.test_prompt_noise_px = int(prompt_noise_px)
     trainer.test_prompt_noise_mode = str(prompt_noise_mode)
     trainer.test_prompt_noise_seed = int(prompt_noise_seed)
@@ -97,6 +120,7 @@ def run_medsam_test_export(
 
     taxonomy = get_baseline_taxonomy_profile(data_root)
     unit = distance_unit_short(taxonomy.taxonomy_name)
+    method_slug = "sam_box" if prompt_type == "box" else "sam_points"
     viz_kwargs = export_viz_kwargs_for_data_root(
         data_root,
         per_patient_max=viz_per_patient_max,
@@ -105,8 +129,7 @@ def run_medsam_test_export(
 
     @torch.no_grad()
     def predict_fn(image_rgb, mask_multi, fn: str):
-        """Return the 256x256 label map for one test slice, or None if no organ yields a prompt."""
-        # Same box-prompt forward pass as validation; None means the slice has no prompt.
+        """Return the 256x256 label map for one test slice with the run's prompt type."""
         prompt_mask = mask_multi
         if prompt_mask_dir is not None:
             prompt_mask = load_prompt_mask(prompt_mask_dir, fn, np.asarray(mask_multi).shape)
@@ -125,11 +148,12 @@ def run_medsam_test_export(
         taxonomy=taxonomy,
         distance_unit=unit,
         checkpoint=checkpoint,
-        method_slug="medsam",
+        method_slug=method_slug,
         viz_kwargs=viz_kwargs,
         run_name=run_name,
         evaluation_meta_extra=lambda label: {
-            "family": "medsam",
+            "family": "multiorgan_sam",
+            "prompt_type": prompt_type,
             "run_name": run_name,
             "test_site": label,
             "prompt_noise_px": int(prompt_noise_px),
@@ -143,10 +167,10 @@ def run_medsam_test_export(
 
 
 def main() -> None:
-    """CLI entry point for `run_medsam_test_export`."""
+    """CLI wrapper around `run_multiorgan_sam_test_export`."""
     p = argparse.ArgumentParser(
         description=(
-            "Export MedSAM-init test split to inference_output/ "
+            "Export multi-organ SAM box/points test split under inference_output/ "
             "(primary seed-42 only unless --force-inference-output; "
             "first-10 pred+panel PNG/PDF @ 350 dpi). "
             "Pooled prostate writes one subfolder per site_tests site."
@@ -157,7 +181,11 @@ def main() -> None:
     p.add_argument("--splits-subdir", type=str, default=None)
     p.add_argument("--viz-per-patient-max", type=int, default=None, help="Deprecated (ignored).")
     p.add_argument("--viz-pdf-max", type=int, default=None)
-    p.add_argument("--force-inference-output", action="store_true")
+    p.add_argument(
+        "--force-inference-output",
+        action="store_true",
+        help="Allow export for non-primary (non-seed-42) runs.",
+    )
     p.add_argument("--device", type=str, default="cuda")
     p.add_argument("--prompt-noise-px", type=int, default=0, help="Paired test-time box perturbation size (px).")
     p.add_argument("--prompt-noise-mode", choices=("shift_paired", "loose_paired"), default="shift_paired")
@@ -171,14 +199,14 @@ def main() -> None:
     )
     args = p.parse_args()
 
-    run_medsam_test_export(
+    run_multiorgan_sam_test_export(
         Path(args.checkpoint),
         resolve_under_project(args.output_dir),
         splits_subdir=args.splits_subdir,
         viz_per_patient_max=args.viz_per_patient_max,
         viz_pdf_max=args.viz_pdf_max,
-        device=args.device,
         force_inference_output=bool(args.force_inference_output),
+        device=args.device,
         prompt_noise_px=int(args.prompt_noise_px),
         prompt_noise_mode=args.prompt_noise_mode,
         prompt_noise_seed=int(args.prompt_noise_seed),

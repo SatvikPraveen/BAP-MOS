@@ -9,7 +9,7 @@ from typing import Optional
 import numpy as np
 from torch.utils.data import Dataset
 
-from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
+from bapmos.data.multi_organ_dataset import MultiOrganDataset
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
 

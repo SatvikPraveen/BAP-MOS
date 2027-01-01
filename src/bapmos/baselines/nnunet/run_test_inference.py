@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional
 import cv2
 
 from bapmos.evaluation.prediction_panels import distance_unit_short
-from bapmos.external_baselines.nnunet2d.evaluate_nnunet_predictions import (
+from bapmos.baselines.nnunet.evaluate_predictions import (
     find_prediction_png,
     load_split_entries,
 )

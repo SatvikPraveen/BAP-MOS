@@ -19,7 +19,7 @@ from bapmos.evaluation.site_export import export_stratified_sites, resolve_split
 from bapmos.paths import resolve_under_project
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
-from bapmos.legacy.singleorgan.inference_singleorgan import SingleOrganInference
+from bapmos.baselines.single_organ.inference import SingleOrganInference
 
 
 def _as_numpy_hwc(image) -> np.ndarray:

@@ -175,7 +175,7 @@ def init_external_baseline_wandb(
 
     import wandb
 
-    from bapmos.external_baselines.baseline_training_protocol import (
+    from bapmos.baselines.training_protocol import (
         production_wandb_tags,
         setup_wandb_metric_axes,
     )

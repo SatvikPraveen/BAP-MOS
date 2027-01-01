@@ -31,7 +31,7 @@ from bapmos.evaluation.validation_metrics import (
     multiclass_pred_uint8_from_logits,
     organ_balanced_validation_summary,
 )
-from bapmos.multiorgan.finetune_scope import (
+from bapmos.baselines.sam.finetune_scope import (
     apply_finetune_scope,
     check_finetune_scope,
     encoder_grad,
@@ -58,11 +58,11 @@ from bapmos.paths import (
     resolve_under_project,
 )
 from bapmos.train.training_taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
-from bapmos.external_baselines.baseline_training_protocol import (
+from bapmos.baselines.training_protocol import (
     force_external_baseline_ce_dice_loss,
     make_constant_lr_scheduler,
 )
-from bapmos.multiorgan.dataset_multi_organ import (
+from bapmos.data.multi_organ_dataset import (
     MultiOrganDataset,
     multi_organ_collate_fn,
     sample_per_organ_points_with_negatives,

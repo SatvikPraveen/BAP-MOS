@@ -3,7 +3,7 @@
 # command-line flags and does not read this file; see docs/RUNNING.md.
 # Bladder - point-only (PFUS1).
 # Defaults: configs/bladder/common.yaml (objective_organ: Bladder)
-# Train via: python -m bapmos.multiorgan.train_sam_multiorgan_decoder_points
+# Train via: python -m bapmos.baselines.sam.train_points
 
 inherits: ../../../configs/bladder/common.yaml
 prompt_type: point

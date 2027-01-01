@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Sequence, Tuple
 
-from bapmos.external_baselines.nnunet2d.export_nnunet_dataset import dataset_folder
+from bapmos.baselines.nnunet.export_dataset import dataset_folder
 
 
 def read_split_sample_keys(data_root: Path, splits_subdir: str, split: str) -> List[str]:
