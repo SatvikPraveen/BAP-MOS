@@ -1,9 +1,8 @@
-"""Record the test-time boxes an export used, so paired robustness runs can be checked.
+"""Save the boxes used at test time, to check that two methods got the same ones.
 
-Robustness exports perturb each box with offsets that depend only on (slice, class id,
-mode, n) (`prompt_geometry.perturb_box_paired`). Every model family writes the boxes it
-actually used to `<output_dir>/prompts_used.json` as `{slice: {class_id: [x0, y0, x1, y1]}}`;
-`compare_prompt_logs` confirms two exports received the same boxes.
+The robustness runs move each box by an offset that depends on the slice and organ, not on the
+model. Every export writes its boxes to prompts_used.json as {slice: {class_id: [x0, y0, x1, y1]}},
+and compare_prompt_logs compares two of these files.
 """
 
 from __future__ import annotations

@@ -46,12 +46,9 @@ def inference_output_dir(
     *parts: str,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """`<layout_root>/<parts...>/` using `inference_output_layout_root`.
+    """Output folder of a dataset, with parts added to it.
 
-    Layout roots (canonical)::
-
-        data/prostate/pooled -> inference_output/prostate/pooled/
-        data/bladder/pfus1   -> inference_output/bladder/pfus1/
+    data/prostate/pooled -> inference_output/prostate/pooled, data/bladder/pfus1 -> inference_output/bladder/pfus1
     """
     base = inference_output_layout_root(data_root, repo_root=repo_root)
     if not parts:
@@ -60,13 +57,7 @@ def inference_output_dir(
 
 
 def data_root_for_runs_bundle(bundle: str) -> str:
-    """Resolve training `data_root` for a `runs/<bundle>/` id via path helpers.
-
-    Prostate site corpora use `simulation_dataset_dir` / `real_case_dataset_dir`
-    (prefer `data/prostate/...`, optional parent-layout `preprocessing/...` fallback).
-    Classic PFUS1 uses `pfus1_bundle_dir()` (`data/bladder/pfus1`).
-    PFUS1-advanced uses `pfus1_advanced_bundle_dir()` (with optional parent-layout fallback).
-    """
+    """Dataset folder that belongs to runs/<bundle>/."""
     if bundle == "simulation":
         return str(simulation_dataset_dir())
     if bundle == "case_1":
@@ -235,12 +226,9 @@ def discover_checkpoint_jobs(*, repo_root: Optional[Path] = None) -> List[Infere
 
 
 def nnunet_jobs(*, repo_root: Optional[Path] = None) -> List[InferenceJob]:
-    """One nnU-Net re-predict + eval job per PTV-style bundle (not classic PFUS1).
+    """One nnU-Net export job per prostate dataset.
 
-    `checkpoint` is left `None`: prostate/advanced nnU-Net export is driven by
-    an external `nnUNet_predict` (or package wrapper) that locates fold checkpoints
-    under `runs/<bundle>/nnUNet_results*` itself; this job only reserves the
-    `inference_output/.../nnunet` destination.
+    checkpoint is None because nnU-Net finds its own fold checkpoints when it predicts.
     """
     root = resolve_under_project(repo_root) if repo_root else project_root()
     jobs: List[InferenceJob] = []
@@ -261,11 +249,9 @@ def nnunet_jobs(*, repo_root: Optional[Path] = None) -> List[InferenceJob]:
 
 
 def pfus1_nnunet_job(*, repo_root: Optional[Path] = None) -> Optional[InferenceJob]:
-    """Classic PFUS1 nnU-Net predict + `inference_output/bladder/pfus1/nnunet` export.
+    """nnU-Net export job for PFUS1.
 
-    Unlike `nnunet_jobs`, this attaches the known fold `checkpoint_best.pth`
-    when present so callers can pass it to the PFUS1 nnU-Net wrapper without a
-    second discovery pass.
+    Unlike nnunet_jobs it has the path of checkpoint_best.pth, if that file exists.
     """
     root = resolve_under_project(repo_root) if repo_root else project_root()
     data_root = data_root_for_runs_bundle("pfus1")

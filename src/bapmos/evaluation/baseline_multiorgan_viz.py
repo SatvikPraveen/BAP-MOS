@@ -66,15 +66,10 @@ def run_multiorgan_baseline_test_visualizations(
     output_root: Optional[Path] = None,
     save_viz_pdf: bool = True,
 ) -> Path:
-    """Test metrics + TP/FP/FN visualizations under canonical `output/<dataset>/<method>/`.
+    """Test metrics and TP/FP/FN maps of a baseline.
 
-    When `output_root` is set, writes::
-
-        <output_root>/metrics/*.csv
-        <output_root>/visualizations/difference/*_diff.png|.pdf
-        <output_root>/visualization_index.csv
-
-    Otherwise uses legacy `run_dir / test_results /` (backward compatible).
+    Written to output_root (metrics/, visualizations/difference/, visualization_index.csv), or to
+    run_dir/test_results when output_root is not given.
     """
     selection = viz.get("selection", "all")
     max_n = viz.get("max")

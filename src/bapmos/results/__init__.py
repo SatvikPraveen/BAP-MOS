@@ -1,16 +1,6 @@
-"""Paper tables: per-seed metrics + mean±std across seeds 42/43/44.
+"""Result tables: metrics of each seed, and mean and std over seeds 42, 43 and 44.
 
-Layout (gitignored runtime tree; see `results/README.md`)::
-
-    results/
-      prostate/pooled/
-        by_seed/<method>/<run_name>.csv
-        combined/prostate_pooled_mean_std.csv
-        combined/prostate_pooled_ptv_mean_std.csv
-      bladder/pfus1/
-        by_seed/<method>/<run_name>.csv
-        combined/bladder_pfus1_mean_std.csv
-        combined/bladder_pfus1_bladder_mean_std.csv
+results/README.md shows the folders.
 """
 
 from bapmos.results.layout import (

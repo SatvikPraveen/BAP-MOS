@@ -1,18 +1,11 @@
-"""Recompute Dice / MSD / HD95 on the native GT grid with physical spacing.
+"""Score saved predictions again at the size of the ground truth, in mm.
 
-Re-scores saved `pred_ids` PNGs from exports made before every method was
-scored on the native grid (`bapmos.metrics.evaluation_grid`):
-  - Nearest-neighbor align pred -> GT shape if needed
-  - Dice on that grid
-  - MSD / HD95 with taxonomy `pixel_spacing_mm` (true mm)
-  - Do not overwrite existing export `metrics/`; write `metrics_native_redone/`
-    under inference runs, then collate into published `by_seed/` + `combined/*_mean_std.csv`
+    python -m bapmos.results.recompute_native_metrics audit --corpus prostate
+    python -m bapmos.results.recompute_native_metrics run --corpus prostate
 
-Examples::
-
-  python -m bapmos.results.recompute_native_metrics audit --corpus prostate
-  python -m bapmos.results.recompute_native_metrics run --corpus prostate
-  python -m bapmos.results.recompute_native_metrics run --corpus bladder
+For exports made before every method was scored that way (see metrics/evaluation_grid.py). The old
+metrics/ folder is kept and the new scores go to metrics_native_redone/. audit only checks that all
+predictions are there.
 """
 
 from __future__ import annotations
@@ -63,11 +56,10 @@ class RunSpec:
 
 
 def _canonical_run_name(method: str, run_name: str) -> str:
-    """Match `by_seed` keys used by collate.
+    """Run name as in by_seed/.
 
-    Examples: `unet_pooled_seed42` -> `pooled_seed42`;
-    `unet_pfus1_seed42_native_redone` -> `pfus1_seed42`.
-    Leaves families like `ucb1_global_seed42` intact.
+    unet_pooled_seed42 -> pooled_seed42, unet_pfus1_seed42_native_redone -> pfus1_seed42.
+    Names like ucb1_global_seed42 stay as they are.
     """
     name = str(run_name).strip()
     if name.endswith("_native_redone"):
@@ -191,11 +183,9 @@ def _read_label_png(path: Path) -> np.ndarray:
 
 
 def audit_corpus(corpus: str, *, repo: Optional[Path] = None) -> Path:
-    """Check each run's saved `pred_ids` PNGs against the test split, per site.
+    """Check that every test slice has a readable prediction of the right size.
 
-    Writes `results/<corpus>/<dataset>/combined/<corpus>_<dataset>_pred_audit_redone.csv`
-    with counts of expected / saved / missing / shape-mismatched / unreadable
-    predictions and a `complete_for_native_recompute` flag; returns its path.
+    Writes the counts per run and site to a CSV and returns its path.
     """
     repo = repo or project_root()
     data_root = _data_root(corpus, repo)
@@ -389,11 +379,10 @@ def _by_seed_dir(corpus: str, method: str, *, repo: Path) -> Path:
 
 
 def _native_metrics_dir(export_dir: Path) -> Optional[Path]:
-    """Directory holding native-grid metrics for one export, or `None`.
+    """Folder with metrics at the original size, or None.
 
-    Re-scored `metrics_native_redone/` wins. Otherwise `metrics/` qualifies only
-    when the export's `evaluation_meta.json` records the native evaluation grid, so
-    metrics from exports scored on a resized grid are never ingested.
+    metrics_native_redone/ if it exists. metrics/ only counts if evaluation_meta.json says it was scored
+    at the original size.
     """
     redone = export_dir / "metrics_native_redone"
     if (redone / "summary_metrics.csv").is_file():

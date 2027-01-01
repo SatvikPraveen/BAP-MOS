@@ -37,11 +37,9 @@ PredictFn = Callable[[Any, Any, str], Optional[np.ndarray]]
 
 
 def _batch_filename_stem(filename: str) -> str:
-    """Filesystem-safe stem for prediction / visualization artifact names.
+    """File name without .png and with path separators replaced.
 
-    `batch['filename']` is typically a PNG basename (prostate) or an
-    extensionless sample id (PFUS1 `Pxxx_frame_yyy`). Path separators are
-    collapsed so outputs never nest under `predictions/`.
+    Prostate batches have a PNG name, PFUS1 ones an id such as P001_frame_003.
     """
     s = str(filename).strip().replace("\\", "/")
     if "/" in s:
@@ -84,42 +82,21 @@ def export_stratified_test_bundle(
     method_slug: Optional[str] = None,
     record_e2e_timing: Optional[bool] = None,
 ) -> MetricsEvaluator:
-    """Run test split inference and write the standard inference_output bundle::
+    """Run the test split through predict_fn and write predictions, panels and metrics.
 
-        predictions/multiclass/*_pred_ids.png   # sibling of visualizations/
-        predictions/*_pred.png
-        visualizations/*_viz.png|.pdf           # matplotlib panels
-        visualizations/difference/*_diff.png|.pdf  # difference_v1
-        metrics/summary_metrics.csv
-        metrics/per_slice_metrics.csv
+    predictions/      *_pred.png and multiclass/*_pred_ids.png
+    visualizations/   *_viz and difference/*_diff, as PNG and PDF
+    metrics/          summary_metrics.csv and per_slice_metrics.csv
 
-    Only slices with at least one foreground GT pixel are evaluated and
-    considered for image export (pure-background masks are skipped). Artifact
-    basenames use `_batch_filename_stem` so `.png` is not duplicated
-    and path separators cannot nest under `predictions/`.
+    predict_fn(image_rgb, mask_multi, filename) returns a label map, or None to skip the slice. It gets
+    the ground truth only to build the prompts.
 
-    `predict_fn(image_rgb, mask_multi, filename)` must return a multiclass
-    label map on any grid (or `None` to skip). The GT `mask_multi` is
-    provided only for prompt construction, not as a supervision signal.
+    Slices without any organ are skipped. All methods are scored at the size of the ground truth, with
+    the real pixel spacing; smaller predictions are enlarged with nearest neighbour.
 
-    Every method is scored on the native GT grid with the taxonomy's physical
-    pixel spacing (`bapmos.metrics.evaluation_grid`): a coarser prediction is
-    nearest-neighbour upsampled to the GT shape, and the GT is never resampled.
-
-    Difference panels use `difference_v1` (neutral grey canvas), not the older
-    ultrasound-underlay difference blend. Overlay / difference PNG and PDF are
-    separate matplotlib `savefig` calls from in-memory RGB at `viz_pdf_dpi`
-    (default 350).
-
-    When `viz_pdf_max` is set (default protocol: 10), only the first N
-    evaluated slices in loader order receive panel PNG and PDF. When
-    `save_prediction_images_max` is set, colored / id prediction PNGs are
-    limited to that same first-N budget. Metrics still cover every evaluated
-    slice.
-
-    Non-`simple_viz` selection modes iterate the loader twice (metrics pass,
-    then selected-slice visualization) and re-run `predict_fn`; acceptable when
-    inference is cheap relative to I/O.
+    viz_pdf_max and save_prediction_images_max limit the images to the first slices (10 by default). The
+    metrics always use every slice. With a viz selection other than simple_viz the loader runs twice and
+    predict_fn is called again for the selected slices.
     """
     from bapmos.paths import write_method_evaluation_meta
 

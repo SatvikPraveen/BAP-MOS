@@ -1,8 +1,6 @@
-"""Multiclass test-split figure panels (taxonomy-aware).
+"""Prediction and error panels for the test split.
 
-PNG previews and publication PDFs are separate `matplotlib.figure.Figure.savefig`
-calls from the same in-memory figure (numpy RGB arrays via `ax.imshow`).
-PDFs are never produced by reading or embedding an on-disk PNG.
+The PDF is always drawn from the arrays, never made from the saved PNG.
 """
 
 from __future__ import annotations
@@ -104,11 +102,9 @@ def difference_blend_rgb(
     pred_mask: np.ndarray,
     organ_definitions: Sequence[OrganDefinition],
 ) -> np.ndarray:
-    """Legacy ultrasound-underlay TP/FP/FN blend (RGB).
+    """TP/FP/FN colours blended onto the ultrasound image.
 
-    Prefer `bapmos.evaluation.difference_v1.build_difference_v1_rgb` /
-    `save_difference_v1_panel` for public inference_output exports.
-    Kept for historical `legacy.optimization.inference` callers.
+    Only legacy.optimization.inference uses this. The exports use difference_v1.
     """
     img = _ensure_rgb_u8(image_rgb).astype(np.float32)
     gt = np.asarray(gt_mask)
@@ -150,12 +146,9 @@ def save_pred_gt_difference_map(
     save_png: bool = True,
     pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
 ) -> tuple[Path, Optional[Path]]:
-    """Legacy ultrasound-underlay difference panel.
+    """Save difference_blend_rgb as difference/<stem>_diff.png and .pdf.
 
-    Public exports use `bapmos.evaluation.difference_v1.save_difference_v1_panel`.
-    This helper remains for `legacy.optimization.inference` only.
-
-    Writes `difference/{stem}_diff.png` and/or `{stem}_diff.pdf` at `pdf_dpi`.
+    Only legacy.optimization.inference uses this. The exports use difference_v1.
     """
     import matplotlib
 
@@ -201,7 +194,7 @@ def save_pred_gt_difference_map(
     return png_path, pdf_path
 
 
-# Back-compat alias
+# old name
 save_difference_maps_by_label = save_pred_gt_difference_map
 
 
