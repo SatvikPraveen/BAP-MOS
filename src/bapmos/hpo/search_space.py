@@ -1,11 +1,7 @@
-"""Optuna search space for BAP-MOS outer-loop HPO.
+"""Search space of the outer loop.
 
-Canonical profile: `searched_clip_scale_organ` (composite_fixed_clip + organ-scale
-ring). Searched dimensions (see `docs/SEARCH_METHODS.md`)::
-
-    clip_max_mm, alpha, r_min, window_size, block_size_batches
-
-Legacy curriculum / fixed-ring search boxes were removed; use this profile only.
+Five parameters: clip_max_mm, alpha, r_min, window_size and block_size_batches.
+Ranges are in docs/SEARCH_METHODS.md.
 """
 
 from __future__ import annotations

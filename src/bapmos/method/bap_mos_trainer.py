@@ -944,12 +944,10 @@ class BAPMOSTrainer:
                 csv.DictWriter(f, fieldnames=METRICS_CSV_FIELDS).writerow(self._pending_row)
 
     def _reconcile_after_resume(self, run_dir: Path) -> None:
-        """Make the run folder and the selection state agree with the resumed checkpoint.
+        """Bring the run folder in line with the checkpoint we resume from.
 
-        A checkpoint of the fixed trainer carries the committed selection state: the files of
-        its epoch are finished and checked against it. A legacy checkpoint (written before the
-        epoch's selection update) is one epoch stale; its best value and patience counter are
-        recomputed from `best_checkpoint.pth`, whose epoch is the last improving one.
+        Checkpoints normally hold the best value and patience counter of their epoch. Older ones were
+        written before that update, so for them both are worked out again from best_checkpoint.pth.
         """
         info = self._resume_info
         if not info:
@@ -996,12 +994,10 @@ class BAPMOSTrainer:
         skip_test: bool = False,
         start_epoch: int = 0,
     ) -> None:
-        """Run epochs from `start_epoch` with early stopping on the validation objective.
+        """Train until the last epoch or until early stopping.
 
-        Each epoch appends a row to `<run_dir>/metrics.csv` and rewrites
-        `last_checkpoint.pth`; `best_checkpoint.pth` is replaced when the objective
-        improves by more than `val_msd_min_delta`. When enabled, the test split is then
-        evaluated with `best_checkpoint.pth` (metrics/JSON only).
+        best_checkpoint.pth is replaced when the validation score improves by more than val_msd_min_delta.
+        If enabled, it is then tested (metrics only, no images).
         """
         self.run_dir = run_dir
         metrics_path = run_dir / "metrics.csv"
@@ -1265,13 +1261,11 @@ def run_training_job(
     resume_ckpt: Optional[Path] = None,
     cli_overrides: Optional[Dict[str, Any]] = None,
 ) -> Path:
-    """Train one resolved config (experiment overrides already applied).
+    """Train one config.
 
-    On resume, the checkpoint's `config` (including `run_dir`) is restored so
-    training continues in the original run folder. Pass `cli_overrides` to
-    re-apply flags such as `no_wandb` / `skip_test` after that replacement.
-    Runtime speed settings (`eval_train_metrics`, cached embeddings) are overlaid
-    from the freshly composed YAML so they can be changed between the two runs.
+    When resuming, the config of the checkpoint is used, so training goes on in the same run folder.
+    cli_overrides (no_wandb, skip_test) are applied again after that. Only the speed settings, such as
+    cached embeddings, come from the new config.
     """
     fresh_cfg = copy.deepcopy(cfg)
     ckpt_obj: Optional[dict] = None

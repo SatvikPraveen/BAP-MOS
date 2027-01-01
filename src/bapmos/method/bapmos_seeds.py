@@ -1,11 +1,6 @@
-"""Apply independent training seeds from Slurm replicate env.
+"""Read the training seed from environment variables set by the job scripts.
 
-Environment prefixes:
-
-- `PI_*` - prostate (pooled) jobs
-- `BPI_*` - bladder (PFUS1) jobs
-
-Whichever prefix is set wins (first non-empty among the pair for each seed role).
+PI_* is for prostate and BPI_* for bladder. If both are set, PI_* is used.
 """
 
 from __future__ import annotations
@@ -58,15 +53,10 @@ def kfold_seed_from_env(*, default: int) -> int:
 
 
 def apply_training_seed_env(cfg: Dict[str, Any]) -> Dict[str, Any]:
-    """Apply training-seed env overrides without moving fixed protocol seeds.
+    """Copy of cfg with the seeds from the environment.
 
-    - `experiment_seed` / training seed may change across replicates (42/43/44).
-    - `bandit.probe_seed` and `evaluation.kfold_seed` stay at the YAML value
-      (protocol default **42**) unless `PI_PROBE_SEED` / `BPI_PROBE_SEED` or
-      `PI_CHECKPOINT_KFOLD_SEED` / `BPI_CHECKPOINT_KFOLD_SEED` is set.
-
-    Returns a shallow copy of `cfg` with fresh `bandit` / `evaluation` dicts
-    so nested seed fields do not mutate the caller's originals.
+    Only the training seed changes between runs (42, 43, 44). probe_seed and kfold_seed keep the
+    value from the config (42) unless PI_PROBE_SEED or PI_CHECKPOINT_KFOLD_SEED (or BPI_...) is set.
     """
     out = dict(cfg)
     base_default = int(out.get("experiment_seed", 42))

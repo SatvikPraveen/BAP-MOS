@@ -125,14 +125,10 @@ class CheckpointScores:
 
 
 def parse_checkpoint_objective_config(cfg: dict) -> CheckpointObjectiveConfig:
-    """Parse checkpoint metric from `checkpoint_objective` or `evaluation` blocks.
+    """Read which metric picks the best checkpoint.
 
-    Precedence (first hit wins for the metric string):
-
-    1. `checkpoint_objective.metric`
-    2. top-level `checkpoint_objective_metric` / `checkpoint_metric`
-    3. `evaluation.objective_metric` (BAP-MOS version.yaml style)
-    4. default `organ_balanced_msd`
+    The first one that is set: checkpoint_objective.metric, checkpoint_objective_metric or
+    checkpoint_metric, evaluation.objective_metric. Otherwise organ_balanced_msd.
     """
     block = cfg.get("checkpoint_objective") or {}
     eval_block = cfg.get("evaluation") or {}

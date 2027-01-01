@@ -56,11 +56,10 @@ def method_slug_from_config(cfg: Dict[str, Any]) -> str:
 
 
 def bapmos_output_layout_root(data_root: str | Path) -> Path:
-    """Method test-export root::
+    """Folder for the test exports of a dataset.
 
-        inference_output/prostate/pooled/
-        inference_output/bladder/pfus1/
-        output/simulation/   (legacy site corpora)
+    inference_output/prostate/pooled, inference_output/bladder/pfus1, or output/simulation for the older
+    single-site datasets.
     """
     from bapmos.paths import inference_output_layout_root
 

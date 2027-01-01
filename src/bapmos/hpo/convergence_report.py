@@ -257,14 +257,12 @@ def analyze_saturation(
     eps_rel: float,
     startup_param_keys: set[tuple] | None = None,
 ) -> SaturationReport:
-    """Apply the (K, ε) saturation rule to completed trials, in trial-number order.
+    """Check whether the search has stopped improving.
 
-    A trial improves when `value < best - max(eps_abs, eps_rel * best)`. `t_last`
-    is the last improving trial and `q` the number of completed trials after it;
-    the study is saturated when `q >= confirmation_trials` (K). With
-    `startup_param_keys` (TPE catalog) nothing saturates until every catalog config
-    has completed, and `t_last` / `q` count only post-startup (TPE-sampled) trials.
-    `n_eff` is the K-th trial after `t_last` (or `t_last + K` if not yet run).
+    A trial improves if value < best - max(eps_abs, eps_rel * best). The study is saturated once
+    confirmation_trials (K) trials in a row did not improve. t_last is the last trial that did, q the
+    number after it, and n_eff the K-th trial after t_last. For TPE the startup trials must all be
+    finished first and do not count towards t_last and q.
     """
     completed = sorted(
         [t for t in trials if t.state.name == "COMPLETE" and t.value is not None],
@@ -665,11 +663,9 @@ def run_convergence_report(
     n_startup: Optional[int] = None,
     max_concurrent_gpus: Optional[int] = None,
 ) -> Dict[str, Path]:
-    """Saturation report for one dataset study.
+    """Write the convergence tables, trial costs, plot and summary of one study.
 
-    Writes `<dataset>_convergence.{csv,json}`, `<dataset>_trial_costs.csv`,
-    `<dataset>_convergence_by_gpu_h.{png,pdf}` and `<dataset>_time_cost_summary.md`
-    under `output_dir` (default `default_report_output_dir`); returns their paths.
+    Returns the paths of the files in output_dir.
     """
     from bapmos.hpo.study_runner import create_study
 

@@ -290,11 +290,10 @@ def perturb_organ_prompt(
     rng: np.random.Generator,
     mode: str = "uniform",
 ) -> OrganPrompts:
-    """Perturb one organ's prompt at test time, clipped to the image.
+    """Move one prompt at test time, without leaving the image.
 
-    `uniform`: shift each box edge and point coordinate by U{-n..n} px.
-    `loose`: move each box edge outward by U{0..n} px (a box drawn larger than the
-    organ); points are left unchanged.
+    uniform: every box edge and point moves by -n to n pixels.
+    loose: every box edge moves outwards by 0 to n pixels, points stay.
     """
     if noise_px <= 0:
         return prompt
@@ -398,12 +397,11 @@ def perturb_box_paired(
     class_id: int,
     base_seed: int,
 ) -> Optional[np.ndarray]:
-    """Test-time box perturbation that every model receives identically.
+    """Move a box at test time, by the same amount for every model.
 
-    Offsets come from a stream keyed by (slice, mask class id, mode, n) alone, so they do not
-    depend on the prompt type, on which other organs are present, or on the pipeline.
-    `shift_paired`: each edge moves by U{-n..n} px; `loose_paired`: each edge moves
-    outward by U{0..n} px. Clipped to the image; a shifted box keeps a 2 px minimum size.
+    The offset depends only on the slice, organ, mode and n.
+    shift_paired: every edge moves by -n to n pixels. loose_paired: every edge moves outwards by 0 to n.
+    The box stays in the image and is at least 2 pixels wide.
     """
     if box is None or noise_px <= 0:
         return box

@@ -1,19 +1,10 @@
-"""Compose BAP-MOS training configs: version × dataset × experiment overrides.
+"""Build the training config from the YAML files.
 
-Preferred (production / paper path)::
+    python -m bapmos.method.bap_mos_trainer --version bapmos --dataset pooled --experiment pooled_seed42
 
-    python -m bapmos.method.bap_mos_trainer \\
-      --version bapmos --dataset pooled --experiment pooled_seed42
-
-`--version` + `--dataset` merges `configs/common/protocol.yaml`, site
-`common.yaml`, suite `version.yaml`, and `selected/` when
-`parameter_source: bayesian_selected`.
-
-Advanced (as-is YAML only; does not merge site common or `selected/`)::
-
-    python -m bapmos.method.bap_mos_trainer --config path/to/fully_specified.yaml
-
-See `docs/INNER_OUTER_LOOP.md`.
+merges, in this order, configs/common/protocol.yaml, the common.yaml of the dataset, version.yaml and
+the selected hyperparameters. With --config a single complete YAML is used and nothing is merged.
+See docs/INNER_OUTER_LOOP.md.
 """
 
 from __future__ import annotations
@@ -432,12 +423,10 @@ def apply_selected_hyperparameters(
     suite_dir: str,
     dataset: str,
 ) -> Dict[str, Any]:
-    """Merge `selected/<dataset>.yaml` when the suite uses Bayesian-selected params.
+    """Add the hyperparameters found by the search (selected/<dataset>.yaml).
 
-    `selection_meta` is kept in `cfg['meta']['selection']`.
-
-    Refuses `generation: 0` (placeholder) selected files unless
-    `BAPMOS_ALLOW_PLACEHOLDER_SELECTED=1`.
+    Files with generation: 0 are placeholders and raise an error, unless
+    BAPMOS_ALLOW_PLACEHOLDER_SELECTED=1.
     """
     if suite_dir not in SUITES_WITH_SELECTED_PARAMS:
         return cfg

@@ -1,8 +1,7 @@
-"""Remove FAIL / PRUNED and duplicate COMPLETE trials from Optuna SQLite storage.
+"""Remove failed, pruned and duplicate trials from a study.
 
-- FAIL / PRUNED: Optuna counts these toward `TPESampler.n_startup_trials`.
-- Duplicate COMPLETE: parallel workers can race and train the same 5-D params twice;
-  keep the best objective and delete the rest.
+Optuna counts failed and pruned trials towards n_startup_trials. Duplicates happen when two workers
+pick the same settings at the same time; the better one is kept.
 """
 
 from __future__ import annotations
@@ -247,11 +246,9 @@ def purge_study_artifacts(
     states: Sequence[str] = DEFAULT_PURGE_STATES,
     purge_duplicates: bool = True,
 ) -> Tuple[List[int], List[int]]:
-    """Full cleanup: FAIL/PRUNED, then duplicate COMPLETE (best kept).
+    """Remove failed and pruned trials, then duplicates.
 
-    Clears a stale saturation flag when the study is no longer saturated.
-
-    Returns `(removed_states, removed_duplicates)` trial number lists.
+    Also clears the saturation flag if it no longer holds. Returns both lists of removed trial numbers.
     """
     removed_states = purge_noncontributing_trials(paths, dataset, states=states)
     removed_duplicates: List[int] = []

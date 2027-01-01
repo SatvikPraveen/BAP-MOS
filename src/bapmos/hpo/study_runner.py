@@ -441,12 +441,10 @@ def ensure_greedy_queue(
     *,
     budget: int | None = None,
 ) -> int:
-    """Keep the greedy WAITING queue non-empty under sequential `run`.
+    """Queue the next round of the greedy search when the queue is empty.
 
-    Catalog greedy only trains enqueued trials. After baseline (and each wave)
-    completes, finalize state and enqueue the next coordinate wave. Without
-    this, `study.ask()` falls through to RandomSampler and infinite-duplicates.
-    Returns number of newly enqueued trials.
+    The greedy search only runs queued trials. With an empty queue study.ask() would draw random
+    settings instead. Returns how many trials were added.
     """
     from optuna.trial import TrialState
 
@@ -582,12 +580,11 @@ def _reload_study(args: argparse.Namespace):
 
 
 def cmd_run(args: argparse.Namespace) -> None:
-    """Worker loop: run up to `--n-trials` new successful trials for one dataset.
+    """Run up to --n-trials new trials on one dataset.
 
-    Before each trial the worker re-opens the study and stops on budget or saturation
-    (`worker_should_skip`). While the TPE startup catalog is incomplete, the
-    startup guard restricts asks to catalog configs still missing a result. Duplicate
-    parameter vectors are pruned and re-asked up to `HPO_MAX_DUPLICATE_RETRIES` times.
+    Stops early when the budget is used up or the study is saturated. Until all startup settings have a
+    result only those are tried. A repeated setting is pruned and drawn again, at most
+    HPO_MAX_DUPLICATE_RETRIES times.
     """
     _assert_prostate_suite_env(args.hpo_suite)
     study, paths = create_study(args.dataset, hpo_suite=args.hpo_suite, storage=args.storage)
@@ -1262,11 +1259,9 @@ def _print_best(study, dataset: str, paths: HpoPaths) -> None:
 
 
 def cmd_export(args: argparse.Namespace) -> None:
-    """Export each dataset's best trial as inner-loop overrides.
+    """Write the best trial of each dataset to <selected_subdir>/<dataset>.yaml.
 
-    Writes `<selected_root>/<selected_subdir>/<dataset>.yaml` (nested reward /
-    prompt_geometry / bandit overrides plus `selection_meta`) and a `MANIFEST.json`
-    alongside summarising every exported dataset.
+    Training reads these files. MANIFEST.json lists everything that was exported.
     """
     datasets = _resolve_datasets(args.dataset, args.hpo_suite)
     paths = HpoPaths.for_suite(args.hpo_suite)

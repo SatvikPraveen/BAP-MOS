@@ -399,13 +399,10 @@ def export_test_split_metrics(
     method_slug: Optional[str] = None,
     cfg: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Evaluate test split with best checkpoint; write JSON + optional CSV bundle.
+    """Test best_checkpoint.pth and write the metrics.
 
-    Loads `best_checkpoint.pth` (decoder + bandit state) into `trainer` and prompts
-    each organ with its highest-Q arm. Writes `<run_dir>/test_results.json`, the CSV
-    set (per-slice, summary, failure analysis, per-organ) under `output_dir`, and, if
-    `canonical_method_dir` is given, mirrors CSVs to `<canon>/metrics/` plus
-    `test_results.json` and evaluation metadata.
+    Each organ gets the prompt type with the highest Q. Writes test_results.json to run_dir and the CSVs
+    to output_dir, plus a copy in canonical_method_dir if given.
     """
     import torch as _torch
 

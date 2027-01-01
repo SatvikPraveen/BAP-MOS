@@ -73,23 +73,13 @@ def build_dataloaders(
     seed: Optional[int] = None,
     image_embedding_dir: Optional[str] = None,
 ):
-    """Build train/val/(test) DataLoaders via MultiOrganDataset (runtime import only).
+    """Train, validation and test loaders, and the validation dataset for the probe slices.
 
-    `organ_keys` is used only to resolve `organ_to_class` / `num_classes` for the
-    trainer; the dataset itself loads all classes present in the mask files.
-    When omitted or empty, keys come from `get_baseline_taxonomy_profile`.
+    organ_keys sets the class ids and num_classes; without it they follow from the dataset. The masks
+    are always loaded with all their classes.
 
-    When `seed` is set, the training loader uses a seeded `torch.Generator` for
-    shuffle order. Exact multi-worker reproducibility may still need a
-    `worker_init_fn` if `__getitem__` draws additional randomness.
-
-    When `image_embedding_dir` is set (PFUS1 family), each sample includes
-    `embedding_path` / `sam_cached_pack` for decoder-only training.
-
-    For pooled prostate, the test loader concatenates `site_tests/<site>/test.txt`
-    (there is no global `splits_stratified/test.txt`).
-
-    Returns `val_dataset` for bandit probe indexing.
+    seed fixes the shuffle order. With image_embedding_dir every sample also has its precomputed SAM
+    embedding. Pooled prostate has no single test list, so the lists of the three sites are joined.
     """
     import torch
     from torch.utils.data import DataLoader
@@ -171,11 +161,10 @@ def iter_test_split_datasets(
     *,
     splits_subdir: str = "splits_stratified",
 ):
-    """Yield `(label, MultiOrganDataset)` for held-out test export.
+    """Yield (name, dataset) for each test set.
 
-    - Pooled prostate: one dataset per `site_tests/<site>/` (label = site name), or
-      for `splits_loco/heldout_<cohort>` the held-out cohort's `test.txt`.
-    - Otherwise: a single dataset from `<splits_subdir>/test.txt` (label = `"test"`).
+    Pooled prostate has one per site. For splits_loco/heldout_<cohort> it is the cohort that was left
+    out. Everything else has a single one called "test".
     """
     from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
     from bapmos.paths import is_pooled_prostate_training_root, list_pooled_site_test_names
