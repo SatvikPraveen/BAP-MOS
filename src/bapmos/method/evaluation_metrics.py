@@ -1,7 +1,7 @@
 """Block, epoch and test metrics.
 
 The loss is computed on the 256x256 decoder output. Metrics are always computed at the original
-size of the ground truth (bapmos.metrics.evaluation_grid)."""
+size of the ground truth (bapmos.evaluation.evaluation_grid)."""
 
 from __future__ import annotations
 
@@ -13,21 +13,21 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple, TYPE_CHECKING
 import numpy as np
 import torch
 
-from bapmos.metrics.baseline_validation_metrics import (
+from bapmos.evaluation.validation_metrics import (
     append_multiclass_validation_slice,
     organ_balanced_validation_summary,
 )
-from bapmos.metrics.checkpoint_selection import (
+from bapmos.evaluation.checkpoint_selection import (
     ptv_kfold_msd_mm,
     resolve_ptv_evaluator_organ,  # noqa: F401  (re-exported for bap_mos_trainer)
 )
-from bapmos.metrics.evaluation_grid import to_reference_grid
-from bapmos.legacy.optimization.metrics import MetricsEvaluator
-from bapmos.train.training_taxonomy import BaselineTaxonomyProfile, get_baseline_taxonomy_profile
+from bapmos.evaluation.evaluation_grid import to_reference_grid
+from bapmos.evaluation.evaluator import MetricsEvaluator
+from bapmos.data.taxonomy import BaselineTaxonomyProfile, get_baseline_taxonomy_profile
 
 from bapmos.method.data_adapter import resolve_path
 from bapmos.method.reward import OrganProbeMetrics
-from bapmos.legacy.optimization.metrics.boundary_metrics import compute_all_metrics
+from bapmos.evaluation.boundary_metrics import compute_all_metrics
 
 if TYPE_CHECKING:
     from bapmos.method.bandit_policy import PerOrganBanditPolicy
@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 def multiclass_dice_from_logits(
     logits: torch.Tensor, gt_multi: torch.Tensor, num_classes: int
 ) -> float:
-    """Mean Dice over foreground classes (matches legacy optimization trainer)."""
+    """Mean Dice over foreground classes (same as prompt_schedules.train)."""
     probs = torch.softmax(logits, dim=1)
     pred_classes = torch.argmax(probs, dim=1, keepdim=True)
     dices: List[float] = []
@@ -65,7 +65,7 @@ def per_organ_metric_dict(
     """Flatten per-organ aggregates into WandB keys `{prefix}/organ/{Organ}/msd_mm_mean` etc.
 
     Public helper for scripts/tests; the trainer's epoch W&B path uses
-    `bapmos.evaluation.baseline_epoch_monitoring.per_organ_wandb_dict`.
+    `bapmos.evaluation.epoch_monitoring.per_organ_wandb_dict`.
     """
     out: Dict[str, float] = {}
     for organ in evaluator.organs:
@@ -302,7 +302,7 @@ def validate_block_per_organ_msd_probe(
     val_dataset,
     probe_indices: np.ndarray,
 ) -> Dict[str, float]:
-    """Block-end MSD per organ key on a fixed val probe (legacy MSD-only bandit signal)."""
+    """Block-end MSD per organ key on a fixed val probe (for the MSD-only reward)."""
     organ_metrics = validate_block_per_organ_probe_metrics(trainer, val_dataset, probe_indices)
     return {
         k: (organ_metrics[k]["msd_mm"] if k in organ_metrics else float("inf"))
@@ -340,7 +340,7 @@ def build_bandit_epoch_wandb_dict(
     *,
     total_blocks: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Epoch-level bandit stats aligned with legacy optimization trainer W&B keys."""
+    """Epoch-level bandit stats with the W&B keys of prompt_schedules.train."""
     log: Dict[str, Any] = {}
     all_stats = policy.get_all_statistics()
     agg = all_stats["aggregated"]

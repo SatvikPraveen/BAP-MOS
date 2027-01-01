@@ -40,7 +40,7 @@ Pass these strings to `collate_seeds --method`. The list is in `src/bapmos/resul
 - Bladder: `box`, `point`, `bapmos_sam`, `bapmos_medsam`, `unet`, `nnunet`, `medsam`
 
 `example/` has no bladder `point` folder, because no bladder point-only run is part of the
-shipped example layout. If you train one (`experiments/bladder/legacy/point/`), it collates
+shipped example layout. If you train one (`experiments/bladder/baselines/sam_points/`), it collates
 under `point` like any other method.
 
 Which README row each id produces (for example, the prostate SAM row is `box`, and the PFUS1

@@ -1,7 +1,7 @@
 # Outer-loop search methods
 
 The outer loop searches five BAP-MOS hyperparameters (the `searched_clip_scale_organ` space,
-defined in `src/bapmos/hpo/search_space.py`):
+defined in `src/bapmos/search/search_space.py`):
 
 | Key | Role | Range |
 |-----|------|-------|
@@ -15,7 +15,7 @@ The objective is fold-balanced (5 folds) validation MSD on the primary organ, mi
 method has a budget of 100 trials, so the methods are directly comparable.
 
 The search-strategy comparison is defined for prostate only, under
-`experiments/prostate/bapmos/outer_loop/{tpe,random,greedy,heuristic}/`. PFUS1 uses TPE with the
+`experiments/prostate/search/{tpe,random,greedy,heuristic}/`. PFUS1 uses TPE with the
 same search space, once per backbone (`bapmos_bo_sam`, `bapmos_bo_medsam`).
 
 ## Methods
@@ -33,12 +33,12 @@ same search space, once per backbone (`bapmos_bo_sam`, `bapmos_bo_medsam`).
 - Heuristic evaluates a fixed list; nothing adapts.
 
 The MedSAM search for prostate (`bapmos_bo_medsam_pooled`,
-`experiments/prostate/bapmos/outer_loop/medsam/`) is a separate TPE study with the same space
+`experiments/prostate/search/medsam/`) is a separate TPE study with the same space
 and budget.
 
-Configs: `experiments/prostate/bapmos/outer_loop/<method>/version.yaml`. Exports:
-`experiments/prostate/bapmos/inner_loop/selected/<method>/pooled.yaml` and
-`experiments/prostate/bapmos/inner_loop/medsam/selected/pooled.yaml`.
+Configs: `experiments/prostate/search/<method>/version.yaml`. Exports:
+`experiments/prostate/bapmos/selected/<method>/pooled.yaml` and
+`experiments/prostate/bapmos/medsam/selected/pooled.yaml`.
 
 Every method runs as `study_runner init`, then `study_runner run`
 ([`RUNNING.md`](RUNNING.md#outer-loop-optional)).
@@ -60,7 +60,7 @@ same steps by hand, for example when several workers share one study.
 
 Every trial is listed in advance; Optuna only runs the queue (`sampler: catalog`). `init`
 enqueues the whole catalog. The catalog (`heuristic_catalog()` in
-`src/bapmos/hpo/catalog_search.py`) is built in tiers, deduplicated, and capped at 100 trials:
+`src/bapmos/search/catalog_search.py`) is built in tiers, deduplicated, and capped at 100 trials:
 
 1. Baseline (`clip=20`, `alpha=0.1`, `r_min=6`, `window=50`, `block=50`).
 2. One-dimension sweeps over clip, alpha, r_min, window and block, others at baseline.
@@ -74,9 +74,9 @@ Clip, alpha and r_min levels reuse the greedy 7-value grids.
 
 | File | Contents |
 |------|----------|
-| `src/bapmos/hpo/paths.py` | Suite definitions and study folders |
-| `src/bapmos/hpo/study_runner.py` | `init`, `run`, `export` and the greedy subcommands |
-| `src/bapmos/hpo/startup_catalog.py` | TPE start-up catalog |
-| `src/bapmos/hpo/catalog_search.py` | Greedy grids and the heuristic catalog |
-| `src/bapmos/hpo/search_space.py` | Search space |
-| `src/bapmos/hpo/saturation_stop.py` | Early stop for TPE and random studies |
+| `src/bapmos/search/paths.py` | Suite definitions and study folders |
+| `src/bapmos/search/study_runner.py` | `init`, `run`, `export` and the greedy subcommands |
+| `src/bapmos/search/startup_catalog.py` | TPE start-up catalog |
+| `src/bapmos/search/catalog_search.py` | Greedy grids and the heuristic catalog |
+| `src/bapmos/search/search_space.py` | Search space |
+| `src/bapmos/search/saturation_stop.py` | Early stop for TPE and random studies |

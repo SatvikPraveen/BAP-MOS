@@ -36,12 +36,12 @@ def test_prostate_main(tables, tmp_path):
     ]
 
 
-def test_prostate_legacy(tables, tmp_path, capsys):
+def test_prostate_schedules(tables, tmp_path, capsys):
     module, added = tables
     exports = tmp_path / "inference_output/prostate/pooled"
     for folder in ["box/box_pooled_seed42", "box_point/box50_point50_seed43_rep2", "ucb1_global/ucb1_global_seed42", "box_point/.cache"]:
         (exports / folder).mkdir(parents=True)
-    module.add_prostate_legacy()
+    module.add_prostate_schedules()
     assert [a[:2] for a in added] == [
         ("box", "pooled_seed42"),
         ("box_point", "box50_point50_seed43_rep2"),

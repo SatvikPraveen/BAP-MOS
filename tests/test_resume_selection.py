@@ -199,7 +199,7 @@ def test_bapmos_resume_equals_uninterrupted(tmp_path, monkeypatch, tiny_sam_cls,
     assert _state(run, "mask_decoder") == bapmos_reference
 
 
-def _legacy(path, epoch, best_key, counter_key):
+def _old_format(path, epoch, best_key, counter_key):
     """Rewrite a committed last_checkpoint.pth of 0-based `epoch` as the old trainers wrote it:
     best value and patience counter as before the epoch, and no committed-state keys."""
     best, counter = float("inf"), 0
@@ -213,10 +213,10 @@ def _legacy(path, epoch, best_key, counter_key):
 
 
 @pytest.mark.parametrize("epoch", range(1, STOP))
-def test_bapmos_legacy_checkpoint_is_reconciled(tmp_path, monkeypatch, tiny_sam_cls, bapmos_reference, epoch):
+def test_bapmos_old_checkpoint_is_reconciled(tmp_path, monkeypatch, tiny_sam_cls, bapmos_reference, epoch):
     run = tmp_path / "run"
     assert not _run_bapmos(run, _bapmos(tmp_path, monkeypatch, tiny_sam_cls, kill=(epoch, "after_rows")))
-    _legacy(run / "last_checkpoint.pth", epoch, "best_val_msd_mm", "epochs_without_improvement")
+    _old_format(run / "last_checkpoint.pth", epoch, "best_val_msd_mm", "epochs_without_improvement")
     assert _run_bapmos(run, _bapmos(tmp_path, monkeypatch, tiny_sam_cls), resume=True)
     assert _state(run, "mask_decoder") == bapmos_reference
 
@@ -243,7 +243,7 @@ class _TinySamModel(torch.nn.Module):
 
 
 def _box(tmp_path, monkeypatch, kill=None, run_dir=None):
-    import bapmos.multiorgan.train_sam_multiorgan_decoder_box as mod
+    import bapmos.baselines.sam.train_box as mod
 
     torch.manual_seed(0)
     np.random.seed(0)
@@ -331,9 +331,9 @@ def test_box_resume_equals_uninterrupted(tmp_path, monkeypatch, box_reference, e
 
 
 @pytest.mark.parametrize("epoch", range(1, STOP))
-def test_box_legacy_checkpoint_is_reconciled(tmp_path, monkeypatch, box_reference, epoch):
+def test_box_old_checkpoint_is_reconciled(tmp_path, monkeypatch, box_reference, epoch):
     assert not _run_box(_box(tmp_path, monkeypatch, kill=(epoch, "after_rows")))
-    _legacy(tmp_path / "run" / "last_checkpoint.pth", epoch, "best_val_msd_tracked", "epochs_without_improvement")
+    _old_format(tmp_path / "run" / "last_checkpoint.pth", epoch, "best_val_msd_tracked", "epochs_without_improvement")
     assert _run_box(_box(tmp_path, monkeypatch), resume=True)
     assert _box_state(tmp_path / "run") == box_reference
 
@@ -342,7 +342,7 @@ def test_box_legacy_checkpoint_is_reconciled(tmp_path, monkeypatch, box_referenc
 
 
 def _unet(tmp_path, monkeypatch, kill=None):
-    import bapmos.external_baselines.unet.train_multiclass as mod
+    import bapmos.baselines.unet.train as mod
 
     torch.manual_seed(0)
     np.random.seed(0)
@@ -363,7 +363,7 @@ def _unet(tmp_path, monkeypatch, kill=None):
             g = torch.Generator().manual_seed(1000 + tr.current_epoch)
             with torch.no_grad():
                 for p in tr.model.parameters():
-                    p.add_(0.01 * torch.randn(p.shape, generator=g) + float(torch.rand(1, generator=g)))
+                    p.add_(0.01 * torch.randn(p.shape, generator=g).to(p.device) + float(torch.rand(1, generator=g)))
             tr.optimizer.step()
             return 0.1, 0.5, None, None
         return 0.2, 0.5, {}, object()
@@ -432,8 +432,8 @@ def test_unet_resume_equals_uninterrupted(tmp_path, monkeypatch, unet_reference,
 
 
 @pytest.mark.parametrize("epoch", range(1, STOP))
-def test_unet_legacy_checkpoint_is_reconciled(tmp_path, monkeypatch, unet_reference, epoch):
+def test_unet_old_checkpoint_is_reconciled(tmp_path, monkeypatch, unet_reference, epoch):
     assert not _run_unet(_unet(tmp_path, monkeypatch, kill=(epoch, "after_rows")))
-    _legacy(tmp_path / "run" / "last_checkpoint.pth", epoch, "best_val_msd", "epochs_without_improvement")
+    _old_format(tmp_path / "run" / "last_checkpoint.pth", epoch, "best_val_msd", "epochs_without_improvement")
     assert _run_unet(_unet(tmp_path, monkeypatch), resume=True)
     assert _unet_state(tmp_path / "run") == unet_reference

@@ -23,43 +23,32 @@ def package_config_dir() -> Path:
     return repo_root() / "configs"
 
 
-def prostate_bapmos_experiments_dir() -> Path:
-    return repo_root() / "experiments" / "prostate" / "bapmos"
+def prostate_experiments_dir() -> Path:
+    return repo_root() / "experiments" / "prostate"
 
 
-def bladder_bapmos_experiments_dir() -> Path:
-    return repo_root() / "experiments" / "bladder" / "bapmos"
-
-
-# Legacy path aliases -> experiments/.
-def prostate_investigation_config_dir() -> Path:
-    return prostate_bapmos_experiments_dir()
-
-
-def bladder_pop_investigation_config_dir() -> Path:
-    return bladder_bapmos_experiments_dir()
+def bladder_experiments_dir() -> Path:
+    return repo_root() / "experiments" / "bladder"
 
 
 # Suite roots outside `configs/<suite>/` (live under `experiments/`).
-# outer_loop = HPO / search trial training; inner_loop = production with selected HPs.
+# search/ = training of the search trials (outer loop), bapmos/ = final runs (inner loop).
 EXTERNAL_SUITE_DIRS: Dict[str, Path] = {
-    "bapmos_outer_loop": prostate_bapmos_experiments_dir() / "outer_loop" / "tpe",
-    "bapmos_outer_loop_random": prostate_bapmos_experiments_dir() / "outer_loop" / "random",
-    "bapmos_outer_loop_greedy": prostate_bapmos_experiments_dir() / "outer_loop" / "greedy",
-    "bapmos_outer_loop_heuristic": prostate_bapmos_experiments_dir() / "outer_loop" / "heuristic",
-    "bapmos_medsam_pooled_outer_loop": prostate_bapmos_experiments_dir() / "outer_loop" / "medsam",
-    "bapmos": prostate_bapmos_experiments_dir() / "inner_loop",
-    "bapmos_medsam_pooled": prostate_bapmos_experiments_dir() / "inner_loop" / "medsam",
-    "bapmos_sam_outer_loop": bladder_bapmos_experiments_dir() / "outer_loop" / "sam",
-    "bapmos_sam": bladder_bapmos_experiments_dir() / "inner_loop" / "sam",
-    "bapmos_medsam_outer_loop": bladder_bapmos_experiments_dir() / "outer_loop" / "medsam",
-    "bapmos_medsam": bladder_bapmos_experiments_dir() / "inner_loop" / "medsam",
-    # Camera-ready ablations and controls (paper TPE configuration + overrides).
-    "bapmos_camera_ready": prostate_bapmos_experiments_dir().parent / "camera_ready",
-    "bapmos_camera_ready_pfus1_sam": bladder_bapmos_experiments_dir().parent / "camera_ready" / "sam",
-    "bapmos_camera_ready_pfus1_medsam": bladder_bapmos_experiments_dir().parent
-    / "camera_ready"
-    / "medsam",
+    "bapmos_outer_loop": prostate_experiments_dir() / "search" / "tpe",
+    "bapmos_outer_loop_random": prostate_experiments_dir() / "search" / "random",
+    "bapmos_outer_loop_greedy": prostate_experiments_dir() / "search" / "greedy",
+    "bapmos_outer_loop_heuristic": prostate_experiments_dir() / "search" / "heuristic",
+    "bapmos_medsam_pooled_outer_loop": prostate_experiments_dir() / "search" / "medsam",
+    "bapmos": prostate_experiments_dir() / "bapmos",
+    "bapmos_medsam_pooled": prostate_experiments_dir() / "bapmos" / "medsam",
+    "bapmos_sam_outer_loop": bladder_experiments_dir() / "search" / "sam",
+    "bapmos_sam": bladder_experiments_dir() / "bapmos" / "sam",
+    "bapmos_medsam_outer_loop": bladder_experiments_dir() / "search" / "medsam",
+    "bapmos_medsam": bladder_experiments_dir() / "bapmos" / "medsam",
+    # Ablations and controls (paper TPE configuration + overrides).
+    "bapmos_ablations": prostate_experiments_dir() / "ablations",
+    "bapmos_ablations_pfus1_sam": bladder_experiments_dir() / "ablations" / "sam",
+    "bapmos_ablations_pfus1_medsam": bladder_experiments_dir() / "ablations" / "medsam",
 }
 
 
@@ -76,32 +65,9 @@ SUITE_BY_VERSION: Dict[str, str] = {
     "bapmos_sam": "bapmos_sam",
     "bapmos_medsam_outer_loop": "bapmos_medsam_outer_loop",
     "bapmos_medsam": "bapmos_medsam",
-    "bapmos_camera_ready": "bapmos_camera_ready",
-    "bapmos_camera_ready_pfus1_sam": "bapmos_camera_ready_pfus1_sam",
-    "bapmos_camera_ready_pfus1_medsam": "bapmos_camera_ready_pfus1_medsam",
-}
-
-# Removed pre-rename keys - do not silently remap (public API must stay unambiguous).
-REMOVED_VERSION_KEYS: Dict[str, str] = {
-    "bapmos_inner_loop": (
-        "Removed: --version bapmos_inner_loop. "
-        "Use --version bapmos_outer_loop for prostate search (TPE), "
-        "or --version bapmos for production."
-    ),
-    "bapmos_sam_inner_loop": (
-        "Removed: --version bapmos_sam_inner_loop. "
-        "Use --version bapmos_sam_outer_loop for bladder SAM search, "
-        "or --version bapmos_sam for production."
-    ),
-    "bapmos_medsam_inner_loop": (
-        "Removed: --version bapmos_medsam_inner_loop. "
-        "Use --version bapmos_medsam_outer_loop for bladder MedSAM search, "
-        "or --version bapmos_medsam for production."
-    ),
-    "bapmos_kervadec": (
-        "Removed: --version bapmos_kervadec. "
-        "Use --version bapmos (same prostate production suite)."
-    ),
+    "bapmos_ablations": "bapmos_ablations",
+    "bapmos_ablations_pfus1_sam": "bapmos_ablations_pfus1_sam",
+    "bapmos_ablations_pfus1_medsam": "bapmos_ablations_pfus1_medsam",
 }
 
 # Suites with optional per-dataset method overrides under suite/datasets/
@@ -114,9 +80,9 @@ SUITES_WITH_SELECTED_PARAMS = frozenset(
         "bapmos_medsam_pooled",
         "bapmos_sam",
         "bapmos_medsam",
-        "bapmos_camera_ready",
-        "bapmos_camera_ready_pfus1_sam",
-        "bapmos_camera_ready_pfus1_medsam",
+        "bapmos_ablations",
+        "bapmos_ablations_pfus1_sam",
+        "bapmos_ablations_pfus1_medsam",
     }
 )
 
@@ -127,9 +93,9 @@ SUITE_DEFAULT_SELECTED_SUBDIR: Dict[str, str] = {
     "bapmos_medsam_pooled": "selected",
     "bapmos_sam": "selected",
     "bapmos_medsam": "selected",
-    "bapmos_camera_ready": "selected/paper_tpe",
-    "bapmos_camera_ready_pfus1_sam": "selected/paper_tpe",
-    "bapmos_camera_ready_pfus1_medsam": "selected/paper_tpe",
+    "bapmos_ablations": "selected/paper_tpe",
+    "bapmos_ablations_pfus1_sam": "selected/paper_tpe",
+    "bapmos_ablations_pfus1_medsam": "selected/paper_tpe",
 }
 
 # Prostate SAM search-method ablations that share the `bapmos` suite but must not
@@ -150,15 +116,7 @@ def normalize_version_key(version: str) -> str:
     return key
 
 
-def reject_removed_version_key(version: str) -> None:
-    """Raise if *version* is a removed pre-rename CLI key."""
-    msg = REMOVED_VERSION_KEYS.get(normalize_version_key(version))
-    if msg:
-        raise ValueError(msg)
-
-
 def suite_dir_for_version(version: str) -> Optional[str]:
-    reject_removed_version_key(version)
     return SUITE_BY_VERSION.get(normalize_version_key(version))
 
 
@@ -199,8 +157,6 @@ def dataset_filename(dataset: str) -> str:
         "case_1": "case1",
         "case2": "case2",
         "case_2": "case2",
-        "pfus1advanced": "pfus1_advanced",
-        "pfus1_advanced": "pfus1_advanced",
         "pfus1": "pfus1",
         "pooled": "pooled",
         "prostatepooled": "pooled",
@@ -209,7 +165,7 @@ def dataset_filename(dataset: str) -> str:
     fname = aliases.get(key)
     if fname is None:
         raise ValueError(
-            f"Unknown dataset {dataset!r}; use simulation, case1, case2, pfus1, pfus1_advanced, or pooled"
+            f"Unknown dataset {dataset!r}; use simulation, case1, case2, pfus1, or pooled"
         )
     return fname
 
@@ -225,7 +181,7 @@ def _dataset_fragment_from_site_common(
     common = {k: v for k, v in raw.items() if k not in ("wandb_project",)}
     common.setdefault("data_root", data_root)
     try:
-        from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+        from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
         organs = list(get_baseline_taxonomy_profile(common["data_root"]).organ_keys)
     except Exception:
@@ -244,8 +200,8 @@ def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
     """Load dataset YAML from experiments/configs trees or site `common.yaml` fallbacks."""
     fname = dataset_filename(dataset)
     candidates = [
-        prostate_bapmos_experiments_dir() / "datasets" / f"{fname}.yaml",
-        bladder_bapmos_experiments_dir() / "datasets" / f"{fname}.yaml",
+        prostate_experiments_dir() / "datasets" / f"{fname}.yaml",
+        bladder_experiments_dir() / "datasets" / f"{fname}.yaml",
         package_config_dir() / "prostate" / "datasets" / f"{fname}.yaml",
         package_config_dir() / "bladder" / "datasets" / f"{fname}.yaml",
         package_config_dir() / "datasets" / f"{fname}.yaml",
@@ -254,7 +210,7 @@ def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
         if path.is_file():
             return _load_yaml_path(path)
 
-    # Site commons (migrated layout) when dedicated dataset YAMLs are absent.
+    # Site commons when dedicated dataset YAMLs are absent.
     if fname == "pooled":
         common = package_config_dir() / "prostate" / "common.yaml"
         if common.is_file():
@@ -270,14 +226,6 @@ def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
                 common,
                 dataset_name="pfus1",
                 data_root="data/bladder/pfus1",
-            )
-    if fname == "pfus1_advanced":
-        common = package_config_dir() / "bladder" / "common.yaml"
-        if common.is_file():
-            return _dataset_fragment_from_site_common(
-                common,
-                dataset_name="pfus1_advanced",
-                data_root="data/bladder/pfus1_advanced",
             )
 
     searched = "\n  - ".join(str(p) for p in candidates)
@@ -628,7 +576,7 @@ def resolve_experiment(
 
 
 def run_directory_layout(cfg: Dict[str, Any]) -> str:
-    """Legacy-style checkpoint parent under `runs/<bundle>/Optimization/bapmos_<ablation_id>/`.
+    """Checkpoint parent under `runs/<bundle>/Optimization/bapmos_<ablation_id>/`.
 
     Implemented in `bapmos.method.paths`.
     """

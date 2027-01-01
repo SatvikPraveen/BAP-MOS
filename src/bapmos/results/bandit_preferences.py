@@ -1,6 +1,6 @@
 """Which prompt type each organ's bandit preferred, from the checkpoints.
 
-    python -m bapmos.results.bandit_preferences --runs runs/prostate/bapmos/inner_loop/tpe/pooled_seed42 ... --out results/camera_ready/bandit_preferences
+    python -m bapmos.results.bandit_preferences --runs runs/prostate/bapmos/inner_loop/tpe/pooled_seed42 ... --out results/ablations/bandit_preferences
 
 Reads the bandit state of best_checkpoint.pth. One table has N, Q and the share of every arm per run,
 the other the mean and std over the runs. never_rewarded marks organs that never got a reward; they

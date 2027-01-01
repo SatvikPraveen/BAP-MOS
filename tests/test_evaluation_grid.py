@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 
 from bapmos.data.organ_registry import OrganDefinition
-from bapmos.metrics.evaluation_grid import to_reference_grid
-from bapmos.train.training_taxonomy import BaselineTaxonomyProfile
+from bapmos.evaluation.evaluation_grid import to_reference_grid
+from bapmos.data.taxonomy import BaselineTaxonomyProfile
 
 SPACING_MM = 0.159072
 # Non-square native frame, so a square evaluation grid would distort each axis differently.
@@ -69,7 +69,7 @@ def test_to_reference_grid_rejects_non_2d_input():
 
 def test_export_reports_distances_at_native_scale(tmp_path):
     """A model-grid prediction is scored as far from the reference as it really is."""
-    from bapmos.inference_output.export_bundle import export_stratified_test_bundle
+    from bapmos.evaluation.test_export import export_stratified_test_bundle
 
     gt, pred = _reference_and_shifted_prediction()
     loader = [
@@ -100,14 +100,14 @@ def test_export_reports_distances_at_native_scale(tmp_path):
 @pytest.mark.parametrize(
     "module",
     [
-        "bapmos.inference_output",
+        "bapmos.evaluation",
         "bapmos.method.run_test_inference",
-        "bapmos.external_baselines.unet.run_test_inference",
-        "bapmos.external_baselines.nnunet2d.run_test_inference",
-        "bapmos.external_baselines.nnunet2d.evaluate_nnunet_predictions",
-        "bapmos.external_baselines.medsam_init.run_test_inference",
-        "bapmos.multiorgan.run_test_inference",
-        "bapmos.legacy.optimization.run_test_inference",
+        "bapmos.baselines.unet.run_test_inference",
+        "bapmos.baselines.nnunet.run_test_inference",
+        "bapmos.baselines.nnunet.evaluate_predictions",
+        "bapmos.baselines.medsam.run_test_inference",
+        "bapmos.baselines.sam.run_test_inference",
+        "bapmos.prompt_schedules.run_test_inference",
     ],
 )
 def test_test_export_entry_points_import(module):
@@ -122,8 +122,8 @@ def test_to_reference_grid_rejects_invalid_class_ids(bad):
 
 def test_trainer_metrics_score_against_the_native_reference():
     """Validation / test helpers used by every trainer lift the prediction to the reference."""
-    from bapmos.legacy.optimization.metrics import MetricsEvaluator
-    from bapmos.metrics.baseline_validation_metrics import (
+    from bapmos.evaluation.evaluator import MetricsEvaluator
+    from bapmos.evaluation.validation_metrics import (
         append_multiclass_validation_slice,
     )
 
@@ -141,8 +141,8 @@ def test_trainer_metrics_score_against_the_native_reference():
 
 
 def test_export_records_the_evaluation_grid(tmp_path):
-    from bapmos.inference_output.export_bundle import export_stratified_test_bundle
-    from bapmos.metrics.evaluation_grid import EVALUATION_GRID
+    from bapmos.evaluation.test_export import export_stratified_test_bundle
+    from bapmos.evaluation.evaluation_grid import EVALUATION_GRID
 
     gt, pred = _reference_and_shifted_prediction()
     checkpoint = tmp_path / "best_checkpoint.pth"
@@ -167,7 +167,7 @@ def test_export_records_the_evaluation_grid(tmp_path):
 
 
 def test_ingest_reads_only_native_grid_metrics(tmp_path):
-    from bapmos.metrics.evaluation_grid import EVALUATION_GRID
+    from bapmos.evaluation.evaluation_grid import EVALUATION_GRID
     from bapmos.results.recompute_native_metrics import _native_metrics_dir
 
     def export(name, meta):

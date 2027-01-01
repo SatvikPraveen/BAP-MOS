@@ -7,7 +7,7 @@
 #
 # Outer-loop study entrypoint:
 #
-#   python -m bapmos.hpo.study_runner --help
+#   python -m bapmos.search.study_runner --help
 
 -r requirements.txt
 

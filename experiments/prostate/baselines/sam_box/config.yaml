@@ -1,0 +1,11 @@
+# CE+Dice loss, fixed ring, MSD-only reward - see experiments/prostate/prompt_schedules/README.md.
+# SAM baseline with box prompts (the "SAM" row of the paper's main table). Reference settings:
+# the trainer takes command-line flags and does not read this file; see docs/RUNNING.md.
+# Prostate - box-only prompt baseline.
+# Train via: python -m bapmos.baselines.sam.train_box
+
+inherits: ../../../configs/prostate/common.yaml
+
+prompt_type: box
+run_root: runs/prostate/baselines/sam_box
+wandb_project: bapmos_prostate_box

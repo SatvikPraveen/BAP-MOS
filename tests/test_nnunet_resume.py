@@ -15,7 +15,7 @@ torch = pytest.importorskip("torch")
 
 from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer  # noqa: E402
 
-from bapmos.external_baselines.nnunet2d import nnunet_trainer_bap_mos as mod  # noqa: E402
+from bapmos.baselines.nnunet import nnunet_trainer_bap_mos as mod  # noqa: E402
 
 # Improves for 8 epochs, stalls 15, improves once, then stalls until patience (20) runs out.
 SCORES = [10.0 - i for i in range(8)] + [3.5] * 15 + [2.5] + [2.9] * 40

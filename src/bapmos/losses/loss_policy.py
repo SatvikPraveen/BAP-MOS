@@ -40,6 +40,3 @@ def force_non_method_ce_dice_loss(config: Dict[str, Any]) -> Dict[str, Any]:
     training.pop("kervadec", None)
     return config
 
-
-# old name, still used by the baselines
-force_external_baseline_ce_dice_loss = force_non_method_ce_dice_loss

@@ -46,7 +46,7 @@ class FrozenSAMMultiOrgan(nn.Module):
             medsam_ckpt = resolve_model_checkpoint(ckpt)
             if not medsam_ckpt.is_file():
                 raise FileNotFoundError(f"MedSAM checkpoint not found: {ckpt}")
-            from bapmos.external_baselines.medsam_init.weight_loader import (
+            from bapmos.baselines.medsam.weights import (
                 load_medsam_weights_into_sam_vit_b,
             )
 

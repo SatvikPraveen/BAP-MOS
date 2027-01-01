@@ -130,7 +130,7 @@ class VarianceBoundedUCBTuned:
         self.t += 1
 
     def get_statistics(self) -> Dict[str, Any]:
-        """Numbers for W&B, with the same keys as the legacy bandits."""
+        """Numbers for W&B, with the same keys as the bandits in prompt_schedules."""
         total = max(self.t, 1)
         return {
             "t": self.t,
@@ -200,7 +200,7 @@ class PerOrganBanditPolicy:
         return self.bandits[organ].get_statistics()
 
     def get_all_statistics(self) -> Dict[str, Any]:
-        """Numbers for W&B, same layout as the legacy per-organ UCB bandit."""
+        """Numbers for W&B, same layout as the per-organ UCB bandit in prompt_schedules."""
         per_organ_stats = {
             organ: self.get_statistics_for_organ(organ) for organ in self.organs
         }

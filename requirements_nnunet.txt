@@ -18,7 +18,7 @@
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128 \
 #     --force-reinstall
 #
-# Entry points live under `bapmos.external_baselines.nnunet2d`
+# Entry points live under `bapmos.baselines.nnunet`
 # (run with `PYTHONPATH=src` from the repository root).
 # See: https://github.com/MIC-DKFZ/nnUNet
 #

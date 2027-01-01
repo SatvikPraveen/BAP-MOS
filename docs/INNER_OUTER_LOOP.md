@@ -22,10 +22,10 @@ Commands for both loops are in [`RUNNING.md`](RUNNING.md).
 | Point prompt | 1 positive point inside the organ, 3 negatives from the ring Ω_o = dilate(M_o, r_o) \ M_o with r_o = max(r_min, ⌊β√A_o⌋). If no valid ring exists, the point action falls back to a box. | `prompt_geometry.ring_mode: scale_organ`, `prompt_geometry.alpha`, `prompt_geometry.r_min`, `prompt_geometry.num_pos`, `prompt_geometry.num_neg` | `src/bapmos/method/prompt_geometry.py` |
 | Box prompt | Organ bounding box with a small random expansion during training (2 px prostate, 10 px PFUS1). | `prompt_geometry.box_jitter_px` | `src/bapmos/method/prompt_geometry.py` |
 | Loss | α(t)·[CE + mean Dice] + (1 − α(t))·boundary loss on signed distance maps; α falls linearly from 1.0 to 0.5. | `training.loss_mode: kervadec`, `training.kervadec.*` | `src/bapmos/losses/kervadec_style.py` |
-| Checkpoint and search objective | Fold-balanced (5 folds, seed 42) validation MSD on the primary organ: PTV for prostate, Bladder for PFUS1. | `evaluation.objective_metric: ptv_kfold_msd`, `evaluation.kfold_n`, `evaluation.kfold_seed` | `src/bapmos/metrics/checkpoint_selection.py` |
-| Search space | τ ∈ [5, 30] (integer), β ∈ [0.05, 0.15], r_min ∈ [2, 20], W ∈ {20, 25, …, 100}, K ∈ {20, 25, …, 100} | `reward.clip_max_mm`, `prompt_geometry.alpha`, `prompt_geometry.r_min`, `bandit.window_size`, `bandit.block_size_batches` | `src/bapmos/hpo/search_space.py` |
-| Search | Optuna TPE, 100 trials. The first 20 are a fixed start-up catalog (1 baseline + 19 Latin-hypercube samples, seed 42) that `study_runner init` enqueues. | suite spec | `src/bapmos/hpo/study_runner.py`, `src/bapmos/hpo/startup_catalog.py` |
-| Evaluation grid | Every method is scored on the native reference grid with physical spacing (mm for TRUS, pixel units for PFUS1). | — | `src/bapmos/metrics/evaluation_grid.py` |
+| Checkpoint and search objective | Fold-balanced (5 folds, seed 42) validation MSD on the primary organ: PTV for prostate, Bladder for PFUS1. | `evaluation.objective_metric: ptv_kfold_msd`, `evaluation.kfold_n`, `evaluation.kfold_seed` | `src/bapmos/evaluation/checkpoint_selection.py` |
+| Search space | τ ∈ [5, 30] (integer), β ∈ [0.05, 0.15], r_min ∈ [2, 20], W ∈ {20, 25, …, 100}, K ∈ {20, 25, …, 100} | `reward.clip_max_mm`, `prompt_geometry.alpha`, `prompt_geometry.r_min`, `bandit.window_size`, `bandit.block_size_batches` | `src/bapmos/search/search_space.py` |
+| Search | Optuna TPE, 100 trials. The first 20 are a fixed start-up catalog (1 baseline + 19 Latin-hypercube samples, seed 42) that `study_runner init` enqueues. | suite spec | `src/bapmos/search/study_runner.py`, `src/bapmos/search/startup_catalog.py` |
+| Evaluation grid | Every method is scored on the native reference grid with physical spacing (mm for TRUS, pixel units for PFUS1). | — | `src/bapmos/evaluation/evaluation_grid.py` |
 
 Reward for organ o:
 
@@ -52,14 +52,14 @@ then the suite's `version.yaml`.
 | Method | Loss |
 |--------|------|
 | BAP-MOS (SAM or MedSAM) | Boundary-weighted loss above (`training.loss_mode: kervadec`), enforced by the trainer |
-| U-Net, MedSAM box baseline, SAM box / point, fixed schedules, legacy policies | CE + Dice |
+| U-Net, MedSAM box baseline, SAM box / point, fixed schedules, policies | CE + Dice |
 | nnU-Net | nnU-Net's own Dice + CE |
 
 The policy is enforced in `src/bapmos/losses/loss_policy.py`.
 
 ## Selected hyperparameters
 
-The committed `experiments/**/inner_loop/**/selected/*.yaml` files hold the hyperparameters
+The committed `experiments/*/bapmos/**/selected/*.yaml` files hold the hyperparameters
 exported from the paper's outer-loop studies (`selection_meta.generation: 1`). The inner loop
 runs directly with them.
 
@@ -68,10 +68,10 @@ optional. Restore the paper's values with `git checkout -- experiments/`.
 
 | Suite (`--version`) | Dataset | `selected/` file merged |
 |---------------------|---------|-------------------------|
-| `bapmos` | `pooled` | `experiments/prostate/bapmos/inner_loop/selected/tpe/pooled.yaml` |
-| `bapmos_medsam_pooled` | `pooled` | `experiments/prostate/bapmos/inner_loop/medsam/selected/pooled.yaml` |
-| `bapmos_sam` | `pfus1` | `experiments/bladder/bapmos/inner_loop/sam/selected/pfus1.yaml` |
-| `bapmos_medsam` | `pfus1` | `experiments/bladder/bapmos/inner_loop/medsam/selected/pfus1.yaml` |
+| `bapmos` | `pooled` | `experiments/prostate/bapmos/selected/tpe/pooled.yaml` |
+| `bapmos_medsam_pooled` | `pooled` | `experiments/prostate/bapmos/medsam/selected/pooled.yaml` |
+| `bapmos_sam` | `pfus1` | `experiments/bladder/bapmos/sam/selected/pfus1.yaml` |
+| `bapmos_medsam` | `pfus1` | `experiments/bladder/bapmos/medsam/selected/pfus1.yaml` |
 
 For the prostate search-strategy comparison, set `BAPMOS_SELECTED_SUBDIR=selected/<method>`
 (`random`, `greedy` or `heuristic`). Runs then go to
@@ -88,13 +88,13 @@ For the prostate search-strategy comparison, set `BAPMOS_SELECTED_SUBDIR=selecte
 
 | Corpus | Outer-loop suite (`--hpo-suite`) | Outer config | Inner suite (`--version`) |
 |--------|----------------------------------|--------------|---------------------------|
-| Prostate, SAM | `bapmos_bo` (TPE); `bapmos_bo_random`, `bapmos_bo_greedy`, `bapmos_bo_heuristic` | `experiments/prostate/bapmos/outer_loop/{tpe,random,greedy,heuristic}/version.yaml` | `bapmos` |
-| Prostate, MedSAM | `bapmos_bo_medsam_pooled` | `experiments/prostate/bapmos/outer_loop/medsam/version.yaml` | `bapmos_medsam_pooled` |
-| PFUS1, SAM | `bapmos_bo_sam` | `experiments/bladder/bapmos/outer_loop/sam/version.yaml` | `bapmos_sam` |
-| PFUS1, MedSAM | `bapmos_bo_medsam` | `experiments/bladder/bapmos/outer_loop/medsam/version.yaml` | `bapmos_medsam` |
+| Prostate, SAM | `bapmos_bo` (TPE); `bapmos_bo_random`, `bapmos_bo_greedy`, `bapmos_bo_heuristic` | `experiments/prostate/search/{tpe,random,greedy,heuristic}/version.yaml` | `bapmos` |
+| Prostate, MedSAM | `bapmos_bo_medsam_pooled` | `experiments/prostate/search/medsam/version.yaml` | `bapmos_medsam_pooled` |
+| PFUS1, SAM | `bapmos_bo_sam` | `experiments/bladder/search/sam/version.yaml` | `bapmos_sam` |
+| PFUS1, MedSAM | `bapmos_bo_medsam` | `experiments/bladder/search/medsam/version.yaml` | `bapmos_medsam` |
 
 The PFUS1 outer loop runs on `splits_hpo_tpe_patient_seed4242_p20`, built by
-`bapmos.preprocess.bladder.create_hpo_splits` ([`PREPROCESS.md`](PREPROCESS.md#bladder-pfus1)).
+`bapmos.data.preprocess.bladder.create_hpo_splits` ([`PREPROCESS.md`](PREPROCESS.md#bladder-pfus1)).
 
 ## Checkpoints and test metrics
 
@@ -104,9 +104,9 @@ The PFUS1 outer loop runs on `splits_hpo_tpe_patient_seed4242_p20`, built by
 - Inner-loop configs set `evaluation.run_test_after_train: false`. Test metrics come from the
   separate `run_test_inference` export ([`RUNNING.md`](RUNNING.md#test-export)).
 
-## Earlier protocol
+## Fixed schedules and policies
 
-The fixed-schedule and policy experiments under `experiments/*/legacy/` use an earlier protocol:
+The fixed-schedule and policy experiments use a different protocol:
 negated validation MSD as reward, a fixed 20 px negative-point ring, and CE + Dice loss. They run
-on the trainers in `src/bapmos/legacy/`. See
-[`experiments/prostate/legacy/README.md`](../experiments/prostate/legacy/README.md).
+on `bapmos.prompt_schedules.train`. See
+[`experiments/prostate/prompt_schedules/README.md`](../experiments/prostate/prompt_schedules/README.md).

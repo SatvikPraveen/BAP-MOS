@@ -38,7 +38,7 @@ The MedSAM baseline builds SAM ViT-B from `sam_vit_b_01ec64.pth` and loads the M
 top. Check the overlap before training:
 
 ```bash
-python -m bapmos.external_baselines.medsam_init.verify_weights
+python -m bapmos.baselines.medsam.verify_weights
 ```
 
 Loading fails if more than `MEDSAM_MAX_MISSING_KEYS` (default 50) keys are missing, or if the

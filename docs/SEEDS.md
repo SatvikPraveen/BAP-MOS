@@ -13,7 +13,7 @@ the three runs.
 
 Baseline and fixed-schedule runs add a prefix (`unet_pooled_seed42`, `box50_point50_seed42`);
 collation maps the suffix back to these names ([`RESULTS.md`](RESULTS.md#run-names)).
-`bapmos.replicate_runs.all_study_run_names("pooled_seed42")` returns the three names.
+`bapmos.results.seeds.all_study_run_names("pooled_seed42")` returns the three names.
 
 ## How each trainer takes the seed
 
@@ -21,8 +21,8 @@ collation maps the suffix back to these names ([`RESULTS.md`](RESULTS.md#run-nam
 |---------|--------------|
 | BAP-MOS (`bapmos.method.bap_mos_trainer`) | The `--experiment` entry (`pooled_seed43_rep2` sets seed 43) |
 | U-Net, MedSAM, SAM box / point | `--seed` |
-| Fixed ratios (`legacy/box_point`, `legacy/boxpoint_box_point`) | `PI_TRAIN_SEED=43` / `44` environment variable |
-| Legacy policies | The `--experiment` entry (`ucb1_global_seed43_rep2`) |
+| Fixed ratios (`prompt_schedules/`) | `PI_TRAIN_SEED=43` / `44` environment variable |
+| Policies | The `--experiment` entry (`ucb1_global_seed43_rep2`) |
 | nnU-Net | No seed option; a replicate is a separate `nnUNetv2_train` run |
 
 Commands: [`RUNNING.md`](RUNNING.md).

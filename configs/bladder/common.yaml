@@ -4,11 +4,11 @@
 #
 # Reward and ring geometry for BAP-MOS are governed by outer-loop search
 # (see experiments/bladder/bapmos/ and configs/common/protocol.yaml).
-# ring_width here is a legacy/pre-search default; composite reward and searched
+# ring_width here is the value before the search; composite reward and searched
 # clip/scale_organ parameters (clip_max_mm, alpha, r_min, window_size,
 # block_size_batches) are set in the HPO / outer-loop configs.
 # Production inner_loop / baselines: patience 20, max_epochs 100 (this file).
-# Outer-loop HPO ranking budget: max_epochs 15 / patience 4 (see experiments/bladder/bapmos/outer_loop/).
+# Outer-loop HPO ranking budget: max_epochs 15 / patience 4 (see experiments/bladder/search/).
 # checkpoint_objective_organ mirrors checkpoint_objective.objective_organ for
 # older readers; keep both in sync.
 

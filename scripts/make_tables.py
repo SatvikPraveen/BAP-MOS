@@ -16,7 +16,7 @@ from bapmos.results.collate_seeds import build_corpus, ingest_inference_run, ing
 
 SEEDS = ["seed42", "seed43_rep2", "seed44_rep3"]
 # fixed ratios and policies: the folder name is already the run name
-LEGACY = [
+SCHEDULES = [
     "box_point",
     "boxpoint_box_point",
     "ucb1_global",
@@ -50,12 +50,12 @@ def add_prostate_run(method, name, folder):
     ingest_inference_run(folder.relative_to(ROOT), corpus="prostate", method=method, run_name=name, repo=ROOT)
 
 
-def add_prostate_legacy():
+def add_prostate_schedules():
     exports = ROOT / "inference_output/prostate/pooled"
     for seed in SEEDS:
         for method in ["box", "point"]:
             add_prostate_run(method, f"pooled_{seed}", exports / method / f"{method}_pooled_{seed}")
-    for method in LEGACY:
+    for method in SCHEDULES:
         for folder in folders(exports / method):
             add_prostate_run(method, folder.name, folder)
 
@@ -94,7 +94,7 @@ def add_bladder():
 
 parser = argparse.ArgumentParser(description="Build the result tables from the test exports.")
 parser.add_argument("corpus", choices=["prostate", "bladder"])
-parser.add_argument("--only", choices=["main", "legacy"], help="prostate: only BAP-MOS and the baselines (main), or only box, point, fixed ratios and policies (legacy)")
+parser.add_argument("--only", choices=["main", "schedules"], help="prostate: only BAP-MOS and the baselines (main), or only box, point, fixed ratios and policies (schedules)")
 parser.add_argument("--build-only", action="store_true", help="do not read the exports again, only rebuild the mean and std tables")
 
 
@@ -108,8 +108,8 @@ if __name__ == "__main__":
             add_bladder()
         else:
             if args.only != "main":
-                add_prostate_legacy()
-            if args.only != "legacy":
+                add_prostate_schedules()
+            if args.only != "schedules":
                 add_prostate_main()
 
     for path in build_corpus(args.corpus, repo=ROOT):

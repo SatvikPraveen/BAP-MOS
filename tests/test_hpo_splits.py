@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bapmos.preprocess.bladder.create_hpo_splits import build_hpo_splits
+from bapmos.data.preprocess.bladder.create_hpo_splits import build_hpo_splits
 
 PATIENTS = ("P000", "P001", "P002", "P003", "P004")
 

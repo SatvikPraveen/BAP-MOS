@@ -592,7 +592,7 @@ def _paper_rows_for_corpus(
     return pooled if pooled else list(mean_rows)
 
 
-def _cleanup_legacy_combined_csvs(combined: Path, *, keep: Sequence[str]) -> None:
+def _remove_old_combined_csvs(combined: Path, *, keep: Sequence[str]) -> None:
     """Remove intermediate method/alias CSVs; keep only the paper tables."""
     keep_set = {Path(n).name for n in keep}
     if not combined.is_dir():
@@ -651,11 +651,11 @@ def build_corpus(
             corpus, organ_slug=organ_slug, dataset=dataset
         )
         written.append(_write_mean_std_csv(combined / primary_name, primary_rows))
-        _cleanup_legacy_combined_csvs(
+        _remove_old_combined_csvs(
             combined, keep=[full_name, primary_name]
         )
     else:
-        _cleanup_legacy_combined_csvs(combined, keep=[full_name])
+        _remove_old_combined_csvs(combined, keep=[full_name])
 
     return written
 

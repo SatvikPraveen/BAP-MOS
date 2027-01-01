@@ -14,9 +14,9 @@ placeholder values. The paper's numbers are in the [main README](../README.md#re
 | README row | Method id | Where it comes from |
 |------------|-----------|---------------------|
 | Prostate: nnU-Net | `nnunet` | nnU-Net v2 with `nnUNetTrainerBapMosProtocol` |
-| Prostate: U-Net | `unet` | `bapmos.external_baselines.unet` |
-| Prostate: SAM | `box` | SAM decoder fine-tuned with box prompts (`bapmos.multiorgan.train_sam_multiorgan_decoder_box`; runs under `runs/prostate/legacy/box/`) |
-| Prostate: MedSAM | `medsam` | MedSAM-initialised box decoder (`bapmos.external_baselines.medsam_init`) |
+| Prostate: U-Net | `unet` | `bapmos.baselines.unet` |
+| Prostate: SAM | `box` | SAM decoder fine-tuned with box prompts (`bapmos.baselines.sam.train_box`; runs under `runs/prostate/baselines/sam_box/`) |
+| Prostate: MedSAM | `medsam` | MedSAM-initialised box decoder (`bapmos.baselines.medsam`) |
 | Prostate: BAP-MOS (SAM) | `bapmos` | `--version bapmos` |
 | Prostate: BAP-MOS (MedSAM) | `bapmos_medsam` | `--version bapmos_medsam_pooled` |
 | PFUS1: BAP-MOS (MedSAM) | `bapmos_medsam` (bladder) | `--version bapmos_medsam --dataset pfus1` |
@@ -38,9 +38,9 @@ pixel units.
 
 ## Evaluation grid
 
-Every method (BAP-MOS, fixed-prompt SAM / MedSAM, U-Net, nnU-Net and the legacy policies) is
+Every method (BAP-MOS, fixed-prompt SAM / MedSAM, U-Net, nnU-Net and the policies) is
 scored on the **native grid of the reference annotation**, with the dataset's physical pixel
-spacing (`bapmos.metrics.evaluation_grid`). A prediction made on a coarser grid (the 256×256 SAM
+spacing (`bapmos.evaluation.evaluation_grid`). A prediction made on a coarser grid (the 256×256 SAM
 decoder output, the U-Net input) is upsampled to the reference grid with nearest-neighbour
 interpolation; the reference itself is never resampled. Validation, the bandit probe reward, the
 TPE objective and test export all use this one grid, and each export records `evaluation_grid`
@@ -85,7 +85,7 @@ per site; PFUS1 exports write directly into the run folder:
 ```
 
 Metrics cover the full test split; images and PDFs cover the first 10 slices. The writer is
-`export_stratified_test_bundle` in `src/bapmos/inference_output/export_bundle.py`.
+`export_stratified_test_bundle` in `src/bapmos/evaluation/test_export.py`.
 
 ## Table layout
 
@@ -136,7 +136,7 @@ Each experiment has three seeds: `*_seed42`, `*_seed43_rep2`, `*_seed44_rep3`
 
 ```bash
 python scripts/make_tables.py prostate                 # all prostate exports
-python scripts/make_tables.py prostate --only legacy   # box, point, fixed ratios and policies
+python scripts/make_tables.py prostate --only schedules   # box, point, fixed ratios and policies
 python scripts/make_tables.py prostate --only main     # BAP-MOS and baselines
 python scripts/make_tables.py bladder                  # all bladder exports
 ```

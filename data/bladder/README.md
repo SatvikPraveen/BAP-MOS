@@ -18,12 +18,12 @@ data/bladder/
 Build the bundle, the search split and the embeddings:
 
 ```bash
-python -m bapmos.preprocess.bladder
-python -m bapmos.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
-python -m bapmos.preprocess.bladder.precompute_sam_embeddings \
+python -m bapmos.data.preprocess.bladder
+python -m bapmos.data.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
+python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \
   --init meta --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \
   --output_dir data/bladder/pfus1/sam_embeddings/sam_vit_b
-python -m bapmos.preprocess.bladder.precompute_sam_embeddings \
+python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \
   --init medsam --sam_checkpoint models/medsam/medsam_vit_b.pth \
   --output_dir data/bladder/pfus1/sam_embeddings/medsam_vit_b
 ```

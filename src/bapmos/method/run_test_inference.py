@@ -18,11 +18,11 @@ import cv2
 import numpy as np
 import torch
 
-from bapmos.inference_output.prompt_log import write_prompt_log
-from bapmos.evaluation.test_panels import distance_unit_short
-from bapmos.inference_output.pfus1_defaults import export_viz_kwargs_for_data_root
-from bapmos.inference_output.protocol import require_primary_inference_seed_run
-from bapmos.inference_output.site_export import (
+from bapmos.evaluation.prompt_log import write_prompt_log
+from bapmos.evaluation.prediction_panels import distance_unit_short
+from bapmos.evaluation.pfus1_defaults import export_viz_kwargs_for_data_root
+from bapmos.evaluation.export_protocol import require_primary_inference_seed_run
+from bapmos.evaluation.site_export import (
     export_stratified_sites,
     load_run_config,
     resolve_splits_subdir,
@@ -31,7 +31,7 @@ from bapmos.inference_output.site_export import (
 from bapmos.method.bap_mos_trainer import BAPMOSTrainer
 from bapmos.method.data_adapter import infer_organ_to_class
 from bapmos.paths import resolve_under_project
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 
 def run_bapmos_test_export(
@@ -200,7 +200,7 @@ def load_prompt_mask(mask_dir: Path, filename: str, shape: tuple) -> np.ndarray:
     the file is missing, there are several, or the size is wrong, so the ground truth is never used by
     accident.
     """
-    from bapmos.inference_output.export_bundle import _batch_filename_stem
+    from bapmos.evaluation.test_export import _batch_filename_stem
 
     name = f"{_batch_filename_stem(filename)}_pred_ids.png"
     hits = [Path(mask_dir) / name] if (Path(mask_dir) / name).is_file() else sorted(

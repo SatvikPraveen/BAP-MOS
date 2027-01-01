@@ -33,9 +33,9 @@ spacing_contract.json
 Build the site folders from DICOM and RTSTRUCT, then the pooled corpus:
 
 ```bash
-python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all
-python -m bapmos.preprocess.prostate.create_stratified_splits --all --seed 42
-python -m bapmos.preprocess.prostate
+python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case all
+python -m bapmos.data.preprocess.prostate.create_stratified_splits --all --seed 42
+python -m bapmos.data.preprocess.prostate
 ```
 
 DICOM input locations and the full steps are in

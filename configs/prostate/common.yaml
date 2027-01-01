@@ -3,8 +3,8 @@
 # Test = per-site lists under data/prostate/pooled/site_tests/.
 #
 # Reward and ring geometry for BAP-MOS are governed by outer-loop search
-# (see experiments/prostate/bapmos/outer_loop/* and configs/common/protocol.yaml).
-# ring_width here is a legacy/pre-search default; composite reward and searched
+# (see experiments/prostate/search/* and configs/common/protocol.yaml).
+# ring_width here is the value before the search; composite reward and searched
 # clip/scale_organ parameters (clip_max_mm, alpha, r_min, window_size,
 # block_size_batches) are set in the HPO / outer-loop configs.
 # pixel_spacing is the pooled clinical spacing (mm/px), not a protocol hyperparam.

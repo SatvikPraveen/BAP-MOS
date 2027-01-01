@@ -45,7 +45,7 @@ def clinical_organ_to_class() -> Dict[str, int]:
 
 def infer_organ_to_class(data_root: Path, organ_keys: List[str]) -> Dict[str, int]:
     """Pick taxonomy from data_root path and organ_keys."""
-    from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+    from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
     try:
         tax = get_baseline_taxonomy_profile(str(data_root))
@@ -84,8 +84,8 @@ def build_dataloaders(
     import torch
     from torch.utils.data import DataLoader
 
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
-    from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset, multi_organ_collate_fn
+    from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
     root = resolve_path(data_root)
     if not organ_keys:
@@ -148,7 +148,7 @@ def build_dataloaders(
 
     organ_to_class = infer_organ_to_class(root, organ_keys)
     try:
-        from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+        from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
         num_classes = int(get_baseline_taxonomy_profile(str(root)).num_classes)
     except ValueError:
@@ -166,7 +166,7 @@ def iter_test_split_datasets(
     Pooled prostate has one per site. For splits_loco/heldout_<cohort> it is the cohort that was left
     out. Everything else has a single one called "test".
     """
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset
     from bapmos.paths import is_pooled_prostate_training_root, list_pooled_site_test_names
 
     root = resolve_path(data_root)
@@ -185,7 +185,7 @@ def iter_test_split_datasets(
         if not sites:
             raise FileNotFoundError(
                 f"Pooled prostate has no site_tests/*/test.txt under {root}. "
-                "Rebuild with bapmos.preprocess.prostate.build_pooled."
+                "Rebuild with bapmos.data.preprocess.prostate.build_pooled."
             )
         for site in sites:
             yield site, MultiOrganDataset(
@@ -213,7 +213,7 @@ def build_test_dataloader(
     """Test DataLoader; concatenates pooled `site_tests` when applicable."""
     from torch.utils.data import ConcatDataset, DataLoader
 
-    from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
+    from bapmos.data.multi_organ_dataset import MultiOrganDataset, multi_organ_collate_fn
 
     if image_embedding_dir:
         emb = str(resolve_path(image_embedding_dir))
