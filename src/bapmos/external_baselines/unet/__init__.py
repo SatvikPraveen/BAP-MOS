@@ -1,1 +1,1 @@
-"""SMP U-Net multiclass baseline (same ``MultiOrganDataset`` as SAM)."""
+"""SMP U-Net multiclass baseline (same `MultiOrganDataset` as SAM)."""

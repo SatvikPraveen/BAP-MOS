@@ -1,9 +1,9 @@
 """Record the test-time boxes an export used, so paired robustness runs can be checked.
 
 Robustness exports perturb each box with offsets that depend only on (slice, class id,
-mode, n) (``prompt_geometry.perturb_box_paired``). Every model family writes the boxes it
-actually used to ``<output_dir>/prompts_used.json`` as ``{slice: {class_id: [x0, y0, x1, y1]}}``;
-:func:`compare_prompt_logs` confirms two exports received the same boxes.
+mode, n) (`prompt_geometry.perturb_box_paired`). Every model family writes the boxes it
+actually used to `<output_dir>/prompts_used.json` as `{slice: {class_id: [x0, y0, x1, y1]}}`;
+`compare_prompt_logs` confirms two exports received the same boxes.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ PROMPT_LOG_NAME = "prompts_used.json"
 
 
 def write_prompt_log(log: Mapping[str, Mapping[str, List[int]]], output_dir: Path, meta: Mapping) -> Path:
-    """Write ``log`` with its perturbation settings next to the export."""
+    """Write `log` with its perturbation settings next to the export."""
     path = Path(output_dir) / PROMPT_LOG_NAME
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"meta": dict(meta), "boxes": log}, indent=0, sort_keys=True))

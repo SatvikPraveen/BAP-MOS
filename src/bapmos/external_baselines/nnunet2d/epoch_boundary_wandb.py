@@ -26,8 +26,8 @@ def extend_ddp_timeout_for_boundary_eval(*, seconds: int | None = None) -> None:
     """Raise NCCL process-group timeout so rank-0 boundary infer can finish.
 
     Default PG timeout is ~10 minutes. Val-only sliding-window on ~2k PFUS1 cases
-    routinely exceeds that; ``dist.barrier()`` then times out even when ranks are
-    correctly waiting. Call on every rank after ``init_process_group``.
+    routinely exceeds that; `dist.barrier()` then times out even when ranks are
+    correctly waiting. Call on every rank after `init_process_group`.
     """
     try:
         import torch.distributed as dist
@@ -87,9 +87,9 @@ def _env_truthy(name: str, *, default: str = "0") -> bool:
 def _boundary_val_only() -> bool:
     """When true, skip train-cohort sliding-window infer each epoch (val still runs).
 
-    Default **on**: full train+val (~12k PFUS1 cases) writing PNGs every epoch is
+    Default on: full train+val (~12k PFUS1 cases) writing PNGs every epoch is
     prohibitively slow and quota-hostile. Opt into train+val with
-    ``NNUNET_BOUNDARY_VAL_ONLY=0``.
+    `NNUNET_BOUNDARY_VAL_ONLY=0`.
     """
     return _env_truthy("NNUNET_BOUNDARY_VAL_ONLY", default="1")
 
@@ -380,7 +380,7 @@ def maybe_log_boundary_metrics(
         time_epoch_s = 0.0
 
     lr = float(trainer.optimizer.param_groups[0]["lr"])
-    # All ranks must enter/leave together. Extend timeout first — the barrier itself
+    # All ranks must enter/leave together. Extend timeout first - the barrier itself
     # is an NCCL collective subject to the same 10m default that killed prior jobs.
     extend_ddp_timeout_for_boundary_eval()
     _ddp_barrier()

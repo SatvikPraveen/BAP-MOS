@@ -14,7 +14,7 @@ SPACING_CONTRACT_FILE = "spacing_contract.json"
 
 
 def pool_pixel_spacing_mm() -> Tuple[float, float]:
-    """Spacing (mm/px) for every image/mask under ``data/prostate/pooled/images``."""
+    """Spacing (mm/px) for every image/mask under `data/prostate/pooled/images`."""
     return PIXEL_SPACING_CLINICAL_MM
 
 
@@ -23,7 +23,7 @@ def spacing_contract_path() -> Path:
 
 
 def build_spacing_contract_dict() -> Dict[str, Any]:
-    """Spacing contract written to ``spacing_contract.json`` by the pooled build.
+    """Spacing contract written to `spacing_contract.json` by the pooled build.
 
     Records the pool spacing, per-cohort native/effective spacing and the
     simulation resample scale (simulation mm/px divided by clinical mm/px).
@@ -67,7 +67,7 @@ def build_spacing_contract_dict() -> Dict[str, Any]:
 
 
 def load_spacing_contract() -> Dict[str, Any]:
-    """Read the pooled bundle's ``spacing_contract.json``; raises ``FileNotFoundError`` if missing."""
+    """Read the pooled bundle's `spacing_contract.json`; raises `FileNotFoundError` if missing."""
     path = spacing_contract_path()
     if not path.is_file():
         raise FileNotFoundError(

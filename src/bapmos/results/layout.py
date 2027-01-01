@@ -57,7 +57,7 @@ SEED_METRIC_COLUMNS: tuple[str, ...] = (
 PROSTATE_TEST_SITES: tuple[str, ...] = ("simulation", "case1", "case2")
 POOLED_SITE_LABEL = "pooled"
 
-# Map summary CSV columns → normalized seed-row fields.
+# Map summary CSV columns -> normalized seed-row fields.
 SUMMARY_COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "dice": ("dice", "dice_mean"),
     "msd_mm": ("msd_mm", "msd_mm_mean"),
@@ -114,7 +114,7 @@ def known_methods(corpus: Corpus) -> tuple[str, ...]:
 
 
 def list_method_dirs(corpus: Corpus, *, dataset: Optional[str] = None, repo: Optional[Path] = None) -> list[Path]:
-    """Sorted method folders under ``results/<corpus>/<dataset>/by_seed/`` (empty if none)."""
+    """Sorted method folders under `results/<corpus>/<dataset>/by_seed/` (empty if none)."""
     root = corpus_results_root(corpus, dataset, repo=repo) / "by_seed"
     if not root.is_dir():
         return []
@@ -129,7 +129,7 @@ def _slug(name: str) -> str:
 
 
 def infer_seed_from_run_name(run_name: str) -> Optional[int]:
-    """``pooled_seed43_rep2`` → 43; ``pfus1_seed42`` → 42."""
+    """`pooled_seed43_rep2` -> 43; `pfus1_seed42` -> 42."""
     import re
 
     m = re.search(r"seed(\d+)", str(run_name))
@@ -137,7 +137,7 @@ def infer_seed_from_run_name(run_name: str) -> Optional[int]:
 
 
 def experiment_key_from_run_name(run_name: str) -> str:
-    """Strip replicate suffix so seeds group to one experiment (``box50_point50``)."""
+    """Strip replicate suffix so seeds group to one experiment (`box50_point50`)."""
     import re
 
     key = re.sub(r"_seed\d+(?:_rep\d+)?$", "", str(run_name).strip())

@@ -1,4 +1,4 @@
-"""Filesystem paths for Optuna studies and BO trial runs (outer_loop search → inner_loop production)."""
+"""Filesystem paths for Optuna studies and BO trial runs (outer_loop search -> inner_loop production)."""
 
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ DEFAULT_HPO_SUITE = "bapmos_bo"
 
 
 def normalize_hpo_suite(suite: str) -> str:
-    """Canonical suite key (lower-case, hyphens→underscores); raise if not in ``HPO_SUITES``."""
+    """Canonical suite key (lower-case, hyphens->underscores); raise if not in `HPO_SUITES`."""
     key = suite.lower().replace("-", "_")
     if key not in HPO_SUITES:
         choices = ", ".join(sorted(HPO_SUITES))
@@ -154,7 +154,7 @@ def normalize_hpo_suite(suite: str) -> str:
 
 @dataclass(frozen=True)
 class HpoPaths:
-    """Resolved paths for one outer-loop BO suite (``bapmos_bo*``)."""
+    """Resolved paths for one outer-loop BO suite (`bapmos_bo*`)."""
 
     suite: str
 
@@ -207,7 +207,7 @@ class HpoPaths:
         return f"trial_{method}_{self.study_metric_tag}_{trial_number:04d}"
 
     def selected_params_path(self, dataset: str) -> Path:
-        """``<selected_root>/<selected_subdir>/<dataset>.yaml`` written by export for inner-loop training."""
+        """`<selected_root>/<selected_subdir>/<dataset>.yaml` written by export for inner-loop training."""
         selected_root = self.spec.get("selected_root")
         selected_subdir = self.spec.get("selected_subdir", "selected")
         if selected_root:
@@ -228,7 +228,7 @@ class HpoPaths:
         )
 
     def selected_manifest_path(self) -> Path:
-        """``MANIFEST.json`` next to the selected-parameter YAMLs."""
+        """`MANIFEST.json` next to the selected-parameter YAMLs."""
         selected_root = self.spec.get("selected_root")
         selected_subdir = self.spec.get("selected_subdir", "selected")
         if selected_root:
@@ -275,7 +275,7 @@ def selected_manifest_path(*, production_version: str = PRODUCTION_VERSION) -> P
 
 
 def _suite_for_production(production_version: str) -> str:
-    """Map production suite id → default HPO suite (prefer TPE / main search method)."""
+    """Map production suite id -> default HPO suite (prefer TPE / main search method)."""
     key = production_version.lower().replace("-", "_")
     tpe_match: Optional[str] = None
     any_match: Optional[str] = None

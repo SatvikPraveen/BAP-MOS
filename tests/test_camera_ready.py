@@ -53,7 +53,7 @@ def test_per_organ_scheduler_unchanged():
     sched.end_block({"rectum": 0.3, "bladder": 0.6})
     assert policy.bandits["rectum"].t == 1
     assert policy.bandits["bladder"].t == 1
-    assert policy.bandits["ptv1"].t == 0  # no reward → no commit
+    assert policy.bandits["ptv1"].t == 0  # no reward -> no commit
 
 
 def test_fixed_schedule_frequencies_and_test_arm():

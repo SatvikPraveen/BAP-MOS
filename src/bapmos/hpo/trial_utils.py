@@ -49,11 +49,10 @@ def search_params_key(params: Dict[str, Any]) -> tuple:
 
 
 def trial_flat_params(trial: "optuna.trial.FrozenTrial") -> Dict[str, Any]:
-    """
-    Flat search params for a trial.
+    """Flat search params for a trial.
 
-    Optuna 4.x stores ``enqueue_trial`` values in ``system_attrs['fixed_params']``
-    until the trial runs; ``trial.params`` is empty while WAITING.
+    Optuna 4.x stores `enqueue_trial` values in `system_attrs['fixed_params']`
+    until the trial runs; `trial.params` is empty while WAITING.
     """
     if trial.params:
         return dict(trial.params)
@@ -118,8 +117,7 @@ def should_prune_duplicate_params(
     params: Dict[str, Any],
     trial_number: int,
 ) -> tuple[bool, str]:
-    """
-    True when this trial should skip training because another trial already
+    """True when this trial should skip training because another trial already
     holds the same 5-D params. Lowest trial number wins (WAITING/RUNNING/COMPLETE).
     """
     from optuna.trial import TrialState

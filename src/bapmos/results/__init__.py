@@ -1,6 +1,6 @@
 """Paper tables: per-seed metrics + mean±std across seeds 42/43/44.
 
-Layout (gitignored runtime tree; see ``results/README.md``)::
+Layout (gitignored runtime tree; see `results/README.md`)::
 
     results/
       prostate/pooled/

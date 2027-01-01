@@ -16,7 +16,7 @@ def resolve_ptv_evaluator_organ(
     *,
     override: Optional[str] = None,
 ) -> Optional[str]:
-    """Return PTV organ label (``PTV`` clinical, ``PTV1`` simulation)."""
+    """Return PTV organ label (`PTV` clinical, `PTV1` simulation)."""
     if override:
         label = str(override)
         if label not in evaluator_organ_labels:
@@ -37,11 +37,10 @@ def ptv_kfold_msd_mm(
     n_folds: int = 5,
     seed: int = 42,
 ) -> Optional[float]:
-    """
-    K-fold mean PTV MSD on validation slices (equal weight per fold).
+    """K-fold mean PTV MSD on validation slices (equal weight per fold).
 
     Each fold mean is computed over slices with valid boundary MSD; folds with no
-    valid slices are skipped. ``n_folds`` is capped at the number of valid slices.
+    valid slices are skipped. `n_folds` is capped at the number of valid slices.
     """
     metrics_list = [
         m
@@ -102,7 +101,7 @@ def ptv_full_val_metrics(
 
 @dataclass(frozen=True)
 class CheckpointObjectiveConfig:
-    """Validation objective used for best-checkpoint selection (see :func:`parse_checkpoint_objective_config`)."""
+    """Validation objective used for best-checkpoint selection (see `parse_checkpoint_objective_config`)."""
 
     metric: str = "organ_balanced_msd"
     kfold_n: int = 5
@@ -126,14 +125,14 @@ class CheckpointScores:
 
 
 def parse_checkpoint_objective_config(cfg: dict) -> CheckpointObjectiveConfig:
-    """Parse checkpoint metric from ``checkpoint_objective`` or ``evaluation`` blocks.
+    """Parse checkpoint metric from `checkpoint_objective` or `evaluation` blocks.
 
     Precedence (first hit wins for the metric string):
 
-    1. ``checkpoint_objective.metric``
-    2. top-level ``checkpoint_objective_metric`` / ``checkpoint_metric``
-    3. ``evaluation.objective_metric`` (BAP-MOS version.yaml style)
-    4. default ``organ_balanced_msd``
+    1. `checkpoint_objective.metric`
+    2. top-level `checkpoint_objective_metric` / `checkpoint_metric`
+    3. `evaluation.objective_metric` (BAP-MOS version.yaml style)
+    4. default `organ_balanced_msd`
     """
     block = cfg.get("checkpoint_objective") or {}
     eval_block = cfg.get("evaluation") or {}
@@ -180,7 +179,7 @@ def checkpoint_scores_from_evaluator(
     objective: CheckpointObjectiveConfig,
     evaluator_organ_labels: Sequence[str],
 ) -> CheckpointScores:
-    """Score a validation evaluator under ``objective`` (``primary_msd`` is None if no PTV organ)."""
+    """Score a validation evaluator under `objective` (`primary_msd` is None if no PTV organ)."""
     organ_bal = organ_balanced_validation_summary(evaluator)
     ptv_organ = resolve_ptv_evaluator_organ(
         evaluator_organ_labels, override=objective.objective_organ
@@ -223,14 +222,14 @@ def checkpoint_scores_from_evaluator(
 
 
 def merge_checkpoint_objective_config(target: dict, source: dict) -> None:
-    """Copy ``checkpoint_objective`` block from *source* into trainer *target* config."""
+    """Copy `checkpoint_objective` block from *source* into trainer *target* config."""
     block = source.get("checkpoint_objective")
     if block:
         target["checkpoint_objective"] = dict(block)
 
 
 def add_checkpoint_objective_cli(parser) -> None:
-    """Register ``--checkpoint-objective-*`` / ``--checkpoint-kfold-*`` options on ``parser``."""
+    """Register `--checkpoint-objective-*` / `--checkpoint-kfold-*` options on `parser`."""
     parser.add_argument(
         "--checkpoint-objective-metric",
         type=str,
@@ -249,7 +248,7 @@ def add_checkpoint_objective_cli(parser) -> None:
 
 
 def apply_checkpoint_objective_cli(config: dict, args) -> None:
-    """Write any CLI checkpoint-objective flags into ``config["checkpoint_objective"]`` (in place)."""
+    """Write any CLI checkpoint-objective flags into `config["checkpoint_objective"]` (in place)."""
     metric = getattr(args, "checkpoint_objective_metric", None)
     if metric:
         config.setdefault("checkpoint_objective", {})
@@ -274,7 +273,7 @@ def is_better_checkpoint(
     *,
     min_delta: float,
 ) -> bool:
-    """True when ``candidate_msd`` improves on ``best_msd`` by more than ``min_delta`` (lower is better)."""
+    """True when `candidate_msd` improves on `best_msd` by more than `min_delta` (lower is better)."""
     if candidate_msd is None:
         return False
     return float(candidate_msd) < float(best_msd) - float(min_delta)

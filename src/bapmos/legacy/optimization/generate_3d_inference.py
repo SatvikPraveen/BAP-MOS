@@ -1,5 +1,4 @@
-"""
-Generate Comprehensive 3D Inference Visualizations for Optimization Experiments
+"""Generate Comprehensive 3D Inference Visualizations for Optimization Experiments
 
 Creates multiplane, rotation_3d, and slices visualizations for each optimization experiment.
 Similar structure to 3D_Project_Inference_Image/Multi_Organ_Segmentation/
@@ -462,7 +461,6 @@ class Optimization3DInferenceGenerator:
             # Create safe filename
             safe_combo_name = combo_name.replace('+', '_').replace(' ', '_')
             
-            # Generate visualizations
             combo_output = output_dir / safe_combo_name
             
             print(f"    Generating multiplane...")
@@ -524,8 +522,8 @@ def find_all_experiments(viz_base: Path):
 def main():
     """CLI entry point: build 3D views from saved 2D test predictions for the selected experiments.
 
-    Reads ``<viz_base>/<phase>/<experiment>/test/predictions`` and writes under
-    ``<output_base>``; requires the external 3D renderer modules. Returns a process exit code.
+    Reads `<viz_base>/<phase>/<experiment>/test/predictions` and writes under
+    `<output_base>`; requires the external 3D renderer modules. Returns a process exit code.
     """
     parser = argparse.ArgumentParser(description='Generate 3D inference visualizations for optimization experiments')
     parser.add_argument('--viz_base', type=str, default='Optimization_Visualization',

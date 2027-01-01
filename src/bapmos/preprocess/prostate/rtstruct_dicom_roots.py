@@ -1,9 +1,8 @@
-"""
-Resolve folders that contain MR + RTSTRUCT DICOM for each training corpus.
+"""Resolve folders that contain MR + RTSTRUCT DICOM for each training corpus.
 
-Tries canonical ``data/.../Dicom`` paths first, then common alternates (e.g.
-``dcm_files``). Used by ``bapmos.preprocess.prostate.run_rtstruct_masks`` and
-``bapmos.preprocess.prostate.rtstruct_export_slice_masks``.
+Tries canonical `data/.../Dicom` paths first, then common alternates (e.g.
+`dcm_files`). Used by `bapmos.preprocess.prostate.run_rtstruct_masks` and
+`bapmos.preprocess.prostate.rtstruct_export_slice_masks`.
 """
 
 from __future__ import annotations
@@ -54,7 +53,7 @@ def candidate_dicom_dirs_for_case(case: str) -> List[Path]:
 
 
 def resolve_dicom_dir_for_case(case: str) -> Optional[Path]:
-    """First candidate under ``candidate_dicom_dirs_for_case`` that contains ``*.dcm``."""
+    """First candidate under `candidate_dicom_dirs_for_case` that contains `*.dcm`."""
     for c in candidate_dicom_dirs_for_case(case):
         if _has_dicom_files(c):
             return c.resolve()

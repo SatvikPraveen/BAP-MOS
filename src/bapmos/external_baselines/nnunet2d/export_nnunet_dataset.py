@@ -1,24 +1,23 @@
-"""
-Export a BAP-MOS ``data/`` bundle to nnU-Net v2 **raw** dataset layout.
+"""Export a BAP-MOS `data/` bundle to nnU-Net v2 raw dataset layout.
 
-This does **not** run nnU-Net training inside this repo; install ``nnunetv2`` in a
-separate environment (see ``requirements_nnunet.txt``), set ``nnUNet_raw``, then::
+This does not run nnU-Net training inside this repo; install `nnunetv2` in a
+separate environment (see `requirements_nnunet.txt`), set `nnUNet_raw`, then::
 
     nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
     nnUNetv2_train DATASET_ID 2d 0 -tr nnUNetTrainerBapMosProtocol
 
-``DATASET_ID`` is the integer you pass with ``--dataset_id`` (e.g. ``505`` maps to
-``Dataset505_<name>`` for pooled prostate; PFUS1 uses ``503``).
+`DATASET_ID` is the integer you pass with `--dataset_id` (e.g. `505` maps to
+`Dataset505_<name>` for pooled prostate; PFUS1 uses `503`).
 
-**Training export (default):** only ``train`` + ``val`` splits go into ``imagesTr/``
-and ``labelsTr/``. Do **not** merge the ``test`` split into training folds for paper
-runs—doing so causes label leakage. For debugging only you can pass
-``--splits train,val,test`` explicitly.
+Training export (default): only `train` + `val` splits go into `imagesTr/`
+and `labelsTr/`. Do not merge the `test` split into training folds for paper
+runs-doing so causes label leakage. For debugging only you can pass
+`--splits train,val,test` explicitly.
 
-Images are written as single-channel grayscale PNGs under ``imagesTr/`` (must match
-``channel_names`` / ``NaturalImage2DIO`` — do not save 3-channel BGR for 1-channel datasets);
-labels are uint8 multiclass PNGs under ``labelsTr/`` with the same class IDs as
-``*_combined_mask.png`` in this project.
+Images are written as single-channel grayscale PNGs under `imagesTr/` (must match
+`channel_names` / `NaturalImage2DIO` - do not save 3-channel BGR for 1-channel datasets);
+labels are uint8 multiclass PNGs under `labelsTr/` with the same class IDs as
+`*_combined_mask.png` in this project.
 """
 
 from __future__ import annotations
@@ -100,7 +99,7 @@ def _resolve_sample_paths(
 
 
 def _write_grayscale_image(src_img: Path, dest: Path) -> None:
-    """Write 1-channel PNG for nnU-Net ``NaturalImage2DIO`` (1 modality in dataset.json)."""
+    """Write 1-channel PNG for nnU-Net `NaturalImage2DIO` (1 modality in dataset.json)."""
     gray = cv2.imread(str(src_img), cv2.IMREAD_GRAYSCALE)
     if gray is None:
         raise IOError(f"Failed to read image: {src_img}")
@@ -116,7 +115,7 @@ def export_test_images_ts(
     images_dir: Optional[Path],
     img_root: Optional[Path],
 ) -> List[Dict[str, Any]]:
-    """Export ``test`` split to ``imagesTs/`` (no labels). Returns test case-mapping entries."""
+    """Export `test` split to `imagesTs/` (no labels). Returns test case-mapping entries."""
     test_keys = _collect_filenames(data_root, splits_subdir, ["test"])
     images_ts = ds_folder / "imagesTs"
     images_ts.mkdir(parents=True, exist_ok=True)
@@ -145,11 +144,11 @@ def export_test_images_ts(
 
 
 def main() -> None:
-    """Write ``Dataset<ID>_<name>/`` (nnU-Net v2 raw layout) from a BAP-MOS data bundle.
+    """Write `Dataset<ID>_<name>/` (nnU-Net v2 raw layout) from a BAP-MOS data bundle.
 
-    Default mode recreates the folder with ``imagesTr/``, ``labelsTr/``, ``dataset.json`` and
-    ``case_mapping.json`` (case id -> sample key / split). ``--test_images_only`` instead adds
-    ``imagesTs/`` and the ``test`` section of an existing ``case_mapping.json``.
+    Default mode recreates the folder with `imagesTr/`, `labelsTr/`, `dataset.json` and
+    `case_mapping.json` (case id -> sample key / split). `--test_images_only` instead adds
+    `imagesTs/` and the `test` section of an existing `case_mapping.json`.
     """
     p = argparse.ArgumentParser(description="Export data/ bundle to nnUNet_raw")
     p.add_argument("--data_root", type=str, required=True, help="e.g. data/prostate/pooled")
@@ -270,7 +269,7 @@ def main() -> None:
                 raise FileNotFoundError(f"Missing mask: {src_mask}")
 
             case_str = f"case{case_idx:05d}"
-            # nnU-Net expects ``<case>_0000.png`` for channel 0 and ``<case>.png`` for the label.
+            # nnU-Net expects `<case>_0000.png` for channel 0 and `<case>.png` for the label.
             case_idx += 1
             _write_grayscale_image(src_img, images_tr / f"{case_str}_0000.png")
 

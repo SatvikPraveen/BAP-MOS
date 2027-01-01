@@ -80,7 +80,7 @@ BLADDER_HPO_SUITES = frozenset({"bapmos_bo_sam", "bapmos_bo_medsam"})
 
 
 def datasets_for_suite(hpo_suite: str) -> tuple[str, ...]:
-    """Datasets an HPO suite may run on (bladder → ``pfus1``, prostate → ``pooled``)."""
+    """Datasets an HPO suite may run on (bladder -> `pfus1`, prostate -> `pooled`)."""
     if hpo_suite in BLADDER_HPO_SUITES:
         return BLADDER_PFUS1_DATASETS
     if hpo_suite in PROSTATE_HPO_SUITES:
@@ -309,7 +309,7 @@ def enqueue_heuristic_catalog(
 
 
 def load_greedy_state(paths: HpoPaths) -> Dict[str, Any]:
-    """Read ``greedy_state.json`` (current centre, last wave, best value); baseline state if absent."""
+    """Read `greedy_state.json` (current centre, last wave, best value); baseline state if absent."""
     path = paths.greedy_state_path()
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -321,7 +321,7 @@ def load_greedy_state(paths: HpoPaths) -> Dict[str, Any]:
 
 
 def save_greedy_state(paths: HpoPaths, state: Dict[str, Any]) -> None:
-    """Overwrite ``greedy_state.json`` under the suite's study directory."""
+    """Overwrite `greedy_state.json` under the suite's study directory."""
     path = paths.greedy_state_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
@@ -441,12 +441,11 @@ def ensure_greedy_queue(
     *,
     budget: int | None = None,
 ) -> int:
-    """
-    Keep the greedy WAITING queue non-empty under sequential ``run``.
+    """Keep the greedy WAITING queue non-empty under sequential `run`.
 
     Catalog greedy only trains enqueued trials. After baseline (and each wave)
     completes, finalize state and enqueue the next coordinate wave. Without
-    this, ``study.ask()`` falls through to RandomSampler and infinite-duplicates.
+    this, `study.ask()` falls through to RandomSampler and infinite-duplicates.
     Returns number of newly enqueued trials.
     """
     from optuna.trial import TrialState
@@ -537,7 +536,7 @@ def ensure_greedy_queue(
                 return 0
             continue
 
-        # Some probes still RUNNING/WAITING — wait; do not enqueue duplicates.
+        # Some probes still RUNNING/WAITING - wait; do not enqueue duplicates.
         for params in candidates:
             flat_key = search_params_key(params)
             for t in study.trials:
@@ -583,12 +582,12 @@ def _reload_study(args: argparse.Namespace):
 
 
 def cmd_run(args: argparse.Namespace) -> None:
-    """Worker loop: run up to ``--n-trials`` new successful trials for one dataset.
+    """Worker loop: run up to `--n-trials` new successful trials for one dataset.
 
     Before each trial the worker re-opens the study and stops on budget or saturation
-    (:func:`worker_should_skip`). While the TPE startup catalog is incomplete, the
+    (`worker_should_skip`). While the TPE startup catalog is incomplete, the
     startup guard restricts asks to catalog configs still missing a result. Duplicate
-    parameter vectors are pruned and re-asked up to ``HPO_MAX_DUPLICATE_RETRIES`` times.
+    parameter vectors are pruned and re-asked up to `HPO_MAX_DUPLICATE_RETRIES` times.
     """
     _assert_prostate_suite_env(args.hpo_suite)
     study, paths = create_study(args.dataset, hpo_suite=args.hpo_suite, storage=args.storage)
@@ -867,7 +866,7 @@ def _fail_study_trial(study, trial_number: int, *, running_only: bool) -> str:
 
 
 def _outer_loop_experiments_root(paths: HpoPaths) -> Path:
-    """``experiments/<site>/bapmos`` for archive / figures / logs."""
+    """`experiments/<site>/bapmos` for archive / figures / logs."""
     if paths.suite in BLADDER_HPO_SUITES:
         return repo_root() / "experiments" / "bladder" / "bapmos"
     return repo_root() / "experiments" / "prostate" / "bapmos"
@@ -908,8 +907,7 @@ def _archive_prior_outer_loop_artifacts(
     *,
     stamp: str,
 ) -> None:
-    """
-    Move prior-cluster / prior-run artifacts aside so a fresh study cannot
+    """Move prior-cluster / prior-run artifacts aside so a fresh study cannot
     pick up old exports, convergence plots, or trial run dirs.
     """
     import shutil
@@ -1154,8 +1152,7 @@ def _outer_loop_search_distributions():
 
 
 def cmd_record_catalog_complete(args: argparse.Namespace) -> None:
-    """
-    Backfill a successful COMPLETE startup-catalog trial from a finished GPU run.
+    """Backfill a successful COMPLETE startup-catalog trial from a finished GPU run.
 
     Idempotent: skips when the catalog config already has a successful COMPLETE trial.
     """
@@ -1267,8 +1264,8 @@ def _print_best(study, dataset: str, paths: HpoPaths) -> None:
 def cmd_export(args: argparse.Namespace) -> None:
     """Export each dataset's best trial as inner-loop overrides.
 
-    Writes ``<selected_root>/<selected_subdir>/<dataset>.yaml`` (nested reward /
-    prompt_geometry / bandit overrides plus ``selection_meta``) and a ``MANIFEST.json``
+    Writes `<selected_root>/<selected_subdir>/<dataset>.yaml` (nested reward /
+    prompt_geometry / bandit overrides plus `selection_meta`) and a `MANIFEST.json`
     alongside summarising every exported dataset.
     """
     datasets = _resolve_datasets(args.dataset, args.hpo_suite)
@@ -1477,7 +1474,7 @@ def cmd_plot_report(args: argparse.Namespace) -> None:
     """Convergence, parameter importance, slice, and related Optuna/matplotlib figures.
 
     Uses every successful COMPLETE trial in the study (startup catalog + post-startup
-    through saturation). Saturation (K, ε) gates early stopping only — not plot data.
+    through saturation). Saturation (K, ε) gates early stopping only - not plot data.
     """
     from bapmos.hpo.convergence_report import default_report_output_dir
     from bapmos.hpo.plot_hpo_study import plot_suite
@@ -1613,7 +1610,7 @@ def _resolve_datasets(dataset_arg: str, hpo_suite: str) -> List[str]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Argument parser with one subcommand per ``cmd_*`` handler."""
+    """Argument parser with one subcommand per `cmd_*` handler."""
     parser = argparse.ArgumentParser(
         description="BAP-MOS outer-loop Bayesian optimization (Optuna TPE per dataset)",
     )
@@ -1973,7 +1970,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> None:
-    """CLI entry point; ``run`` / ``init`` / ``reset-study`` with ``--dataset all`` loop over the suite's datasets."""
+    """CLI entry point; `run` / `init` / `reset-study` with `--dataset all` loop over the suite's datasets."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",

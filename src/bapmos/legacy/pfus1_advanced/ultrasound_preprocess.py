@@ -1,5 +1,4 @@
-"""
-Image-only PFUS1 ultrasound field standardization (no mask leakage).
+"""Image-only PFUS1 ultrasound field standardization (no mask leakage).
 
 Pipeline per frame:
   1. Optional right-side legend / annotation strip removal (heuristic).
@@ -7,7 +6,7 @@ Pipeline per frame:
   3. Aspect-preserving resize + letterbox pad to a fixed canvas.
 
 The same crop box and letterbox mapping are applied to masks in
-:mod:`bapmos.legacy.pfus1_advanced.build_advanced_bundle`.
+`bapmos.legacy.pfus1_advanced.build_advanced_bundle`.
 """
 
 from __future__ import annotations
@@ -43,8 +42,7 @@ def _as_gray_u8(image: np.ndarray) -> np.ndarray:
 
 
 def detect_legend_x0(gray: np.ndarray, *, min_strip_frac: float = 0.12) -> Optional[int]:
-    """
-    Heuristic: right-side legend / overlay panel (bright, non-cone columns).
+    """Heuristic: right-side legend / overlay panel (bright, non-cone columns).
 
     Returns x coordinate (inclusive) where legend strip starts, or None.
     """
@@ -106,8 +104,7 @@ def letterbox_resize(
     fill: int = 0,
     interp: int = cv2.INTER_LINEAR,
 ) -> Tuple[np.ndarray, float, int, int]:
-    """
-    Resize preserving aspect ratio, pad to (target_w, target_h).
+    """Resize preserving aspect ratio, pad to (target_w, target_h).
 
     Returns (out, scale, pad_left, pad_top).
     """
@@ -151,9 +148,7 @@ def preprocess_ultrasound_frame(
     margin_frac: float = 0.02,
     strip_legend: bool = True,
 ) -> Tuple[np.ndarray, PreprocessParams]:
-    """
-    Full image-only preprocess. Returns (letterboxed_gray_or_rgb, params).
-    """
+    """Full image-only preprocess. Returns (letterboxed_gray_or_rgb, params)."""
     gray = _as_gray_u8(image)
     src_h, src_w = gray.shape[:2]
 

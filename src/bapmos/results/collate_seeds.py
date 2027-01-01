@@ -1,8 +1,8 @@
 """Ingest per-seed summary CSVs and build mean±std paper tables.
 
 Prostate pooled training evaluates case1 / case2 / simulation separately for
-clarity, then paper numbers are **slice-weighted across those sites** (same rule
-as ``prostate_investigation`` ``compile_pooled_ptv``):
+clarity, then paper numbers are slice-weighted across those sites (same rule
+as `prostate_investigation` `compile_pooled_ptv`):
 
     pooled = mean over concatenated per-slice rows
            = sum(site_mean × n_site) / sum(n_site)
@@ -21,8 +21,8 @@ Examples::
       --site simulation --summary path/to/simulation/metrics/summary_metrics.csv
 
     python -m bapmos.results.collate_seeds build --corpus prostate
-    # → combined/prostate_pooled_mean_std.csv
-    # → combined/prostate_pooled_ptv_mean_std.csv
+    # -> combined/prostate_pooled_mean_std.csv
+    # -> combined/prostate_pooled_ptv_mean_std.csv
     # bladder: combined/bladder_pfus1_mean_std.csv + bladder_pfus1_bladder_mean_std.csv
 """
 
@@ -92,7 +92,7 @@ def _pick(row: Dict[str, str], aliases: Sequence[str]) -> Optional[float]:
 
 
 def read_summary_metrics(path: Path) -> List[Dict[str, str]]:
-    """Rows of an evaluator ``summary_metrics.csv`` as string dicts."""
+    """Rows of an evaluator `summary_metrics.csv` as string dicts."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -109,7 +109,7 @@ def normalize_summary_rows(
     site: str = "",
     source: str = "",
 ) -> List[Dict[str, Any]]:
-    """Convert evaluator ``summary_metrics.csv`` rows into normalized seed rows."""
+    """Convert evaluator `summary_metrics.csv` rows into normalized seed rows."""
     seed_i = int(seed) if seed is not None else infer_seed_from_run_name(run_name)
     if seed_i is None:
         raise ValueError(
@@ -134,7 +134,7 @@ def normalize_summary_rows(
 
 
 def write_normalized_csv(path: Path, rows: Sequence[Dict[str, Any]]) -> Path:
-    """Write rows with the ``NORMALIZED_FIELDS`` columns (None → empty cell)."""
+    """Write rows with the `NORMALIZED_FIELDS` columns (None -> empty cell)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -156,7 +156,7 @@ def ingest_summary(
     site: str = "",
     repo: Optional[Path] = None,
 ) -> Path:
-    """Write ``results/<corpus>/<dataset>/by_seed/<method>/<run_name>.csv``."""
+    """Write `results/<corpus>/<dataset>/by_seed/<method>/<run_name>.csv`."""
     summary_csv = resolve_under_project(summary_csv)
     rows = normalize_summary_rows(
         read_summary_metrics(summary_csv),
@@ -199,7 +199,7 @@ def _mean_numeric(values: Sequence[Any]) -> Optional[float]:
 
 
 def read_per_slice_metrics(path: Path) -> List[Dict[str, str]]:
-    """Rows of an evaluator ``per_slice_metrics.csv`` as string dicts."""
+    """Rows of an evaluator `per_slice_metrics.csv` as string dicts."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -208,7 +208,7 @@ def read_per_slice_metrics(path: Path) -> List[Dict[str, str]]:
 
 
 def metrics_dir_from_summary_source(source: str) -> Optional[Path]:
-    """``.../metrics/summary_metrics.csv`` → ``.../metrics``."""
+    """`.../metrics/summary_metrics.csv` -> `.../metrics`."""
     if not source:
         return None
     p = Path(str(source))
@@ -220,7 +220,7 @@ def metrics_dir_from_summary_source(source: str) -> Optional[Path]:
 
 
 def discover_site_metrics_dirs(run_dir: Path) -> Dict[str, Path]:
-    """Map site → ``.../<site>/metrics`` under an inference run root."""
+    """Map site -> `.../<site>/metrics` under an inference run root."""
     run_dir = Path(run_dir)
     found: Dict[str, Path] = {}
     for site in PROSTATE_TEST_SITES:
@@ -239,11 +239,11 @@ def pool_organs_from_per_slice(
     run_name: str,
     seed: int,
 ) -> List[Dict[str, Any]]:
-    """Slice-weighted pool across sites (prostate_investigation ``compile_pooled_ptv``).
+    """Slice-weighted pool across sites (prostate_investigation `compile_pooled_ptv`).
 
-    Loads ``per_slice_metrics.csv`` per site, keeps rows with ``valid_boundary``,
+    Loads `per_slice_metrics.csv` per site, keeps rows with `valid_boundary`,
     concatenates, then takes the arithmetic mean per organ. Equivalent to
-    ``sum(site_mean × n_site) / total_n`` when each site mean is over its
+    `sum(site_mean × n_site) / total_n` when each site mean is over its
     valid-boundary slices.
     """
     by_organ: Dict[str, List[Dict[str, str]]] = {}
@@ -293,7 +293,7 @@ def pool_organs_from_per_slice(
                 "source": source_note,
             }
         )
-    # ``organ=all`` averages every kept (slice, organ) row across all sites.
+    # `organ=all` averages every kept (slice, organ) row across all sites.
     if all_rows:
         out.append(
             {
@@ -319,11 +319,11 @@ def pool_organs_from_summary_weights(
     run_name: str,
     seed: int,
 ) -> List[Dict[str, Any]]:
-    """Fallback pool: weight each site summary mean by ``n_slices``.
+    """Fallback pool: weight each site summary mean by `n_slices`.
 
-    Prefer ``pool_organs_from_per_slice`` when per-slice CSVs exist; this matches
+    Prefer `pool_organs_from_per_slice` when per-slice CSVs exist; this matches
     all-slice Dice weighting but may diverge from investigation for MSD/HD95
-    when ``n_slices`` ≠ ``n_valid_boundary``.
+    when `n_slices` ≠ `n_valid_boundary`.
     """
     buckets: Dict[str, List[Dict[str, Any]]] = {}
     for row in site_rows:
@@ -384,7 +384,7 @@ def _site_metrics_dirs_from_seed_rows(
 def ensure_pooled_rows_for_run(
     seed_rows: Sequence[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-    """Keep per-site rows; ensure one ``site=pooled`` block per (run, seed)."""
+    """Keep per-site rows; ensure one `site=pooled` block per (run, seed)."""
     rows = [dict(r) for r in seed_rows if str(r.get("site") or "") != POOLED_SITE_LABEL]
     sites_present = {
         str(r.get("site") or "") for r in rows if str(r.get("site") or "") in PROSTATE_TEST_SITES
@@ -550,7 +550,7 @@ def _write_mean_std_csv(path: Path, rows: Sequence[Dict[str, Any]]) -> Path:
 
 
 def _corpus_stacked_mean_std_name(corpus: str, dataset: Optional[str] = None) -> str:
-    """Dedicated corpus table name, e.g. ``prostate_pooled_mean_std.csv``."""
+    """Dedicated corpus table name, e.g. `prostate_pooled_mean_std.csv`."""
     from bapmos.results.layout import DEFAULT_DATASET
 
     ds = dataset or DEFAULT_DATASET[corpus]  # type: ignore[index]
@@ -563,7 +563,7 @@ def _corpus_primary_organ_mean_std_name(
     organ_slug: str,
     dataset: Optional[str] = None,
 ) -> str:
-    """Primary-organ paper table, e.g. ``prostate_pooled_ptv_mean_std.csv``."""
+    """Primary-organ paper table, e.g. `prostate_pooled_ptv_mean_std.csv`."""
     from bapmos.results.layout import DEFAULT_DATASET
 
     ds = dataset or DEFAULT_DATASET[corpus]  # type: ignore[index]
@@ -577,7 +577,7 @@ def _corpus_ptv_mean_std_name(corpus: str, dataset: Optional[str] = None) -> str
     )
 
 
-# Corpus → display organ name used in by_seed rows (case-insensitive match).
+# Corpus -> display organ name used in by_seed rows (case-insensitive match).
 _PRIMARY_ORGAN: dict[str, str] = {
     "prostate": "PTV",
     "bladder": "Bladder",
@@ -591,7 +591,7 @@ def collect_method_mean_std_rows(
     dataset: Optional[str] = None,
     repo: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
-    """Load by_seed CSVs for one method → mean±std rows (no combined/ write)."""
+    """Load by_seed CSVs for one method -> mean±std rows (no combined/ write)."""
     method_dir = method_by_seed_dir(corpus, method, dataset=dataset, repo=repo)  # type: ignore[arg-type]
     if not method_dir.is_dir():
         raise FileNotFoundError(f"No by_seed dir for method={method!r}: {method_dir}")
@@ -606,7 +606,7 @@ def collect_method_mean_std_rows(
 def _paper_rows_for_corpus(
     corpus: str, mean_rows: Sequence[Dict[str, Any]]
 ) -> List[Dict[str, Any]]:
-    """Prostate paper tables use slice-weighted ``site=pooled`` only."""
+    """Prostate paper tables use slice-weighted `site=pooled` only."""
     if corpus != "prostate":
         return list(mean_rows)
     pooled = [r for r in mean_rows if str(r.get("site") or "") == POOLED_SITE_LABEL]
@@ -630,14 +630,14 @@ def build_corpus(
     method: Optional[str] = None,
     repo: Optional[Path] = None,
 ) -> List[Path]:
-    """Build paper tables under ``combined/``.
+    """Build paper tables under `combined/`.
 
     Both corpora write exactly two CSVs (same strategy):
-      - ``{corpus}_{dataset}_mean_std.csv`` — all organs
-      - ``{corpus}_{dataset}_{primary}_mean_std.csv`` — primary organ only
-        (prostate: PTV → ``…_ptv_…``; bladder: Bladder → ``…_bladder_…``)
+      - `{corpus}_{dataset}_mean_std.csv` - all organs
+      - `{corpus}_{dataset}_{primary}_mean_std.csv` - primary organ only
+        (prostate: PTV -> `…_ptv_…`; bladder: Bladder -> `…_bladder_…`)
 
-    Prostate paper rows keep ``site=pooled`` only; bladder keeps ``site=pfus1``.
+    Prostate paper rows keep `site=pooled` only; bladder keeps `site=pfus1`.
     """
     methods: List[str]
     if method:
@@ -686,7 +686,7 @@ def build_corpus(
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
-    """CLI: ``ingest`` / ``ingest-run`` per-seed metrics into ``by_seed/``, then ``build`` mean±std tables."""
+    """CLI: `ingest` / `ingest-run` per-seed metrics into `by_seed/`, then `build` mean±std tables."""
     p = argparse.ArgumentParser(
         description="Collate per-seed test metrics into mean±std paper tables."
     )

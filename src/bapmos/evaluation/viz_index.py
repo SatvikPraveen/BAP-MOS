@@ -6,8 +6,8 @@ import csv
 from pathlib import Path
 from typing import Any, Dict, List
 
-# ``panel_*``: multiclass test panels (baseline viz).
-# ``viz_*`` / ``diff_*``: overlay + difference_v1 pairs from ``export_stratified_test_bundle``.
+# `panel_*`: multiclass test panels (baseline viz).
+# `viz_*` / `diff_*`: overlay + difference_v1 pairs from `export_stratified_test_bundle`.
 VISUALIZATION_INDEX_COLUMNS = [
     "sample_id",
     "split",
@@ -26,10 +26,9 @@ VISUALIZATION_INDEX_COLUMNS = [
 
 
 def write_visualization_index_csv(output_dir: Path, rows: List[Dict[str, Any]]) -> Path:
-    """
-    Write ``visualization_index.csv`` under ``output_dir``.
+    """Write `visualization_index.csv` under `output_dir`.
 
-    Paths in rows should be relative to ``output_dir``. Unknown keys are ignored;
+    Paths in rows should be relative to `output_dir`. Unknown keys are ignored;
     missing columns are written empty.
     """
     output_dir.mkdir(parents=True, exist_ok=True)

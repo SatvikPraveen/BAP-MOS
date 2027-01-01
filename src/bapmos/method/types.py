@@ -1,4 +1,4 @@
-"""Shared types for ``bapmos.method``."""
+"""Types shared by the method modules."""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ EffectiveMode = Literal["box", "point", "both"]
 class OrganPrompts:
     """Prompt bundle for one organ on one slice.
 
-    ``frozen=True`` only blocks attribute reassignment on the dataclass; the NumPy
-    arrays in ``box_xyxy`` / ``points_xy`` / ``labels`` remain mutable in place.
+    `frozen=True` only blocks attribute reassignment on the dataclass; the NumPy
+    arrays in `box_xyxy` / `points_xy` / `labels` remain mutable in place.
     """
 
     organ_key: str

@@ -1,7 +1,7 @@
-"""Job discovery helpers under ``inference_output/`` (canonical layout via ``paths``).
+"""Job discovery helpers under `inference_output/` (canonical layout via `paths`).
 
-Prefer :func:`bapmos.paths.inference_output_layout_root` for layout roots.
-This module keeps checkpoint→job discovery for legacy ``runs/<bundle>/`` trees.
+Prefer `bapmos.paths.inference_output_layout_root` for layout roots.
+This module keeps checkpoint->job discovery for legacy `runs/<bundle>/` trees.
 """
 
 from __future__ import annotations
@@ -24,19 +24,19 @@ from bapmos.paths import (
 
 _TS_SUFFIX = re.compile(r"_\d{8}_\d{6}$")
 
-# Bundle ids match ``runs/<bundle>/`` (underscore form: case_1, case_2).
+# Bundle ids match `runs/<bundle>/` (underscore form: case_1, case_2).
 _RUNS_BUNDLES = frozenset({"simulation", "case_1", "case_2", "pfus1", "pfus1_advanced"})
 
 _NNUNET_PTV_BUNDLES = frozenset({"simulation", "case_1", "case_2", "pfus1_advanced"})
 
 
 def strip_run_timestamp(name: str) -> str:
-    """Remove trailing ``_YYYYMMDD_HHMMSS`` from run folder names."""
+    """Remove trailing `_YYYYMMDD_HHMMSS` from run folder names."""
     return _TS_SUFFIX.sub("", name)
 
 
 def inference_output_root(repo_root: Optional[Path] = None) -> Path:
-    """Absolute ``<repo_root>/inference_output`` (project root by default)."""
+    """Absolute `<repo_root>/inference_output` (project root by default)."""
     root = resolve_under_project(repo_root) if repo_root else project_root()
     return (root / "inference_output").resolve()
 
@@ -46,12 +46,12 @@ def inference_output_dir(
     *parts: str,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """``<layout_root>/<parts...>/`` using :func:`inference_output_layout_root`.
+    """`<layout_root>/<parts...>/` using `inference_output_layout_root`.
 
     Layout roots (canonical)::
 
-        data/prostate/pooled → inference_output/prostate/pooled/
-        data/bladder/pfus1   → inference_output/bladder/pfus1/
+        data/prostate/pooled -> inference_output/prostate/pooled/
+        data/bladder/pfus1   -> inference_output/bladder/pfus1/
     """
     base = inference_output_layout_root(data_root, repo_root=repo_root)
     if not parts:
@@ -60,12 +60,12 @@ def inference_output_dir(
 
 
 def data_root_for_runs_bundle(bundle: str) -> str:
-    """Resolve training ``data_root`` for a ``runs/<bundle>/`` id via path helpers.
+    """Resolve training `data_root` for a `runs/<bundle>/` id via path helpers.
 
-    Prostate site corpora use ``simulation_dataset_dir`` / ``real_case_dataset_dir``
-    (prefer ``data/prostate/...``, optional parent-layout ``preprocessing/...`` fallback).
-    Classic PFUS1 uses ``pfus1_bundle_dir()`` (``data/bladder/pfus1``).
-    PFUS1-advanced uses ``pfus1_advanced_bundle_dir()`` (with optional parent-layout fallback).
+    Prostate site corpora use `simulation_dataset_dir` / `real_case_dataset_dir`
+    (prefer `data/prostate/...`, optional parent-layout `preprocessing/...` fallback).
+    Classic PFUS1 uses `pfus1_bundle_dir()` (`data/bladder/pfus1`).
+    PFUS1-advanced uses `pfus1_advanced_bundle_dir()` (with optional parent-layout fallback).
     """
     if bundle == "simulation":
         return str(simulation_dataset_dir())
@@ -186,7 +186,7 @@ def _classify_medsam_checkpoint(rel: Path, ckpt: Path, bundle: str, data_root: s
 
 
 def classify_checkpoint(ckpt: Path, *, repo_root: Optional[Path] = None) -> Optional[InferenceJob]:
-    """Map ``runs/<bundle>/.../best_checkpoint.pth`` to an inference_output job."""
+    """Map `runs/<bundle>/.../best_checkpoint.pth` to an inference_output job."""
     ckpt = resolve_under_project(ckpt)
     root = resolve_under_project(repo_root) if repo_root else project_root()
     runs_root = root / "runs"
@@ -220,7 +220,7 @@ def classify_checkpoint(ckpt: Path, *, repo_root: Optional[Path] = None) -> Opti
 
 
 def discover_checkpoint_jobs(*, repo_root: Optional[Path] = None) -> List[InferenceJob]:
-    """All checkpoint-backed jobs under ``runs/{simulation,case_1,case_2,...}/``."""
+    """All checkpoint-backed jobs under `runs/{simulation,case_1,case_2,...}/`."""
     root = resolve_under_project(repo_root) if repo_root else project_root()
     jobs: List[InferenceJob] = []
     for bundle in sorted(_RUNS_BUNDLES):
@@ -237,10 +237,10 @@ def discover_checkpoint_jobs(*, repo_root: Optional[Path] = None) -> List[Infere
 def nnunet_jobs(*, repo_root: Optional[Path] = None) -> List[InferenceJob]:
     """One nnU-Net re-predict + eval job per PTV-style bundle (not classic PFUS1).
 
-    ``checkpoint`` is left ``None``: prostate/advanced nnU-Net export is driven by
-    an external ``nnUNet_predict`` (or package wrapper) that locates fold checkpoints
-    under ``runs/<bundle>/nnUNet_results*`` itself; this job only reserves the
-    ``inference_output/.../nnunet`` destination.
+    `checkpoint` is left `None`: prostate/advanced nnU-Net export is driven by
+    an external `nnUNet_predict` (or package wrapper) that locates fold checkpoints
+    under `runs/<bundle>/nnUNet_results*` itself; this job only reserves the
+    `inference_output/.../nnunet` destination.
     """
     root = resolve_under_project(repo_root) if repo_root else project_root()
     jobs: List[InferenceJob] = []
@@ -261,9 +261,9 @@ def nnunet_jobs(*, repo_root: Optional[Path] = None) -> List[InferenceJob]:
 
 
 def pfus1_nnunet_job(*, repo_root: Optional[Path] = None) -> Optional[InferenceJob]:
-    """Classic PFUS1 nnU-Net predict + ``inference_output/bladder/pfus1/nnunet`` export.
+    """Classic PFUS1 nnU-Net predict + `inference_output/bladder/pfus1/nnunet` export.
 
-    Unlike :func:`nnunet_jobs`, this attaches the known fold ``checkpoint_best.pth``
+    Unlike `nnunet_jobs`, this attaches the known fold `checkpoint_best.pth`
     when present so callers can pass it to the PFUS1 nnU-Net wrapper without a
     second discovery pass.
     """
@@ -296,7 +296,7 @@ def pfus1_nnunet_job(*, repo_root: Optional[Path] = None) -> Optional[InferenceJ
 
 
 def discover_pfus1_jobs(*, repo_root: Optional[Path] = None) -> List[InferenceJob]:
-    """Checkpoint-backed jobs under ``runs/pfus1/`` plus PFUS1 nnU-Net when trained."""
+    """Checkpoint-backed jobs under `runs/pfus1/` plus PFUS1 nnU-Net when trained."""
     root = resolve_under_project(repo_root) if repo_root else project_root()
     jobs = [job for job in discover_checkpoint_jobs(repo_root=root) if job.bundle == "pfus1"]
     nn_job = pfus1_nnunet_job(repo_root=root)
@@ -334,7 +334,7 @@ def _dedupe_jobs_by_output(jobs: List[InferenceJob]) -> List[InferenceJob]:
 
 
 def iter_job_lines(jobs: Iterable[InferenceJob]) -> Iterator[str]:
-    """Yield one ``family|bundle|data_root|output_dir|label|checkpoint`` line per job (empty checkpoint if None)."""
+    """Yield one `family|bundle|data_root|output_dir|label|checkpoint` line per job (empty checkpoint if None)."""
     for job in jobs:
         ckpt = job.checkpoint.as_posix() if job.checkpoint else ""
         yield "|".join(

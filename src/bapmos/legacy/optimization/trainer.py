@@ -1,17 +1,8 @@
-"""
-Shared Trainer for Multi-Organ Segmentation Optimization
+"""Trainer for the fixed-ratio and policy experiments.
 
-Supports three prompt strategies:
-1. Box vs Point (mutually exclusive)
-2. Three-way (box, point, both)
-3. Adaptive UCB1 (UCB1 bandit)
-
-Key features:
-- MSD-based checkpoint selection (not Dice)
-- Boundary-aware metrics during validation
-- WandB logging with prompt distributions
-- Decoder-only fine-tuning
-"""
+prompt_strategy picks the sampler: box/point ratio, box/point/both ratio, UCB1 (global or per
+organ), epsilon-greedy, epsilon-decay or UCB-Tuned. Only the mask decoder is trained, and
+checkpoints are selected on validation MSD."""
 
 import os
 import sys
@@ -27,7 +18,6 @@ import random
 import pickle
 import yaml
 
-# Path setup not needed - using package-relative imports
 
 import numpy as np
 import torch
@@ -41,7 +31,6 @@ from torch.utils.data import DataLoader
 from segment_anything import sam_model_registry
 from segment_anything.utils.transforms import ResizeLongestSide
 
-# Import dataset and prompt utilities
 from bapmos.multiorgan.dataset_multi_organ import (
     MultiOrganDataset,
     compute_per_organ_boxes,
@@ -58,7 +47,6 @@ from bapmos.paths import (
 from bapmos.metrics.evaluation_grid import to_reference_grid
 from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
-# Import optimization components
 from .prompts import (
     BoxPointSampler, 
     ThreeWaySampler, 
@@ -110,9 +98,7 @@ PER_ORGAN_PROMPT_STRATEGIES = frozenset({
 })
 
 
-# -----------------------------
 # Utils
-# -----------------------------
 def seed_everything(seed: int, deterministic: bool = False):
     """Seed Python, NumPy and torch (CPU + CUDA); optionally force deterministic cuDNN."""
     random.seed(seed)
@@ -129,14 +115,11 @@ def setup_logging(log_dir: Path, run_name: str):
     log_dir.mkdir(parents=True, exist_ok=True)
     log_file = log_dir / f"{run_name}.log"
     
-    # Configure root logger
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
     
-    # Remove existing handlers
     logger.handlers.clear()
     
-    # File handler
     file_handler = logging.FileHandler(log_file, mode='w')
     file_handler.setLevel(logging.INFO)
     file_formatter = logging.Formatter(
@@ -146,7 +129,6 @@ def setup_logging(log_dir: Path, run_name: str):
     file_handler.setFormatter(file_formatter)
     logger.addHandler(file_handler)
     
-    # Console handler
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
     console_formatter = logging.Formatter('%(message)s')
@@ -220,13 +202,10 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
     return np.mean(dices) if dices else 0.0
 
 
-# -----------------------------
 # Trainer
-# -----------------------------
 class OptimizationTrainer:
-    """
-    Trainer for multi-organ segmentation optimization experiments.
-    
+    """Trainer for multi-organ segmentation optimization experiments.
+
     Args:
         config (dict): Configuration dictionary containing:
             - prompt_strategy: "box_point", "three_way", or "adaptive"
@@ -239,7 +218,6 @@ class OptimizationTrainer:
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.logger = logging.getLogger(__name__)
         
-        # Model
         self.model = sam_model_registry["vit_b"](checkpoint=config["sam_checkpoint"]).to(self.device)
         self.model.train()
         
@@ -297,14 +275,12 @@ class OptimizationTrainer:
                 config.get("ring_width", 20),
             )
 
-        # Optimizer
         params = [p for p in self.model.parameters() if p.requires_grad]
         self.optimizer = optim.AdamW(params, lr=config["lr"], weight_decay=1e-4)
         self.scheduler = optim.lr_scheduler.CosineAnnealingLR(
             self.optimizer, T_max=config["max_epochs"], eta_min=1e-7
         )
         
-        # Initialize prompt sampler
         self.prompt_strategy = config["prompt_strategy"]
         self._init_prompt_sampler()
         
@@ -335,7 +311,7 @@ class OptimizationTrainer:
         self.patience = config.get("patience", 40)
         self.epochs_without_improvement = 0
         self.current_epoch = 0
-        # Fixed-ratio / policy / legacy prompting is outside BAP-MOS method → CE+Dice only.
+        # Fixed-ratio / policy / legacy prompting is outside BAP-MOS method -> CE+Dice only.
         from bapmos.losses.loss_policy import force_non_method_ce_dice_loss
 
         force_non_method_ce_dice_loss(config)
@@ -619,9 +595,9 @@ class OptimizationTrainer:
     def _get_prompt_mode(self, sample_id: str) -> str:
         """Global prompt mode for one slice (box / point / both).
 
-        Per-organ strategies with ``collapse_per_organ_arms_to_majority`` use the
+        Per-organ strategies with `collapse_per_organ_arms_to_majority` use the
         plurality of per-organ arms. True per-organ execution should call
-        ``_forward_one_true_per_organ`` instead.
+        `_forward_one_true_per_organ` instead.
         """
         if self.prompt_strategy == "box_point":
             return self.sampler.sample_prompt_type(sample_id, self.current_epoch)
@@ -648,7 +624,7 @@ class OptimizationTrainer:
             raise ValueError(f"Unknown prompt strategy: {self.prompt_strategy}")
 
     def _record_prompt_fallback(self, organ: str, selected: str, effective: str) -> None:
-        """Count selected→effective prompt fallbacks within the current bandit block."""
+        """Count selected->effective prompt fallbacks within the current bandit block."""
         if selected == effective:
             return
         key = (organ, selected, effective)
@@ -713,7 +689,7 @@ class OptimizationTrainer:
         points_by_organ: Dict[str, dict],
         boxes_by_organ: Dict[str, torch.Tensor],
     ) -> Tuple[Optional[torch.Tensor], str]:
-        """Decode a single organ mask under ``mode`` (with per-organ fallbacks)."""
+        """Decode a single organ mask under `mode` (with per-organ fallbacks)."""
         box_t = boxes_by_organ.get(organ_name)
         point_set = points_by_organ.get(organ_name)
         effective_mode = mode
@@ -1031,7 +1007,7 @@ class OptimizationTrainer:
         return boxes_t, present_organs
 
     def _load_cached_sam_embedding(self, embedding_path: str) -> Tuple[torch.Tensor, Tuple[int, int]]:
-        """Load ``image_embedding`` and ``original_size`` from a precompute script ``.pt`` file."""
+        """Load `image_embedding` and `original_size` from a precompute script `.pt` file."""
         path = Path(embedding_path)
         if not path.is_file():
             raise FileNotFoundError(f"Cached SAM embedding not found: {path}")
@@ -1043,7 +1019,7 @@ class OptimizationTrainer:
         pack: dict,
         source: str,
     ) -> Tuple[torch.Tensor, Tuple[int, int]]:
-        """Validate cached pack and move embedding to ``self.device`` (float32)."""
+        """Validate cached pack and move embedding to `self.device` (float32)."""
         if "image_embedding" not in pack or "original_size" not in pack:
             raise KeyError(f"Invalid embedding pack (missing keys): {source}")
         cached_ckpt = pack.get("checkpoint")
@@ -1148,7 +1124,6 @@ class OptimizationTrainer:
                 use_boxes = False
                 prompt_mode = "point"
             elif point_result is None or box_result is None:
-                # Both failed
                 return None
             else:
                 # Both succeeded
@@ -1177,7 +1152,6 @@ class OptimizationTrainer:
         if prompt_result is None:
             return None
         
-        # Process each organ
         organ_masks = []
         
         if prompt_mode == "both":
@@ -1192,18 +1166,15 @@ class OptimizationTrainer:
             num_organs = len(present_organs)
             
             for i, organ_name in enumerate(present_organs):
-                # Get point prompt
                 point_idx = point_organs.index(organ_name)
                 point_set = point_sets[point_idx]
                 pts_t = self.transform.apply_coords(point_set['points'], original_size)
                 pts_t = torch.as_tensor(pts_t, device=self.device, dtype=torch.float32).unsqueeze(0)
                 lab_t = torch.as_tensor(point_set['labels'], device=self.device, dtype=torch.int32).unsqueeze(0)
                 
-                # Get box prompt
                 box_idx = box_organs.index(organ_name)
                 box_i = boxes_t[box_idx:box_idx+1, :]
                 
-                # Encode both prompts
                 with torch.no_grad():
                     sparse, dense = self.model.prompt_encoder(
                         points=(pts_t, lab_t),
@@ -1211,7 +1182,6 @@ class OptimizationTrainer:
                         masks=None
                     )
                 
-                # Decode
                 low_res_mask, _ = self.model.mask_decoder(
                     image_embeddings=img_emb,
                     image_pe=self.model.prompt_encoder.get_dense_pe(),
@@ -1222,7 +1192,6 @@ class OptimizationTrainer:
                 organ_masks.append(low_res_mask.squeeze(1))
             
         else:
-            # Single prompt type
             if use_points:
                 point_sets, present_organs = prompt_result
                 num_organs = len(point_sets)
@@ -1272,7 +1241,6 @@ class OptimizationTrainer:
                     )
                     organ_masks.append(low_res_mask.squeeze(1))
         
-        # Stack organ masks
         organ_masks_stacked = torch.stack(organ_masks, dim=0).squeeze(1)
         
         # Create 4-channel logits
@@ -1282,7 +1250,6 @@ class OptimizationTrainer:
             class_id = self._organ_to_class[organ_name]
             logits[0, class_id, :, :] = organ_masks_stacked[idx, :, :]
         
-        # Background channel
         organ_probs = torch.sigmoid(logits[:, 1:, :, :])
         organ_union_prob = organ_probs.max(dim=1, keepdim=True)[0]
         background_prob = 1.0 - organ_union_prob
@@ -1466,7 +1433,6 @@ class OptimizationTrainer:
                     self._current_block_arm = self.sampler.select_arm()
                     self._batches_in_current_block = 0
                     
-                    # Explicit logging for paper Methods section
                     ucb_stats = self.sampler.get_statistics()
                     avg_rewards_str = {k: f"{v:.3f}" for k, v in ucb_stats['arm_avg_rewards'].items()}
                     self.logger.info(
@@ -1475,11 +1441,9 @@ class OptimizationTrainer:
                         f"Avg rewards: {avg_rewards_str}"
                     )
                 
-                # Increment within-block batch counter
                 self._batches_in_current_block += _bs_samples
                 self.batch_counter += _bs_samples
                 
-                # Check if current block is complete
                 if self._batches_in_current_block >= self.block_size_batches:
                     # Evaluate model with current arm (using validation dataset)
                     val_msd = self._quick_validation()
@@ -1488,7 +1452,6 @@ class OptimizationTrainer:
                     prev_arm = self._current_block_arm
                     self.sampler.update_reward(prev_arm, val_msd)
                     
-                    # Explicit logging for paper Methods section
                     reward = self.sampler.reward_history[-1][2] if self.sampler.reward_history else 0
                     self.logger.info(
                         f"[UCB1 Reward] Arm='{prev_arm}' | "
@@ -1497,7 +1460,6 @@ class OptimizationTrainer:
                         f"Arm avg reward: {self.sampler.arm_avg_rewards[prev_arm]:.3f}"
                     )
                     
-                    # Log to WandB
                     bandit_stats = self.sampler.get_statistics()
                     log_dict = {
                         "bandit/val_msd": val_msd,
@@ -1528,11 +1490,9 @@ class OptimizationTrainer:
                         _ = self._get_prompt_mode("init")
                     self._batches_in_current_block = 0
                 
-                # Increment within-block batch counter
                 self._batches_in_current_block += _bs_samples
                 self.batch_counter += _bs_samples
                 
-                # Check if current block is complete
                 if self._batches_in_current_block >= self.block_size_batches:
                     # Evaluate model and get per-organ MSDs
                     organ_msds = self._quick_validation_per_organ()
@@ -1544,7 +1504,6 @@ class OptimizationTrainer:
                         if organ_key in organ_msds:
                             self.sampler.update_reward(organ, prev_arms[organ], organ_msds[organ_key])
                     
-                    # Explicit logging
                     self.logger.info(f"[Per-Organ Reward] Arms used: {prev_arms}")
                     for organ in self.organs:
                         organ_key = organ.lower()
@@ -1556,7 +1515,6 @@ class OptimizationTrainer:
                     
                     fallback_log = self._log_block_prompt_fallbacks()
 
-                    # Log to WandB
                     all_stats = self.sampler.get_all_statistics()
                     log_dict = {
                         "bandit/total_blocks": all_stats['aggregated']['total_blocks'],
@@ -1650,7 +1608,6 @@ class OptimizationTrainer:
                     # Score on the native reference grid, not the 256x256 training target.
                     gt_classes = np.asarray(mask_multi).astype(np.uint8)
                     
-                    # Evaluate per organ
                     self.evaluator.evaluate_multiclass_slice(
                         to_reference_grid(pred_classes, gt_classes),
                         gt_classes,
@@ -1666,7 +1623,6 @@ class OptimizationTrainer:
             if train:
                 self._train_dataloader_batches_completed_epoch += 1
         
-        # Log failure statistics
         if train and (n_invalid_samples > 0 or n_empty_gt > 0):
             self.logger.debug(
                 f"Batch failures - Empty GT: {n_empty_gt}, "
@@ -1688,9 +1644,9 @@ class OptimizationTrainer:
     
     def _quick_validation(self):
         """Quick validation run to compute MSD for bandit reward.
-        
+
         Uses a fixed deterministic probe set to reduce noise in reward signal.
-        ``organ_balanced`` uses equal weight per organ in ``_evaluator_organ_labels``
+        `organ_balanced` uses equal weight per organ in `_evaluator_organ_labels`
         (simulation: Rectum, Bladder, PTV1; clinical: Bladder, PTV, Rectum, Urethra).
         """
         if self._val_dataset_ref is None:
@@ -1765,9 +1721,9 @@ class OptimizationTrainer:
     
     def _quick_validation_per_organ(self):
         """Quick validation run to compute per-organ MSDs for per-organ bandits.
-        
+
         Returns:
-            dict: ``{organ_key: msd_mm}`` for each organ (taxonomy from ``data_root``).
+            dict: `{organ_key: msd_mm}` for each organ (taxonomy from `data_root`).
         """
         if self._val_dataset_ref is None:
             raise ValueError("Validation dataset not initialized. Call train_loop() first.")
@@ -1814,7 +1770,6 @@ class OptimizationTrainer:
                     class_mapping=self._multiclass_eval_mapping,
                 )
         
-        # Compute per-organ MSDs
         organ_msds = {}
         for o in self._organs_for_per_organ_metrics:
             organ_summary = self.evaluator.aggregate_metrics(organ_name=o.evaluator_label)
@@ -1885,7 +1840,7 @@ class OptimizationTrainer:
         )
 
     def apply_checkpoint(self, ckpt: dict, train_generator: Optional[torch.Generator] = None):
-        """Restore trainable state from ``save_checkpoint`` output."""
+        """Restore trainable state from `save_checkpoint` output."""
         if ckpt.get("format_version") != 2:
             raise ValueError(
                 "Resume requires checkpoints written with format_version=2 "
@@ -1982,7 +1937,6 @@ class OptimizationTrainer:
         self.logger.info(f"Total epochs: {self.cfg['max_epochs']}")
         self.logger.info(f"Prompt strategy: {self.prompt_strategy}")
         
-        # CSV logging
         csv_path = run_dir / "metrics.csv"
         if not csv_path.exists():
             with open(csv_path, "w", newline="") as f:
@@ -2031,7 +1985,7 @@ class OptimizationTrainer:
 
             lr = self.optimizer.param_groups[0]["lr"]
             
-            # Save last checkpoint (epoch boundary — fine-grained bandit resumes use mid-epoch saves too)
+            # Save last checkpoint (epoch boundary - fine-grained bandit resumes use mid-epoch saves too)
             if val_msd is not None:
                 self.save_checkpoint(
                     run_dir / "last_checkpoint.pth",
@@ -2113,7 +2067,6 @@ class OptimizationTrainer:
             with open(csv_path, "a", newline="") as f:
                 csv.DictWriter(f, fieldnames=LEGACY_METRICS_CSV_FIELDS).writerow(row)
             
-            # WandB logging
             log_dict = {
                 "epoch": epoch + 1,
                 "train/loss": train_loss,
@@ -2154,7 +2107,6 @@ class OptimizationTrainer:
                     log_dict["train/dice_organ_balanced"] = tr_dice
                 log_dict.update(train_per_organ_wandb)
             
-            # Log sampler statistics
             if hasattr(self.sampler, 'get_statistics'):
                 stats = self.sampler.get_statistics()
                 if self.prompt_strategy == "box_point":
@@ -2180,7 +2132,6 @@ class OptimizationTrainer:
             if hasattr(self.sampler, 'get_all_statistics') and self._is_per_organ_prompt_strategy():
                 all_stats = self.sampler.get_all_statistics()
                 
-                # Aggregated metrics
                 log_dict.update({
                     "bandit/total_blocks": all_stats['aggregated']['total_blocks'],
                 })
@@ -2193,7 +2144,6 @@ class OptimizationTrainer:
                 if 'avg_decay_progress' in all_stats['aggregated']:
                     log_dict['bandit/avg_decay_progress'] = all_stats['aggregated']['avg_decay_progress']
                 
-                # Per-organ metrics
                 for organ in self.organs:
                     organ_key = organ.lower()
                     if organ in all_stats['per_organ']:
@@ -2223,7 +2173,6 @@ class OptimizationTrainer:
             )
             self.logger.info(epoch_summary)
             
-            # Log prompt distribution
             if train_prompt_counts:
                 self.logger.debug(f"Train prompts - Box: {train_prompt_counts.get('box', 0)}, "
                                  f"Point: {train_prompt_counts.get('point', 0)}, "
@@ -2235,11 +2184,11 @@ class OptimizationTrainer:
         self.logger.info(f"Checkpoints saved to: {run_dir}")
 
     def run_test_export_if_configured(self, test_loader) -> Optional[Dict[str, Any]]:
-        """Evaluate ``best_checkpoint.pth`` on the test split when ``run_test_after_train`` is set.
+        """Evaluate `best_checkpoint.pth` on the test split when `run_test_after_train` is set.
 
         Writes evaluation metadata and test metrics to the method's test output
-        directory (derived from the checkpoint path), logs ``test/*`` scalars to
-        W&B, and returns the metrics dict, or ``None`` when skipped.
+        directory (derived from the checkpoint path), logs `test/*` scalars to
+        W&B, and returns the metrics dict, or `None` when skipped.
         """
         if not self.run_test_after_train or test_loader is None:
             return None
@@ -2288,7 +2237,6 @@ def load_config(config_path: Path, experiment_name: str):
     with open(config_path) as f:
         cfg = yaml.safe_load(f)
     
-    # Find experiment
     exp_cfg = None
     for exp in cfg["experiments"]:
         if exp["name"] == experiment_name:
@@ -2298,7 +2246,6 @@ def load_config(config_path: Path, experiment_name: str):
     if exp_cfg is None:
         raise ValueError(f"Experiment '{experiment_name}' not found in {config_path}")
     
-    # Merge common config with experiment config
     merged = {**cfg["common"], **exp_cfg}
     merged["wandb_project"] = cfg["wandb_project"]
     
@@ -2313,11 +2260,10 @@ def load_config(config_path: Path, experiment_name: str):
 
 
 def _config_path_key(config_path: Path) -> str:
-    """
-    Path key for strategy inference.
+    """Path key for strategy inference.
 
-    Standalone BAPMOS layouts use ``…/<strategy>/config.yaml``, so the basename alone
-    is not enough (unlike historical ``configs/case_1/ucb1_global.yaml``).
+    Standalone BAPMOS layouts use `…/<strategy>/config.yaml`, so the basename alone
+    is not enough (unlike historical `configs/case_1/ucb1_global.yaml`).
     """
     parts = config_path.resolve().parts
     # Keep enough trailing components to disambiguate policies vs ratios.
@@ -2325,7 +2271,7 @@ def _config_path_key(config_path: Path) -> str:
 
 
 def _infer_prompt_strategy(config_path: Path, config: dict) -> None:
-    """Set ``config['prompt_strategy']`` from the YAML path (filename and/or parents)."""
+    """Set `config['prompt_strategy']` from the YAML path (filename and/or parents)."""
     key = _config_path_key(config_path).replace("\\", "/")
     if "boxpoint_box_point" in key:
         config["prompt_strategy"] = "three_way"
@@ -2352,7 +2298,7 @@ def _infer_prompt_strategy(config_path: Path, config: dict) -> None:
 
 
 def optimization_strategy_folder(config_path: Path, prompt_strategy: str) -> str:
-    """Run/log subdirectory under ``Optimization/`` (may differ from ``prompt_strategy``)."""
+    """Run/log subdirectory under `Optimization/` (may differ from `prompt_strategy`)."""
     key = _config_path_key(config_path).replace("\\", "/")
     if "ucb_tuned_per_organ_majority" in key:
         return "ucb_tuned_per_organ_majority"
@@ -2369,7 +2315,7 @@ def apply_training_cli_overrides(
     max_epochs: Optional[int],
     patience: Optional[int],
 ) -> None:
-    """Mutate ``config`` with optional CLI overrides (used for fresh runs and resume)."""
+    """Mutate `config` with optional CLI overrides (used for fresh runs and resume)."""
     if max_epochs is not None:
         config["max_epochs"] = int(max_epochs)
     if patience is not None:
@@ -2401,9 +2347,9 @@ def apply_replicate_seed_overrides(config: dict) -> None:
 def main():
     """CLI entry point: train one optimization experiment from YAML (or resume) and optionally export test metrics.
 
-    Writes ``config.json``, ``metrics.csv``, ``last_checkpoint.pth`` and
-    ``best_checkpoint.pth`` under ``<run_root>/<strategy>/<run_name>/`` and a
-    log file under ``<log_root>/<strategy>/``.
+    Writes `config.json`, `metrics.csv`, `last_checkpoint.pth` and
+    `best_checkpoint.pth` under `<run_root>/<strategy>/<run_name>/` and a
+    log file under `<log_root>/<strategy>/`.
     """
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, required=True, help="Path to YAML config file")
@@ -2515,7 +2461,6 @@ def main():
     # Seed (checkpoint resume overwrites RNG inside apply_checkpoint)
     seed_everything(config["seed"], deterministic=True)
     
-    # Run directory layout
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_name = args.run_name or f"{args.experiment}_{timestamp}"
     
@@ -2553,7 +2498,6 @@ def main():
         rd = run_dir if run_dir.is_absolute() else project_root() / run_dir
         strategy_folder = rd.resolve().relative_to(rr.resolve()).parts[0]
 
-    # Setup logging
     log_dir = Path(log_root_base) / strategy_folder
     logger = setup_logging(log_dir, run_name)
     
@@ -2592,7 +2536,7 @@ def main():
     logger.info(f"Device: {'cuda' if torch.cuda.is_available() else 'cpu'}")
     logger.info("="*80 + "\n")
     
-    # WandB (entity only from CLI / WANDB_ENTITY — never hardcode a private org)
+    # WandB (entity only from CLI / WANDB_ENTITY - never hardcode a private org)
     if args.wandb_entity:
         config["wandb_entity"] = args.wandb_entity
     wandb_kw = {
@@ -2610,7 +2554,6 @@ def main():
     logger.info(f"WandB project: {config['wandb_project']}")
     logger.info(f"WandB run: {run_name}\n")
     
-    # Datasets
     ds_kwargs = dict(
         splits_subdir=config.get("splits_subdir", "splits_stratified"),
     )
@@ -2669,7 +2612,6 @@ def main():
         collate_fn=multi_organ_collate_fn,
     )
     
-    # Train
     logger.info("Initializing trainer...")
     trainer = OptimizationTrainer(config)
     if ckpt_obj is not None:

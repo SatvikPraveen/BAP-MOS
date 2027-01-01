@@ -1,12 +1,11 @@
-"""
-PFUS1 PyTorch dataset: PNG frames + rasterized ``*_combined_mask.png``.
+"""PFUS1 PyTorch dataset: PNG frames + rasterized `*_combined_mask.png`.
 
 Typical layout:
-  * images under ``data/bladder/pfus1_raw/Pxxx/frame_yyy.png``
-  * masks under ``data/bladder/pfus1/masks/combined_masks/{Pxxx}_{frame_yyy}_combined_mask.png``
-  * split lists under ``data/bladder/pfus1/splits_*/{train,val,test}.txt``
+  * images under `data/bladder/pfus1_raw/Pxxx/frame_yyy.png`
+  * masks under `data/bladder/pfus1/masks/combined_masks/{Pxxx}_{frame_yyy}_combined_mask.png`
+  * split lists under `data/bladder/pfus1/splits_*/{train,val,test}.txt`
 
-This module does **not** hook into ``MultiOrganDataset`` or prostate-case configs.
+This module does not hook into `MultiOrganDataset` or prostate-case configs.
 """
 
 from __future__ import annotations
@@ -35,9 +34,8 @@ def _resolve(p: Path) -> Path:
 
 
 def parse_sample_line(line: str) -> Tuple[str, str]:
-    """
-    ``line`` is ``Pxxx/frame_yyy`` (no extension), one per row.
-    Returns (patient_dir, frame_stem) e.g. ``("P001", "frame_000")``.
+    """`line` is `Pxxx/frame_yyy` (no extension), one per row.
+    Returns (patient_dir, frame_stem) e.g. `("P001", "frame_000")`.
     """
     s = line.strip()
     if not s or s.startswith("#"):
@@ -58,16 +56,15 @@ def remap_mask_to_subset(mask: np.ndarray) -> np.ndarray:
 
 
 class PFUS1Dataset(Dataset):
-    """
-    Required arguments (no implicit path defaults):
+    """Required arguments (no implicit path defaults):
 
-        image_root: Directory containing ``Pxxx/frame_yyy.png``.
-        mask_root: Directory containing flat ``{patient}_{frame_stem}_combined_mask.png``.
-        split_file: Path to ``train.txt`` / ``val.txt`` / ``test.txt`` listing ``Pxxx/frame_yyy``.
-        label_mode: ``all`` (8 foreground classes) or ``subset_five`` (5 classes).
+        image_root: Directory containing `Pxxx/frame_yyy.png`.
+        mask_root: Directory containing flat `{patient}_{frame_stem}_combined_mask.png`.
+        split_file: Path to `train.txt` / `val.txt` / `test.txt` listing `Pxxx/frame_yyy`.
+        label_mode: `all` (8 foreground classes) or `subset_five` (5 classes).
         return_rgb: If True, convert grayscale ultrasound to 3-channel uint8 (SAM-friendly).
 
-    Tensor contract: ``image`` is unnormalized ``uint8`` (C×H×W); ``mask`` is ``int64`` (H×W).
+    Tensor contract: `image` is unnormalized `uint8` (C×H×W); `mask` is `int64` (H×W).
     Downstream code is expected to normalize / cast as needed.
     """
 

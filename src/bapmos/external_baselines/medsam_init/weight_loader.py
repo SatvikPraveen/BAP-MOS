@@ -1,4 +1,4 @@
-"""Load MedSAM (or compatible) weights into a ``segment_anything`` ViT-B model."""
+"""Load MedSAM (or compatible) weights into a `segment_anything` ViT-B model."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any, Dict, Optional, Tuple
 import torch
 
 
-# Canonical ``medsam_vit_b.pth`` (Zenodo) should load with very few missing keys.
+# Canonical `medsam_vit_b.pth` (Zenodo) should load with very few missing keys.
 DEFAULT_MAX_MISSING_KEYS = int(os.environ.get("MEDSAM_MAX_MISSING_KEYS", "50"))
 # Warn when overlap drops below this ratio (matched / model keys).
 DEFAULT_MIN_OVERLAP_RATIO = float(os.environ.get("MEDSAM_MIN_OVERLAP_RATIO", "0.95"))
@@ -19,7 +19,7 @@ DEFAULT_MIN_OVERLAP_RATIO = float(os.environ.get("MEDSAM_MIN_OVERLAP_RATIO", "0.
 
 @dataclass(frozen=True)
 class MedsamLoadReport:
-    """Structured summary of a MedSAM→SAM ViT-B weight overlay."""
+    """Structured summary of a MedSAM->SAM ViT-B weight overlay."""
 
     checkpoint_path: str
     missing_keys: Tuple[str, ...]
@@ -72,7 +72,7 @@ class MedsamLoadReport:
         max_missing_keys: int = DEFAULT_MAX_MISSING_KEYS,
         min_overlap_ratio: float = DEFAULT_MIN_OVERLAP_RATIO,
     ) -> None:
-        """Raise ``ValueError`` if too many model keys are missing or overlap is below the minimum."""
+        """Raise `ValueError` if too many model keys are missing or overlap is below the minimum."""
         if self.missing_n > max_missing_keys:
             raise ValueError(
                 f"MedSAM weight overlap too low: {self.missing_n} missing keys "
@@ -117,7 +117,7 @@ def preview_medsam_overlap(
     model: torch.nn.Module,
     checkpoint_path: str,
 ) -> MedsamLoadReport:
-    """Analyze key overlap without mutating ``model`` weights."""
+    """Analyze key overlap without mutating `model` weights."""
     state = _load_state_dict_file(checkpoint_path)
     model_keys = set(model.state_dict().keys())
     state_keys = set(state.keys())
@@ -141,11 +141,10 @@ def load_medsam_weights_into_sam_vit_b(
     max_missing_keys: int = DEFAULT_MAX_MISSING_KEYS,
     min_overlap_ratio: float = DEFAULT_MIN_OVERLAP_RATIO,
 ) -> MedsamLoadReport:
-    """
-    Load weights into a SAM ``vit_b`` model (``sam_model_registry['vit_b']``).
+    """Load weights into a SAM `vit_b` model (`sam_model_registry['vit_b']`).
 
     MedSAM releases typically ship a state dict compatible with SAM ViT-B.
-    ``strict=False`` tolerates minor key mismatches; raises when overlap is too low.
+    `strict=False` tolerates minor key mismatches; raises when overlap is too low.
     """
     state = _load_state_dict_file(checkpoint_path)
     preview = preview_medsam_overlap(model, checkpoint_path)
@@ -174,8 +173,7 @@ def apply_medsam_encoder_init(
     max_missing_keys: int = DEFAULT_MAX_MISSING_KEYS,
     min_overlap_ratio: float = DEFAULT_MIN_OVERLAP_RATIO,
 ) -> MedsamLoadReport:
-    """
-    Overlay MedSAM weights on a SAM ViT-B model before loading a fine-tuned decoder.
+    """Overlay MedSAM weights on a SAM ViT-B model before loading a fine-tuned decoder.
 
     Used at fresh training, resume, and standalone inference so encoder state matches
     the MedSAM-init training definition.
@@ -206,10 +204,9 @@ def verify_medsam_checkpoint(
     max_missing_keys: int = DEFAULT_MAX_MISSING_KEYS,
     min_overlap_ratio: float = DEFAULT_MIN_OVERLAP_RATIO,
 ) -> MedsamLoadReport:
-    """
-    Quick confidence check: build SAM ViT-B, preview+load MedSAM, return overlap report.
+    """Quick confidence check: build SAM ViT-B, preview+load MedSAM, return overlap report.
 
-    Does not require a trained run checkpoint — only foundation weight files.
+    Does not require a trained run checkpoint - only foundation weight files.
     """
     from segment_anything import sam_model_registry
 

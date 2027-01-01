@@ -1,12 +1,11 @@
-"""
-Evaluate nnU-Net 2D multiclass predictions with the same ``MetricsEvaluator`` as U-Net / BAP-MOS.
+"""Evaluate nnU-Net 2D multiclass predictions with the same `MetricsEvaluator` as U-Net / BAP-MOS.
 
 Expects:
-- ``case_mapping.json`` from ``export_nnunet_dataset`` (``test`` section populated via ``--test_images_only``)
-- nnU-Net prediction PNGs under ``--predictions_dir`` (one label map per case, uint8 class ids)
-- Ground-truth combined masks under the PFUS1 (or case) ``data/`` bundle
+- `case_mapping.json` from `export_nnunet_dataset` (`test` section populated via `--test_images_only`)
+- nnU-Net prediction PNGs under `--predictions_dir` (one label map per case, uint8 class ids)
+- Ground-truth combined masks under the PFUS1 (or case) `data/` bundle
 
-Writes under ``--output_dir`` (default: ``.../test_results/``):
+Writes under `--output_dir` (default: `.../test_results/`):
   summary_metrics.csv, per_slice_metrics.csv, per_organ_metrics.csv, failure_analysis.csv
 """
 
@@ -197,14 +196,14 @@ def _gt_mask_path(data_root: Path, entry: Dict[str, Any], masks_dir: Path) -> Pa
     return masks_dir / f"{img_id}_combined_mask.png"
 
 
-# Public aliases for shared use by ``run_test_inference`` (stable names).
+# Public aliases for shared use by `run_test_inference` (stable names).
 find_prediction_png = _find_prediction_png
 load_split_entries = _load_split_entries
 gt_mask_path = _gt_mask_path
 
 
 def export_per_organ_metrics_csv(evaluator: MetricsEvaluator, organs: List[str], output_path: Path) -> None:
-    """Write one row of aggregated metrics per organ (organs with no data are skipped) to ``output_path``."""
+    """Write one row of aggregated metrics per organ (organs with no data are skipped) to `output_path`."""
     rows = []
     for organ in organs:
         agg = evaluator.aggregate_metrics(organ)
@@ -253,7 +252,7 @@ def evaluate_nnunet_test_predictions(
 def main() -> None:
     """CLI: score nnU-Net prediction PNGs for one case-mapping split and write metric CSVs.
 
-    Optionally logs split and per-organ metrics to W&B (``--log-wandb``).
+    Optionally logs split and per-organ metrics to W&B (`--log-wandb`).
     """
     p = argparse.ArgumentParser(description="Evaluate nnU-Net 2D predictions on held-out test split")
     p.add_argument("--predictions_dir", type=str, required=True, help="Folder of nnUNetv2_predict PNG outputs")

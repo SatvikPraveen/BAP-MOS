@@ -23,7 +23,7 @@ VisualizationSelectionMode = Literal[
 
 @dataclass(frozen=True)
 class SliceVizRecord:
-    """One test slice, ranked using evaluator rows already appended for ``sample_id``."""
+    """One test slice, ranked using evaluator rows already appended for `sample_id`."""
 
     sample_stem: str
     sample_id: str
@@ -69,7 +69,7 @@ def _patient_id(stem: str) -> str:
 
 
 def select_stems_evenly_per_patient(stems: Sequence[str], per_patient: int) -> List[str]:
-    """Evenly spaced frame stems per patient (PFUS1 ``Pxxx_frame_yyy`` layout)."""
+    """Evenly spaced frame stems per patient (PFUS1 `Pxxx_frame_yyy` layout)."""
     by_patient: dict[str, list[str]] = defaultdict(list)
     for s in stems:
         by_patient[_patient_id(s)].append(str(s))
@@ -92,7 +92,7 @@ def select_slices_per_patient_even(
     records: Sequence[SliceVizRecord],
     per_patient: int,
 ) -> List[SliceVizRecord]:
-    """Up to ``per_patient`` evenly spaced slices per patient bucket."""
+    """Up to `per_patient` evenly spaced slices per patient bucket."""
     if per_patient <= 0 or not records:
         return []
     stem_to_rec = {r.sample_stem: r for r in records}
@@ -108,10 +108,9 @@ def select_slices_for_visualization(
     *,
     per_patient_max: Optional[int] = None,
 ) -> List[SliceVizRecord]:
-    """
-    Return ordered list of records that should receive figure exports.
+    """Return ordered list of records that should receive figure exports.
 
-    ``worst_msd`` / ``best_msd`` sort by mean slice MSD (NaN sinks to the unfavorable tail).
+    `worst_msd` / `best_msd` sort by mean slice MSD (NaN sinks to the unfavorable tail).
     """
     items = list(records)
     if not items:
@@ -145,7 +144,7 @@ def select_slices_for_visualization(
         )
         out = items
     else:
-        # "all" — preserve dataset order unless capped (then reproducible random subset)
+        # "all" - preserve dataset order unless capped (then reproducible random subset)
         out = list(items)
         if max_n is not None:
             rng.shuffle(out)

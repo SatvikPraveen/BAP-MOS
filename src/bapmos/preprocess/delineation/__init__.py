@@ -1,7 +1,7 @@
 """Mask-overlap / delineation QA for prostate site corpora.
 
-Commands: ``overlays``, ``summarize``, ``organ-presence``
-(``python -m bapmos.preprocess.delineation --help``).
+Commands: `overlays`, `summarize`, `organ-presence`
+(`python -m bapmos.preprocess.delineation --help`).
 """
 
 from __future__ import annotations

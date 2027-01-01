@@ -1,11 +1,10 @@
-"""
-Patient-level train / val lists for the PFUS1 outer-loop (TPE) search.
+"""Patient-level train / val lists for the PFUS1 outer-loop (TPE) search.
 
-The search runs on a subset carved from the **training patients** of the parent split
-(``splits_patient_70_15_15_seed42``), so the parent validation and test patients stay
+The search runs on a subset carved from the training patients of the parent split
+(`splits_patient_70_15_15_seed42`), so the parent validation and test patients stay
 untouched for the final runs and evaluation.
 
-Defaults reproduce the paper's search split ``splits_hpo_tpe_patient_seed4242_p20``:
+Defaults reproduce the paper's search split `splits_hpo_tpe_patient_seed4242_p20`:
   * 20% of the 77 training patients form the search cohort (seed 4242);
   * 20% of that cohort is search validation, the rest search training (seed 4243);
   * all frames of a patient stay on one side (no patient leakage).
@@ -103,7 +102,7 @@ def build_hpo_splits(
     val_patient_fraction: float = DEFAULT_VAL_PATIENT_FRACTION,
     seed: int = DEFAULT_SEED,
 ) -> Path:
-    """Write search-only ``train.txt`` / ``val.txt`` from the parent split's training patients."""
+    """Write search-only `train.txt` / `val.txt` from the parent split's training patients."""
     train_src = data_root / parent_splits_subdir / "train.txt"
     if not train_src.is_file():
         raise FileNotFoundError(f"Missing source train split: {train_src}")
@@ -142,7 +141,7 @@ def build_hpo_splits(
 
 
 def main() -> None:
-    """CLI: build the search split under ``--data_root``; refuses to overwrite without ``--force``."""
+    """CLI: build the search split under `--data_root`; refuses to overwrite without `--force`."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data_root", type=Path, default=pfus1_bundle_dir(), help="PFUS1 bundle (default: data/bladder/pfus1).")
     parser.add_argument("--parent_splits_subdir", default=DEFAULT_PARENT_SPLIT)

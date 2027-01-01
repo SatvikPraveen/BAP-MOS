@@ -1,4 +1,4 @@
-"""Training taxonomy helpers (dataset root → organs / spacing / class maps)."""
+"""Training taxonomy helpers (dataset root -> organs / spacing / class maps)."""
 
 from bapmos.train.training_taxonomy import (
     BaselineTaxonomyProfile,

@@ -1,7 +1,7 @@
 """Optuna search space for BAP-MOS outer-loop HPO.
 
-Canonical profile: ``searched_clip_scale_organ`` (composite_fixed_clip + organ-scale
-ring). Searched dimensions (see ``docs/SEARCH_METHODS.md``)::
+Canonical profile: `searched_clip_scale_organ` (composite_fixed_clip + organ-scale
+ring). Searched dimensions (see `docs/SEARCH_METHODS.md`)::
 
     clip_max_mm, alpha, r_min, window_size, block_size_batches
 
@@ -36,7 +36,6 @@ def searched_clip_scale_organ_baseline_overrides() -> Dict[str, Any]:
             "block_size_batches": 50,
         },
     }
-
 
 
 def trial_overrides_searched_clip_scale_organ(trial: "optuna.Trial") -> Dict[str, Any]:
@@ -75,7 +74,7 @@ def flat_params_searched_clip_scale_organ(overrides: Dict[str, Any]) -> Dict[str
 
 
 def overrides_from_flat_searched_clip_scale_organ(params: Dict[str, Any]) -> Dict[str, Any]:
-    """Flat Optuna params → composite reward + searched τ (λ fixed at 3)."""
+    """Flat Optuna params -> composite reward + searched τ (λ fixed at 3)."""
     return {
         "reward": {
             "mode": "composite_fixed_clip",
@@ -121,7 +120,7 @@ SEARCH_SPACE_PROFILES: Dict[str, SearchSpaceProfile] = {
     ),
 }
 
-# Live HPO suites → the single paper search box.
+# Live HPO suites -> the single paper search box.
 HPO_SUITE_SEARCH_PROFILE: Dict[str, str] = {
     "bapmos_bo": "searched_clip_scale_organ",
     "bapmos_bo_random": "searched_clip_scale_organ",
@@ -134,7 +133,7 @@ HPO_SUITE_SEARCH_PROFILE: Dict[str, str] = {
 
 
 def search_profile_for_suite(hpo_suite: str) -> SearchSpaceProfile:
-    """Return the search-space profile for ``hpo_suite`` (case/hyphen-insensitive); raise on unknown suites."""
+    """Return the search-space profile for `hpo_suite` (case/hyphen-insensitive); raise on unknown suites."""
     key = hpo_suite.lower().replace("-", "_")
     profile_id = HPO_SUITE_SEARCH_PROFILE.get(key)
     if profile_id is None:
@@ -162,7 +161,7 @@ def flat_params_to_overrides(hpo_suite: str, params: Dict[str, Any]) -> Dict[str
     return search_profile_for_suite(hpo_suite).flat_to_overrides(params)
 
 
-# Default aliases → searched_clip_scale_organ (paper box).
+# Default aliases -> searched_clip_scale_organ (paper box).
 def trial_overrides(trial: "optuna.Trial") -> Dict[str, Any]:
     return trial_overrides_searched_clip_scale_organ(trial)
 

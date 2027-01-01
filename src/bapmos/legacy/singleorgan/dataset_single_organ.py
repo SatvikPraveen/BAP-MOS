@@ -1,5 +1,4 @@
-"""
-Binary-mask dataset: one foreground organ per sample, same files as MultiOrganDataset.
+"""Binary-mask dataset: one foreground organ per sample, same files as MultiOrganDataset.
 
 Reads combined multiclass masks and keeps only the requested organ class as label 1;
 all other pixels (including other organs) become 0.
@@ -23,9 +22,8 @@ def binary_mask_from_multiclass(mc: np.ndarray, organ: str, organ_to_class: dict
 
 
 class SingleOrganDataset(Dataset):
-    """
-    Same directory layout as MultiOrganDataset (``images/`` or ``case*_dicom_png/``,
-    ``masks/`` or ``masks/combined_masks/``, ``splits_stratified/``).
+    """Same directory layout as MultiOrganDataset (`images/` or `case*_dicom_png/`,
+    `masks/` or `masks/combined_masks/`, `splits_stratified/`).
     Each sample returns a binary mask: 1 = target organ, 0 = background (and other organs).
     """
 

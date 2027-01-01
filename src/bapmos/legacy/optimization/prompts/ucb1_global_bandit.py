@@ -1,24 +1,6 @@
-"""
-Phase 3: UCB1 Multi-Armed Bandit for Adaptive Prompt Selection
+"""UCB1 bandit over the prompt types (Auer et al., 2002, Machine Learning 47, 235-256).
 
-Adaptively selects prompt strategy (box, point, or both) based on
-validation performance (MSD).
-
-Algorithm: UCB1 (Upper Confidence Bound)
-- Balances exploration vs exploitation
-- Block-level decision making: arm held fixed for eval_frequency batches
-- Reward signal: negative validation MSD (absolute quality, not improvement)
-- Deterministic validation probe set to reduce noise
-
-Key Design:
-- Arm → Training Block → Validation → Reward (clean causal chain)
-- Organ-balanced reward computation (equal weight per organ)
-- Guardrails: reward clipping, minimum pulls per arm
-
-Reference: Auer, P., Cesa-Bianchi, N., & Fischer, P. (2002). 
-Finite-time analysis of the multi-armed bandit problem. 
-Machine Learning, 47(2-3), 235-256.
-"""
+One arm is held for a whole training block, then validation MSD gives its reward."""
 
 import numpy as np
 from typing import List, Dict
@@ -26,28 +8,11 @@ import math
 
 
 class UCB1Bandit:
-    """
-    UCB1 (Upper Confidence Bound) algorithm for block-level prompt selection.
-    
-    Arms:
-        - "box": Box prompts only
-        - "point": Point prompts only
-        - "both": Box + Point prompts simultaneously
-    
-    Design:
-        - Arm is held fixed for an entire evaluation block (e.g., 50 batches)
-        - After block completion, validation is run and reward is computed
-        - Reward = -MSD (absolute quality, not improvement-based)
-        - Deterministic validation probe set ensures low-noise rewards
-    
-    Args:
-        arms (List[str]): List of arm names (default: ["box", "point", "both"])
-        exploration_constant (float): UCB exploration parameter c (default: 2.0)
-        warmup_blocks (int): Number of training blocks per arm during warmup (default: 10)
-        min_pulls_per_arm (int): Minimum pulls per arm even after warmup (default: 5)
-        reward_clip_max (float): Maximum MSD value for clipping reward (default: 20.0)
-        seed (int): Random seed for reproducibility
-    """
+    """One UCB1 bandit over box / point / both.
+
+    exploration_constant is c in Q(a) + c * sqrt(ln(t) / N(a)).
+    warmup_blocks is the number of round-robin blocks per arm before UCB starts.
+    reward_clip_max is in mm."""
     
     def __init__(
         self,
@@ -58,7 +23,6 @@ class UCB1Bandit:
         reward_clip_max: float = 20.0,
         seed: int = 0
     ):
-        # Default arms
         if arms is None:
             arms = ["box", "point", "both"]
         
@@ -75,7 +39,6 @@ class UCB1Bandit:
         self.reward_clip_max = reward_clip_max  # Clip MSD to prevent noise spikes
         self.seed = seed
         
-        # State tracking
         self.arm_counts = {arm: 0 for arm in arms}  # N_a(t)
         self.arm_rewards = {arm: [] for arm in arms}  # List of rewards per arm
         self.arm_avg_rewards = {arm: 0.0 for arm in arms}  # Average reward per arm
@@ -83,54 +46,31 @@ class UCB1Bandit:
         self.total_pulls = 0
         self.current_arm = None
         
-        # History
         self.selection_history = []  # (pull_idx, arm_name)
         self.reward_history = []  # (pull_idx, arm_name, reward)
         
-        # RNG for warmup uniform sampling
         self.rng = np.random.default_rng(seed)
     
     def select_arm(self) -> str:
-        """
-        Select an arm using UCB1 algorithm.
-        
-        During warmup (first warmup_blocks * n_arms pulls):
-            - Uniform round-robin exploration
-        
-        After warmup:
-            - Enforce minimum pulls per arm
-            - UCB1: arm* = argmax_a [ Q(a) + c * sqrt(ln(t) / N_a(t)) ]
-              where:
-                Q(a) = average reward for arm a
-                N_a(t) = number of times arm a was pulled
-                t = total number of pulls
-                c = exploration constant
-        
-        Returns:
-            str: Selected arm name
-        """
-        # Warmup phase: uniform round-robin
+        """Arm for the next block.
+
+        Round-robin during warmup, then any arm still below min_pulls_per_arm, then the highest
+        Q(a) + c * sqrt(ln(t) / N(a)) with random tie-breaking."""
         total_warmup_pulls = self.warmup_blocks * self.n_arms
         if self.total_pulls < total_warmup_pulls:
-            # Determine which arm to pull next in round-robin
             arm_idx = self.total_pulls % self.n_arms
             selected_arm = self.arms[arm_idx]
         else:
-            # Post-warmup: enforce minimum pulls per arm
             arms_below_min = [arm for arm in self.arms if self.arm_counts[arm] < self.min_pulls_per_arm]
             
             if arms_below_min:
-                # Force selection of under-explored arm
                 selected_arm = arms_below_min[0]  # Could also random.choice()
             else:
-                # UCB1 selection
                 ucb_values = {}
                 
                 for arm in self.arms:
-                    # Average reward Q(a)
                     Q_a = self.arm_avg_rewards[arm]
                     
-                    # Count N_a(t)
                     N_a = self.arm_counts[arm]
                     
                     # UCB term: c * sqrt(ln(t) / N_a(t))
@@ -144,7 +84,6 @@ class UCB1Bandit:
                             math.log(t) / N_a
                         )
                     
-                    # UCB value
                     ucb_values[arm] = Q_a + ucb_term
                 
                 # Select arm with maximum UCB value (random tie-breaking)
@@ -152,7 +91,6 @@ class UCB1Bandit:
                 best_arms = [arm for arm, value in ucb_values.items() if value == max_value]
                 
                 if len(best_arms) > 1:
-                    # Random tie-breaking using seeded RNG
                     selected_arm = self.rng.choice(best_arms)
                 else:
                     selected_arm = best_arms[0]
@@ -163,22 +101,12 @@ class UCB1Bandit:
         self.total_pulls += 1
         self.arm_counts[selected_arm] += 1
         
-        # Record history
         self.selection_history.append((self.total_pulls, selected_arm))
         
         return selected_arm
     
     def update_reward(self, arm: str, val_metric: float):
-        """
-        Update reward for the given arm.
-        
-        Uses negative MSD as reward (maximize reward = minimize MSD).
-        Clips MSD to prevent noise spikes from dominating learning.
-        
-        Args:
-            arm (str): Arm that was pulled
-            val_metric (float): Validation metric (e.g., MSD in mm)
-        """
+        """Add one block reward for arm: reward = -min(MSD, reward_clip_max)."""
         assert arm in self.arms, f"Unknown arm: {arm}"
         
         # Clip MSD to prevent outliers from dominating
@@ -187,26 +115,13 @@ class UCB1Bandit:
         # Reward = negative metric (maximize reward = minimize metric)
         reward = -clipped_metric
         
-        # Update arm statistics
         self.arm_rewards[arm].append(reward)
         self.arm_avg_rewards[arm] = np.mean(self.arm_rewards[arm])
         
-        # Record history
         self.reward_history.append((self.total_pulls, arm, reward))
     
     def get_statistics(self) -> Dict:
-        """
-        Get current bandit statistics.
-        
-        Returns:
-            dict: {
-                "total_pulls": int,
-                "arm_counts": dict,
-                "arm_avg_rewards": dict,
-                "arm_selection_rates": dict,
-                "current_arm": str
-            }
-        """
+        """Counts, mean rewards and selection rates for logging."""
         if self.total_pulls == 0:
             arm_selection_rates = {arm: 0.0 for arm in self.arms}
         else:
@@ -224,12 +139,7 @@ class UCB1Bandit:
         }
     
     def get_best_arm(self) -> str:
-        """
-        Get arm with highest average reward.
-        
-        Returns:
-            str: Best arm name
-        """
+        """Arm with the highest mean reward."""
         return max(self.arm_avg_rewards, key=self.arm_avg_rewards.get)
     
     def __repr__(self):

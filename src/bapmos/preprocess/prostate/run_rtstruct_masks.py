@@ -1,22 +1,21 @@
-"""
-Batch preprocessing: MR DICOM → PNG under ``preprocessing/``, then RTSTRUCT → masks.
+"""Batch preprocessing: MR DICOM -> PNG under `preprocessing/`, then RTSTRUCT -> masks.
 
-Maps each corpus to the layout expected by ``bapmos.paths`` dataset helpers:
+Maps each corpus to the layout expected by `bapmos.paths` dataset helpers:
 
-- **case1** — MR+RS DICOM (``data/real_data/Case 1/Dicom`` or another path from
-  ``bapmos.preprocess.prostate.rtstruct_dicom_roots``) →
-  ``preprocessing/real_data/case1/case1_dicom_png/`` and
-  ``preprocessing/real_data/case1/masks/`` (taxonomy **clinical**).
-- **case2** — same pattern under Case 2 → ``preprocessing/real_data/case2/...`` (**clinical**).
-- **simulation** — ``data/simulation_data/dicom`` (if present) → ``preprocessing/simulation_data/...``
-  (**simulation**).
+- case1 - MR+RS DICOM (`data/real_data/Case 1/Dicom` or another path from
+  `bapmos.preprocess.prostate.rtstruct_dicom_roots`) ->
+  `preprocessing/real_data/case1/case1_dicom_png/` and
+  `preprocessing/real_data/case1/masks/` (taxonomy clinical).
+- case2 - same pattern under Case 2 -> `preprocessing/real_data/case2/...` (clinical).
+- simulation - `data/simulation_data/dicom` (if present) -> `preprocessing/simulation_data/...`
+  (simulation).
 
-Stratified splits under ``splits_stratified/`` are never modified. Optional
-``--remove-legacy-splits-dir`` deletes only ``<dataset_root>/splits`` if present.
+Stratified splits under `splits_stratified/` are never modified. Optional
+`--remove-legacy-splits-dir` deletes only `<dataset_root>/splits` if present.
 
-This is the **canonical** prostate mask-export entry point. After masks exist, run
-``python -m bapmos.preprocess.prostate.create_stratified_splits``, then build the pooled
-corpus with ``python -m bapmos.preprocess.prostate`` — see ``docs/PREPROCESS.md``.
+This is the canonical prostate mask-export entry point. After masks exist, run
+`python -m bapmos.preprocess.prostate.create_stratified_splits`, then build the pooled
+corpus with `python -m bapmos.preprocess.prostate` - see `docs/PREPROCESS.md`.
 
 Examples::
 
@@ -41,11 +40,10 @@ from bapmos.preprocess.prostate.rtstruct_export_slice_masks import run_export
 
 
 def _resolve_case(case: str) -> Tuple[str, Path, Path, Path, str]:
-    """
-    Returns (canonical_key, dataset_root, dicom_dir, png_out_dir, taxonomy).
+    """Returns (canonical_key, dataset_root, dicom_dir, png_out_dir, taxonomy).
 
-    ``dicom_dir`` is the first existing path from ``candidate_dicom_dirs_for_case``
-    that contains ``*.dcm`` (see ``bapmos.preprocess.prostate.rtstruct_dicom_roots``).
+    `dicom_dir` is the first existing path from `candidate_dicom_dirs_for_case`
+    that contains `*.dcm` (see `bapmos.preprocess.prostate.rtstruct_dicom_roots`).
     """
     k = case.strip().lower().replace("-", "_")
     if k in ("case1", "case_1"):
@@ -88,11 +86,11 @@ def run_one(
     slice_organ_presence_json: Optional[Path],
     use_slice_organ_presence_json: bool,
 ) -> None:
-    """Convert one case's MR DICOM to PNG (unless ``skip_dicom_png``), then export RTSTRUCT masks.
+    """Convert one case's MR DICOM to PNG (unless `skip_dicom_png`), then export RTSTRUCT masks.
 
-    Masks go to ``<dataset_root>/masks``; ``structures`` is a comma-separated ROIName
-    filter. With ``dry_run`` the PNG step only prints its plan and ``run_export`` is
-    called with ``dry_run=True``.
+    Masks go to `<dataset_root>/masks`; `structures` is a comma-separated ROIName
+    filter. With `dry_run` the PNG step only prints its plan and `run_export` is
+    called with `dry_run=True`.
     """
     _key, dataset_root, dicom_dir, png_dir, taxonomy = _resolve_case(case)
     if not skip_dicom_png:
@@ -126,7 +124,7 @@ def run_one(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Run :func:`run_one` for ``--case`` (or case1, case2 and simulation for ``all``)."""
+    """Run `run_one` for `--case` (or case1, case2 and simulation for `all`)."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--case", required=True, help="case1 | case2 | simulation | all")
     p.add_argument("--skip-dicom-png", action="store_true", help="Only run RTSTRUCT mask export")

@@ -1,7 +1,6 @@
-"""
-Grey-background TP / FP / FN difference maps (difference_v1 style).
+"""Grey-background TP / FP / FN difference maps (difference_v1 style).
 
-Per-pixel multiclass confusion on a neutral canvas — no ultrasound underlay.
+Per-pixel multiclass confusion on a neutral canvas - no ultrasound underlay.
 Matches the publication layout: green=TP, red=FP, blue=FN, grey=background.
 """
 
@@ -76,13 +75,12 @@ def save_difference_v1_panel(
     save_pdf: bool = True,
     pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
 ) -> Tuple[Optional[Path], Optional[Path]]:
-    """
-    Save difference_v1 PNG (+ optional PDF) with top-centered TP/FP/FN legend.
+    """Save difference_v1 PNG (+ optional PDF) with top-centered TP/FP/FN legend.
 
-    ``output_path`` must be a ``.png`` or ``.pdf`` file path (not a directory).
-    A PNG is always written at ``PNG_PANEL_DPI`` (= ``PDF_EXPORT_DPI``, 350) when
-    ``save_png`` is true; an optional sibling PDF uses the same DPI via ``pdf_dpi``.
-    Both are matplotlib ``savefig`` from the in-memory figure (never PNG→PDF).
+    `output_path` must be a `.png` or `.pdf` file path (not a directory).
+    A PNG is always written at `PNG_PANEL_DPI` (= `PDF_EXPORT_DPI`, 350) when
+    `save_png` is true; an optional sibling PDF uses the same DPI via `pdf_dpi`.
+    Both are matplotlib `savefig` from the in-memory figure (never PNG->PDF).
     """
     import matplotlib
 

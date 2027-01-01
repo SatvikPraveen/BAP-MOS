@@ -1,23 +1,6 @@
-"""
-UCB-Tuned Multi-Armed Bandit for Per-Organ Adaptive Prompt Selection
+"""UCB-Tuned with a separate bandit for each organ (Auer et al., 2002).
 
-UCB-Tuned is a variance-aware variant of UCB1 that uses empirical variance
-estimates to potentially achieve better performance with tighter confidence bounds.
-
-Key Differences from UCB1:
-- Uses variance estimates V(a) instead of fixed exploration constant
-- Automatically adapts exploration based on reward variance
-- Often performs better in practice than UCB1
-
-Per-Organ Design:
-- Each organ maintains an independent UCB-Tuned bandit
-- Rewards are organ-specific MSDs mapped to [0, 1] for the standard 1/4 variance bound
-  (reward = 1 - clipped_msd / reward_clip_max; lower MSD → higher reward)
-
-Reference: Auer, P., Cesa-Bianchi, N., & Fischer, P. (2002).
-Finite-time analysis of the multi-armed bandit problem.
-Machine Learning, 47(2-3), 235-256.
-"""
+Like UCB1, but the exploration term uses the variance of the rewards."""
 
 import numpy as np
 from typing import List, Dict, Any
@@ -25,25 +8,12 @@ import math
 
 
 class UCBTunedBandit:
-    """
-    UCB-Tuned algorithm for single organ prompt selection.
-    
-    UCB-Tuned formula:
-        UCB_tuned(a) = Q(a) + sqrt(ln(n) / N(a) * min(1/4, V(a)))
-    
-    where V(a) is the variance estimate:
-        V(a) = (1/N(a)) * sum(r_i^2) - Q(a)^2 + sqrt(2*ln(n)/N(a))
-    
-    Args:
-        arms (List[str]): List of arm names (default: ["box", "point", "both"])
-        warmup_blocks (int): Number of training blocks per arm during warmup (default: 10)
-        min_pulls_per_arm (int): Minimum pulls per arm even after warmup (default: 5)
-        reward_clip_max (float): Maximum MSD (mm) for clipping before [0, 1] normalization
-        seed (int): Random seed for reproducibility
+    """UCB-Tuned bandit for one organ.
 
-    Rewards are stored in [0, 1] so min(1/4, V(a)) matches the UCB-Tuned analysis for
-    bounded rewards. UCB1 per-organ may use unnormalized negative MSD instead.
-    """
+    UCB(a) = Q(a) + sqrt(ln(t) / N(a) * min(1/4, V(a)))
+
+    Rewards are kept in [0, 1] because the 1/4 bound assumes it. The UCB1 and epsilon bandits
+    use the negative MSD instead, so their rewards are not comparable with these."""
     
     def __init__(
         self,
@@ -53,7 +23,6 @@ class UCBTunedBandit:
         reward_clip_max: float = 20.0,
         seed: int = 0
     ):
-        # Default arms
         if arms is None:
             arms = ["box", "point", "both"]
         
@@ -68,7 +37,6 @@ class UCBTunedBandit:
         self.reward_clip_max = reward_clip_max
         self.seed = seed
         
-        # State tracking
         self.arm_counts = {arm: 0 for arm in arms}  # N_a(t)
         self.arm_rewards = {arm: [] for arm in arms}  # List of rewards per arm
         self.arm_avg_rewards = {arm: 0.0 for arm in arms}  # Q(a)
@@ -76,40 +44,26 @@ class UCBTunedBandit:
         
         self.total_pulls = 0
         
-        # History
         self.selection_history = []  # (pull_idx, arm_name)
         self.reward_history = []  # (pull_idx, arm_name, reward)
         
-        # RNG for warmup
         self.rng = np.random.default_rng(seed)
     
     def select_arm(self) -> str:
-        """
-        Select an arm using UCB-Tuned algorithm.
-        
-        During warmup:
-            - Round-robin exploration
-        
-        After warmup:
-            - Enforce minimum pulls per arm
-            - UCB-Tuned: arm* = argmax_a [ Q(a) + sqrt(ln(t)/N(a) * min(1/4, V(a))) ]
-        
-        Returns:
-            str: Selected arm name
-        """
-        # Warmup phase: round-robin
+        """Arm for the next block.
+
+        Round-robin during warmup, then any arm still below min_pulls_per_arm, then the highest UCB
+        with random tie-breaking."""
         total_warmup_pulls = self.warmup_blocks * self.n_arms
         if self.total_pulls < total_warmup_pulls:
             arm_idx = self.total_pulls % self.n_arms
             selected_arm = self.arms[arm_idx]
         else:
-            # Post-warmup: enforce minimum pulls
             arms_below_min = [arm for arm in self.arms if self.arm_counts[arm] < self.min_pulls_per_arm]
             
             if arms_below_min:
                 selected_arm = arms_below_min[0]
             else:
-                # UCB-Tuned selection
                 ucb_values = {}
                 
                 for arm in self.arms:
@@ -119,7 +73,6 @@ class UCBTunedBandit:
                     if N_a == 0:
                         ucb_values[arm] = float('inf')
                     else:
-                        # Calculate variance estimate V(a)
                         V_a = self._calculate_variance(arm)
                         
                         # UCB-Tuned formula
@@ -135,7 +88,6 @@ class UCBTunedBandit:
                 best_arms = [arm for arm, value in ucb_values.items() if value == max_value]
                 
                 if len(best_arms) > 1:
-                    # Random tie-breaking using seeded RNG
                     selected_arm = self.rng.choice(best_arms)
                 else:
                     selected_arm = best_arms[0]
@@ -144,23 +96,12 @@ class UCBTunedBandit:
         self.total_pulls += 1
         self.arm_counts[selected_arm] += 1
 
-        # Record selection
         self.selection_history.append((self.total_pulls, selected_arm))
         
         return selected_arm
     
     def _calculate_variance(self, arm: str) -> float:
-        """
-        Calculate variance estimate V(a) for UCB-Tuned.
-        
-        V(a) = (1/N(a)) * sum(r_i^2) - Q(a)^2 + sqrt(2*ln(t)/N(a))
-        
-        Args:
-            arm: Arm name
-        
-        Returns:
-            Variance estimate (clamped to be non-negative)
-        """
+        """V(a) = E[r^2] - Q(a)^2 + sqrt(2 ln(t) / N(a)), clamped to [0, 0.25]."""
         N_a = self.arm_counts[arm]
         
         if N_a == 0:
@@ -168,7 +109,6 @@ class UCBTunedBandit:
         
         Q_a = self.arm_avg_rewards[arm]
         
-        # Mean of squared rewards
         if len(self.arm_squared_rewards[arm]) > 0:
             mean_squared = np.mean(self.arm_squared_rewards[arm])
         else:
@@ -177,7 +117,6 @@ class UCBTunedBandit:
         # Empirical variance: E[R^2] - E[R]^2
         empirical_variance = mean_squared - (Q_a ** 2)
         
-        # Variance bound term
         if self.total_pulls > 1:
             variance_bound = math.sqrt(2 * math.log(self.total_pulls) / N_a)
         else:
@@ -192,51 +131,28 @@ class UCBTunedBandit:
         return V_a
     
     def update_reward(self, arm: str, val_metric: float):
-        """
-        Update bandit state with reward for selected arm.
-
-        MSD (mm) is clipped to [0, reward_clip_max] then mapped to [0, 1]:
-
-            reward = 1 - clipped_msd / reward_clip_max
-
-        so the UCB-Tuned min(1/4, V(a)) term matches bounded-reward theory.
-        Lower MSD → higher reward.
-        """
+        """Add one block reward for arm: reward = 1 - min(MSD, reward_clip_max) / reward_clip_max."""
         assert arm in self.arms, f"Unknown arm: {arm}"
 
         clipped_metric = min(max(float(val_metric), 0.0), self.reward_clip_max)
         denom = self.reward_clip_max if self.reward_clip_max > 0 else 1.0
         reward = 1.0 - (clipped_metric / denom)
         
-        # Update reward tracking
         self.arm_rewards[arm].append(reward)
         self.arm_squared_rewards[arm].append(reward ** 2)
         
-        # Update average reward
         self.arm_avg_rewards[arm] = np.mean(self.arm_rewards[arm])
         
-        # Record history
         self.reward_history.append((self.total_pulls, arm, reward))
     
     def get_best_arm(self) -> str:
-        """
-        Get the arm with highest average reward.
-        
-        Returns:
-            str: Best arm name
-        """
+        """Arm with the highest mean reward."""
         return max(self.arm_avg_rewards, key=self.arm_avg_rewards.get)
     
     def get_statistics(self) -> Dict[str, Any]:
-        """
-        Get current bandit statistics.
-        
-        Returns:
-            dict: Statistics including counts, rewards, selection rates, variance estimates
-        """
+        """Counts, mean rewards, selection rates and variance estimates for logging."""
         total = max(self.total_pulls, 1)
         
-        # Calculate variance estimates for all arms
         variance_estimates = {}
         for arm in self.arms:
             variance_estimates[arm] = self._calculate_variance(arm)
@@ -252,26 +168,7 @@ class UCBTunedBandit:
 
 
 class UCBTunedPerOrganBandit:
-    """
-    Per-organ UCB-Tuned bandit for multi-organ segmentation.
-    
-    Each organ (rectum, bladder, ptv1) maintains an independent UCB-Tuned bandit
-    instance, allowing organ-specific learning of optimal prompt strategies.
-    
-    Design:
-        - Wraps multiple UCBTunedBandit instances (one per organ)
-        - Each organ learns independently
-        - Shared hyperparameters for fair comparison
-        - Per-organ reward updates (organ-specific MSDs)
-    
-    Args:
-        organs (List[str]): List of organ names (e.g., ["rectum", "bladder", "ptv1"])
-        arms (List[str]): List of arm names (default: ["box", "point", "both"])
-        warmup_blocks (int): Number of blocks per arm during warmup (default: 10)
-        min_pulls_per_arm (int): Minimum guaranteed pulls per arm (default: 5)
-        reward_clip_max (float): Maximum MSD for clipping (default: 20.0 mm)
-        seed (int): Random seed for reproducibility
-    """
+    """One UCBTunedBandit per organ, all with the same settings."""
     
     def __init__(
         self,
@@ -295,7 +192,6 @@ class UCBTunedPerOrganBandit:
         self.reward_clip_max = reward_clip_max
         self.seed = seed
         
-        # Create independent bandit for each organ
         self.bandits = {}
         for i, organ in enumerate(organs):
             self.bandits[organ] = UCBTunedBandit(
@@ -307,81 +203,42 @@ class UCBTunedPerOrganBandit:
             )
     
     def select_arm(self, organ: str) -> str:
-        """
-        Select arm for specified organ using its UCB-Tuned bandit.
-        
-        Args:
-            organ: Organ name (must be in self.organs)
-        
-        Returns:
-            str: Selected arm name
-        """
+        """Next arm from this organ's bandit."""
         assert organ in self.bandits, f"Unknown organ: {organ}"
         return self.bandits[organ].select_arm()
     
     def update_reward(self, organ: str, arm: str, val_metric: float):
-        """
-        Update reward for specified organ's bandit.
-        
-        Args:
-            organ: Organ name
-            arm: Arm that was pulled
-            val_metric: Validation metric for this organ (MSD in mm)
-        """
+        """Pass the organ's validation MSD (mm) to its bandit."""
         assert organ in self.bandits, f"Unknown organ: {organ}"
         self.bandits[organ].update_reward(arm, val_metric)
     
     def get_best_arms_per_organ(self) -> Dict[str, str]:
-        """
-        Get best arm for each organ.
-        
-        Returns:
-            dict: {organ_name: best_arm_name}
-        """
+        """{organ: best arm}"""
         return {organ: bandit.get_best_arm() for organ, bandit in self.bandits.items()}
     
     def get_statistics_for_organ(self, organ: str) -> Dict[str, Any]:
-        """
-        Get statistics for specific organ.
-        
-        Args:
-            organ: Organ name
-        
-        Returns:
-            dict: Bandit statistics for this organ
-        """
+        """Statistics of one organ."""
         assert organ in self.bandits, f"Unknown organ: {organ}"
         return self.bandits[organ].get_statistics()
     
     def get_all_statistics(self) -> Dict[str, Any]:
-        """
-        Get comprehensive statistics for all organs.
-        
-        Returns:
-            dict: {
-                'per_organ': {organ: stats},
-                'aggregated': {overall metrics}
-            }
-        """
+        """Per-organ statistics plus totals over all organs."""
         per_organ_stats = {}
         for organ in self.organs:
             per_organ_stats[organ] = self.get_statistics_for_organ(organ)
         
-        # Aggregated statistics
         total_pulls = sum(bandit.total_pulls for bandit in self.bandits.values())
         avg_variance = np.mean([
             stats['arm_variance_estimates'][arm]
             for stats in per_organ_stats.values()
             for arm in self.arms
         ]) if total_pulls > 0 else 0.0
-        # Defensive copy and add symmetry keys for runtime safety
         aggregated = {
             "total_organs": len(self.organs),
             "total_blocks": total_pulls // len(self.organs) if len(self.organs) > 0 else 0,
             "avg_pulls_per_organ": total_pulls / len(self.organs) if len(self.organs) > 0 else 0,
             "avg_variance_estimate": avg_variance,
             "best_arms_per_organ": self.get_best_arms_per_organ().copy(),
-            # Optional: add symmetry keys for trainer compatibility
             "arm_counts": {organ: per_organ_stats[organ]["arm_counts"].copy() for organ in self.organs},
             "arm_selection_rates": {organ: per_organ_stats[organ]["arm_selection_rates"].copy() for organ in self.organs},
             "arm_avg_rewards": {organ: per_organ_stats[organ]["arm_avg_rewards"].copy() for organ in self.organs},

@@ -1,13 +1,9 @@
-"""
-Multi-organ SAM dataset (simulation, clinical case1/2 / pooled, PFUS1).
+"""Multi-organ dataset for the simulation, the clinical cases, pooled prostate and PFUS1.
 
-Loads PNG slices + multiclass combined masks and returns taxonomy-aware
-``has_<organ>`` flags. Class IDs follow ``bapmos.data.organ_registry``:
-
-- Clinical (4 fg): Bladder=1, PTV=2, Rectum=3, Urethra=4
-- Simulation (3 fg): Rectum=1, Bladder=2, PTV1=3
-- PFUS1 (8 fg): see ``PFUS1_EIGHT_ORGANS``
-"""
+Class ids (bapmos.data.organ_registry):
+    clinical    Bladder=1, PTV=2, Rectum=3, Urethra=4
+    simulation  Rectum=1, Bladder=2, PTV1=3
+    PFUS1       eight organs, see PFUS1_EIGHT_ORGANS"""
 
 import numpy as np
 import cv2
@@ -37,28 +33,16 @@ from ..preprocess.bladder.dataset import parse_sample_line
 
 
 def multi_organ_collate_fn(batch: List[Dict[str, Any]]) -> Dict[str, List[Any]]:
-    """Do not stack raw image/mask arrays (variable H×W for PFUS1 and others).
-
-    SAM / optimization trainers iterate ``batch["image"][i]`` per sample internally.
-    """
+    """Keep images and masks as lists, because their sizes differ between samples."""
     if not batch:
         return {}
     return {k: [sample[k] for sample in batch] for k in batch[0]}
 
 
 class MultiOrganDataset(Dataset):
-    """
-    Dataset for multi-organ segmentation (5 classes) - real clinical data.
+    """Grayscale slices with their multi-class masks.
 
-    Args:
-        data_root (str): Dataset root, e.g. ``data/prostate/case1`` with
-            ``case1_dicom_png/`` or ``images/``, ``masks/``, and ``splits_stratified/``.
-        split (str): One of ['train', 'val', 'test']
-        transform (callable, optional): Transformations to apply
-    
-    Returns multi-class masks with all organs.
-    Class IDs: Background=0, Bladder=1, PTV=2, Rectum=3, Urethra=4
-    """
+    data_root holds the images (images/ or case*_dicom_png/), masks/ and the split lists."""
     
     CLASS_NAMES = {
         0: 'Background',
@@ -77,18 +61,10 @@ class MultiOrganDataset(Dataset):
         image_embedding_dir: Optional[str] = None,
         cache_embedding_packs: bool = True,
     ):
-        """
-        Args:
-            data_root (str): Dataset root (see class docstring for layout).
-            split (str): One of ['train', 'val', 'test']
-            transform (callable, optional): Transformations to apply
-            splits_subdir (str): Subdirectory of ``data_root`` with ``train.txt`` etc.
-                Default ``splits_stratified`` matches ``utils.create_stratified_splits``
-                output (protocol seed ``STRATIFICATION_SEED``, default 42).
-            image_embedding_dir (str, optional): If set **and** ``data_root`` is the PFUS1
-                bundle, each sample includes ``embedding_path`` pointing to
-                ``{patient}_{frame}.pt`` under this directory (flat layout).
-        """
+        """split is train, val or test, read from <data_root>/<splits_subdir>/<split>.txt.
+
+        image_embedding_dir is only used for PFUS1: a folder of precomputed SAM embeddings named
+        {patient}_{frame}.pt."""
         dr = Path(data_root)
         if not dr.is_absolute():
             dr = project_root() / dr
@@ -96,7 +72,6 @@ class MultiOrganDataset(Dataset):
         self.split = split
         self.transform = transform
         
-        # Validate split
         if split not in ['train', 'val', 'test']:
             raise ValueError(
                 f"Invalid split '{split}'. "
@@ -199,21 +174,10 @@ class MultiOrganDataset(Dataset):
         return len(self.image_files)
     
     def __getitem__(self, idx):
-        """
-        Returns:
-            dict with keys:
-                - 'image': RGB image as numpy array (H, W, 3), uint8
-                - 'mask': Multi-class mask (H, W), uint8 {0, 1, 2, 3, 4}
-                - 'filename': Image filename for tracking
-                - 'embedding_path': (PFUS1 only, optional) path to precomputed SAM ``.pt``
-                - 'sam_cached_pack': (PFUS1 only, optional) dict with ``image_embedding``, ``original_size``, ``checkpoint``
-                  (loaded in DataLoader workers so disk I/O overlaps GPU work)
-                - 'has_bladder': Boolean, True if Bladder present
-                - 'has_ptv': Boolean, True if PTV present
-                - 'has_rectum': Boolean, True if Rectum present
-                - 'has_urethra': Boolean, True if Urethra present
-        """
-        # Load image (grayscale PNG)
+        """Dict with image (H, W, 3) uint8, mask (H, W) uint8, filename and a has_<organ> flag per organ.
+
+        With precomputed embeddings it also has embedding_path and sam_cached_pack. The pack is read
+        here so that disk reads happen in the DataLoader workers."""
         image_path = self.image_files[idx]
         image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
         
@@ -223,7 +187,6 @@ class MultiOrganDataset(Dataset):
         # Convert to RGB (SAM expects 3-channel input)
         image_rgb = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
         
-        # Load multi-class mask
         mask_path = self.mask_files[idx]
         mask = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
         
@@ -266,32 +229,15 @@ class MultiOrganDataset(Dataset):
 
 
 def has_any_organ(mask):
-    """
-    Check if mask contains any organ pixels (class > 0).
-    
-    Args:
-        mask: (H, W) numpy array with class IDs
-    
-    Returns:
-        bool: True if any organ present, False otherwise
-    """
+    """True if the mask has any foreground pixel."""
     return (mask > 0).any()
 
 
 def compute_bounding_box(binary_mask):
-    """
-    Compute tight bounding box around binary mask.
-    
-    Args:
-        binary_mask: (H, W) numpy array, values in {0, 1}
-    
-    Returns:
-        box: [x_min, y_min, x_max, y_max] or None if mask is empty
-    """
+    """[x_min, y_min, x_max, y_max] of a binary mask, or None if it is empty."""
     if binary_mask.sum() == 0:
         return None
     
-    # Find coordinates of non-zero pixels
     rows, cols = np.where(binary_mask > 0)
     
     y_min, y_max = rows.min(), rows.max()
@@ -304,16 +250,7 @@ def compute_bounding_box(binary_mask):
 
 
 def compute_union_bounding_box(multi_class_mask):
-    """
-    Compute bounding box around ALL organs (union of all non-background pixels).
-    
-    Args:
-        multi_class_mask: (H, W) numpy array with values {0, 1, 2, 3, 4}
-    
-    Returns:
-        box: [x_min, y_min, x_max, y_max] or None if no organs present
-    """
-    # Create binary mask of all organs (any non-zero value)
+    """One box around all organs together, or None if there are none."""
     organs_mask = (multi_class_mask > 0).astype(np.uint8)
     
     return compute_bounding_box(organs_mask)
@@ -323,16 +260,7 @@ def compute_per_organ_boxes(
     multi_class_mask,
     organ_to_class: Optional[Dict[str, int]] = None,
 ):
-    """
-    Compute separate bounding boxes for each organ.
-    
-    Args:
-        multi_class_mask: (H, W) numpy array with class IDs (layout depends on organ_to_class)
-        organ_to_class: Maps organ key to class id (default: real clinical four organs)
-    
-    Returns:
-        dict: Maps organ name to box [x_min, y_min, x_max, y_max] or None
-    """
+    """{organ: box or None}. organ_to_class defaults to the four clinical organs."""
     if organ_to_class is None:
         organ_to_class = REAL_CLINICAL_ORGAN_TO_CLASS
     boxes = {}
@@ -344,18 +272,7 @@ def compute_per_organ_boxes(
 
 
 def sample_positive_points(binary_mask, num_points=1, rng=None):
-    """
-    Sample random positive points from binary mask.
-    
-    Args:
-        binary_mask: (H, W) numpy array, values in {0, 1}
-        num_points: Number of points to sample
-        rng: numpy random generator for determinism (if None, uses np.random)
-    
-    Returns:
-        points: numpy array of shape (num_points, 2) in [x, y] format
-                or None if mask is empty
-    """
+    """num_points random (x, y) foreground pixels, or None if the mask is empty."""
     if rng is None:
         rng = np.random.default_rng()
     
@@ -379,18 +296,7 @@ def sample_positive_points(binary_mask, num_points=1, rng=None):
 
 
 def sample_multi_organ_points(multi_class_mask, num_points_per_organ=1):
-    """
-    Sample positive points from each organ present in the mask.
-    
-    Args:
-        multi_class_mask: (H, W) numpy array with class IDs {0,1,2,3,4}
-        num_points_per_organ: Number of points to sample per organ
-    
-    Returns:
-        dict: Maps organ name to points array (N, 2) in [x, y] format
-              Keys: 'bladder', 'ptv', 'rectum', 'urethra'
-              Values are None if organ not present
-    """
+    """{organ: positive points or None} for the four clinical organs."""
     points_dict = {}
     for organ_name, class_id in REAL_CLINICAL_ORGAN_TO_CLASS.items():
         organ_mask = (multi_class_mask == class_id).astype(np.uint8)
@@ -403,18 +309,7 @@ def sample_multi_organ_points(multi_class_mask, num_points_per_organ=1):
 
 
 def sample_negative_points_from_ring(organ_mask, ring_width=20, num_neg=3, rng=None):
-    """
-    Sample negative points from ring around organ mask.
-    
-    Args:
-        organ_mask: (H, W) binary mask of the organ
-        ring_width: Width of ring in pixels
-        num_neg: Number of negative points to sample
-        rng: numpy random generator for determinism (if None, uses np.random)
-    
-    Returns:
-        numpy array (num_neg, 2) in [x, y] format, or None if ring is empty
-    """
+    """num_neg random (x, y) pixels from the ring around the organ, or None if the ring is empty."""
     if rng is None:
         rng = np.random.default_rng()
     
@@ -424,13 +319,11 @@ def sample_negative_points_from_ring(organ_mask, ring_width=20, num_neg=3, rng=N
     kernel = np.ones((k, k), np.uint8)
     dilated = cv2.dilate(organ_mask, kernel, iterations=1)
     
-    # Ring = dilated - original
     ring = dilated - organ_mask
     
     if ring.sum() == 0:
         return None
     
-    # Sample from ring
     coords = np.argwhere(ring > 0)  # (N, 2) in [y, x]
     
     if len(coords) == 0:
@@ -457,22 +350,9 @@ def sample_per_organ_points_with_negatives(
     rng=None,
     organ_to_class: Optional[Dict[str, int]] = None,
 ):
-    """
-    Sample positive + negative points separately for each organ.
-    Negatives are sampled from a ring around EACH organ independently.
-    
-    Args:
-        multi_class_mask: (H, W) numpy array with class IDs (layout depends on organ_to_class)
-        num_pos_per_organ: Number of positive points per organ
-        num_neg: Number of negative points per organ (from ring around that organ)
-        ring_width: Width of ring around each organ for negative sampling
-        rng: numpy random generator for determinism (if None, uses np.random)
-        organ_to_class: Maps organ key to class id (default: real clinical four organs)
-    
-    Returns:
-        dict keyed by organ name (same keys as organ_to_class).
-        Each value is a dict with 'points', 'labels', or None if organ not present.
-    """
+    """{organ: {points, labels} or None}, with positives inside the organ and negatives from its ring.
+
+    organ_to_class defaults to the four clinical organs."""
     if rng is None:
         rng = np.random.default_rng()
     if organ_to_class is None:
@@ -488,7 +368,6 @@ def sample_per_organ_points_with_negatives(
         if organ_mask.sum() == 0:
             point_sets[organ_name] = None
         else:
-            # Sample positive points
             pos_points = sample_positive_points(organ_mask, num_pos_per_organ, rng=rng)
             if pos_points is None:
                 point_sets[organ_name] = None
@@ -498,14 +377,12 @@ def sample_per_organ_points_with_negatives(
             neg_points = sample_negative_points_from_ring(organ_mask, ring_width, num_neg, rng=rng)
             
             if neg_points is not None:
-                # Combine positive and negative
                 all_points = np.vstack([pos_points, neg_points])
                 all_labels = np.concatenate([
                     np.ones(len(pos_points), dtype=np.int32),
                     np.zeros(len(neg_points), dtype=np.int32)
                 ])
             else:
-                # Only positive points
                 all_points = pos_points
                 all_labels = np.ones(len(pos_points), dtype=np.int32)
             

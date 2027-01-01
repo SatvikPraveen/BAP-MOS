@@ -1,13 +1,12 @@
-"""
-Comprehensive inference + visualization for **real clinical** Case 1/2 only.
+"""Comprehensive inference + visualization for real clinical Case 1/2 only.
 
-**QA / qualitative figures only** — metrics in ``metrics.csv`` from this script use
-local boundary helpers, not the canonical ``MetricsEvaluator`` training pipeline.
-For paper tables, use checkpoints evaluated via training ``metrics.csv`` or
-``bapmos.inference_output.export_bundle``.
+QA / qualitative figures only - metrics in `metrics.csv` from this script use
+local boundary helpers, not the canonical `MetricsEvaluator` training pipeline.
+For paper tables, use checkpoints evaluated via training `metrics.csv` or
+`bapmos.inference_output.export_bundle`.
 
-By default, looks for runs under ``BAPMOS/runs/<bundle>/Baseline`` (trainer default).
-Legacy layouts under ``data/prostate/caseN/runs/`` are also scanned.
+By default, looks for runs under `BAPMOS/runs/<bundle>/Baseline` (trainer default).
+Legacy layouts under `data/prostate/caseN/runs/` are also scanned.
 
 Runs inference on trained Baseline (+ optional Optimization) models and generates:
 - Prediction masks
@@ -19,7 +18,6 @@ Runs inference on trained Baseline (+ optional Optimization) models and generate
 
 from pathlib import Path
 
-# Path setup not needed - using package-relative imports
 
 import numpy as np
 import torch
@@ -74,7 +72,6 @@ def compute_hd95_msd(pred_mask, gt_mask):
     if not pred.any() or not gt.any():
         return 999.0, 999.0
     
-    # Get surfaces
     pred_border = pred ^ binary_erosion(pred, structure=np.ones((3,3)))
     gt_border = gt ^ binary_erosion(gt, structure=np.ones((3,3)))
     
@@ -82,7 +79,6 @@ def compute_hd95_msd(pred_mask, gt_mask):
     dt_pred = distance_transform_edt(~pred_border)
     dt_gt = distance_transform_edt(~gt_border)
     
-    # Get distances
     distances_pred_to_gt = dt_gt[pred_border]
     distances_gt_to_pred = dt_pred[gt_border]
     
@@ -95,17 +91,15 @@ def compute_hd95_msd(pred_mask, gt_mask):
 
 
 def create_overlay_image(image, gt_mask, pred_mask, class_id=None):
-    """
-    Create overlay visualization.
+    """Create overlay visualization.
     Green = Ground Truth, Red = Prediction, Yellow = Overlap
-    
+
     Args:
         image: Grayscale image (H, W)
         gt_mask: Ground truth mask (H, W) - multiclass
         pred_mask: Prediction mask (H, W) - multiclass
         class_id: If specified, visualize only this class. If None, visualize all.
     """
-    # Convert to RGB
     if len(image.shape) == 2:
         overlay = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
     else:
@@ -120,7 +114,6 @@ def create_overlay_image(image, gt_mask, pred_mask, class_id=None):
         gt_binary = (gt_mask > 0).astype(np.uint8)
         pred_binary = (pred_mask > 0).astype(np.uint8)
     
-    # Create color masks
     green = np.zeros_like(overlay)
     green[:, :, 1] = 255  # Green channel
     
@@ -131,7 +124,6 @@ def create_overlay_image(image, gt_mask, pred_mask, class_id=None):
     yellow[:, :, 1] = 255  # Green
     yellow[:, :, 2] = 255  # Red
     
-    # Apply colors
     overlap = (gt_binary & pred_binary).astype(bool)
     gt_only = (gt_binary & ~pred_binary).astype(bool)
     pred_only = (pred_binary & ~gt_binary).astype(bool)
@@ -154,11 +146,10 @@ class RealDataInference:
     CLASS_NAMES = {0: "Background", **REAL_CLINICAL_CLASS_ID_TO_DISPLAY}
     
     def __init__(self, checkpoint_path, output_dir, data_root=None):
-        """
-        Args:
+        """Args:
             checkpoint_path: Path to best_checkpoint.pth
             output_dir: Where to save visualizations
-            data_root: Path to data directory (default: ``data/prostate/case1``)
+            data_root: Path to data directory (default: `data/prostate/case1`)
         """
         from bapmos.paths import real_case_dataset_dir
 
@@ -167,7 +158,6 @@ class RealDataInference:
         self.data_root = Path(data_root) if data_root is not None else real_case_dataset_dir("case1")
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         
-        # Load checkpoint and config
         print(f"\n{'='*80}")
         print(f"Loading: {self.checkpoint_path.parent.name}")
         print(f"{'='*80}")
@@ -189,7 +179,6 @@ class RealDataInference:
         print(f"Num classes: {self.num_classes}")
         print(f"Seed: {self.seed}")
         
-        # Load model
         sam_checkpoint = self.config.get("sam_checkpoint", "models/sam_base/sam_vit_b_01ec64.pth")
         ckpt_path = resolve_model_checkpoint(sam_checkpoint)
         if not ckpt_path.is_file():
@@ -208,13 +197,11 @@ class RealDataInference:
         
         self.transform = ResizeLongestSide(1024)
         
-        # Create output directories
         self.output_dir.mkdir(parents=True, exist_ok=True)
         (self.output_dir / "test" / "overlays").mkdir(parents=True, exist_ok=True)
         (self.output_dir / "test" / "predictions").mkdir(parents=True, exist_ok=True)
         (self.output_dir / "test" / "per_organ").mkdir(parents=True, exist_ok=True)
         
-        # Load test dataset
         self.test_dataset = MultiOrganDataset(
             data_root=str(self.data_root),
             split="test",
@@ -260,7 +247,6 @@ class RealDataInference:
             
             # Run inference - process each organ separately
             with torch.no_grad():
-                # Get image embeddings once
                 image_embedding = self.model.image_encoder(input_image_torch[None, ...])
                 
                 # Create multiclass prediction mask
@@ -357,7 +343,6 @@ class RealDataInference:
                     mask_np = (mask.squeeze().cpu().numpy() > 0.0).astype(np.uint8)
                     pred_mask[mask_np > 0] = class_id
             
-            # Compute metrics
             dice_scores = []
             hd95_scores = []
             msd_scores = []
@@ -387,7 +372,6 @@ class RealDataInference:
                 **{f'msd_class{i}': msd_scores[i-1] for i in range(1, self.num_classes)},
             })
             
-            # Save prediction mask
             pred_path = self.output_dir / "test" / "predictions" / f"{image_id}_pred.png"
             cv2.imwrite(str(pred_path), pred_mask.astype(np.uint8))
             
@@ -404,12 +388,10 @@ class RealDataInference:
                 organ_path = self.output_dir / "test" / "per_organ" / f"{image_id}_{organ_name}.png"
                 cv2.imwrite(str(organ_path), overlay_organ)
         
-        # Save metrics
         df = pd.DataFrame(results)
         metrics_path = self.output_dir / "test" / "metrics.csv"
         df.to_csv(metrics_path, index=False)
         
-        # Print summary
         print(f"\n{'='*80}")
         print(f"RESULTS SUMMARY")
         print(f"{'='*80}")
@@ -460,7 +442,6 @@ def main():
         outputs_dir = base_dir / "outputs" / "visualizations"
     data_root = (base_dir / "data") if (base_dir / "data").is_dir() else base_dir
     
-    # Find all model directories
     model_dirs = []
     
     if args.model_type:
@@ -501,7 +482,6 @@ def main():
     print(f"Output: {outputs_dir}")
     print(f"{'='*80}\n")
     
-    # Process each model
     for model_dir in model_dirs:
         checkpoint_path = model_dir / "best_checkpoint.pth"
         
@@ -511,10 +491,8 @@ def main():
         else:
             model_type = "Optimization"
         
-        # Create output directory matching structure
         output_dir = outputs_dir / model_type / model_dir.name
         
-        # Run inference
         try:
             inferencer = RealDataInference(
                 checkpoint_path=checkpoint_path,

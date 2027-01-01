@@ -1,12 +1,12 @@
 """Loss-mode policy for BAPMOS vs non-method paths.
 
-**BAP-MOS method** (``bapmos.method`` — Meta SAM or MedSAM init)::
+BAP-MOS method (`bapmos.method` - Meta SAM or MedSAM init)::
 
     training.loss_mode = kervadec   # scheduled CE+Dice + boundary
 
-**Everything else** (external baselines, multiorgan SAM/MedSAM box/points,
-legacy fixed-ratio prompting ``box`` / ``point`` / ``box_point`` /
-``boxpoint_box_point``, legacy bandit policies, nnU-Net)::
+Everything else (external baselines, multiorgan SAM/MedSAM box/points,
+legacy fixed-ratio prompting `box` / `point` / `box_point` /
+`boxpoint_box_point`, legacy bandit policies, nnU-Net)::
 
     training.loss_mode = ce_dice    # regional CE + mean foreground Dice
     # nnU-Net keeps its own stock Dice+CE trainer loss

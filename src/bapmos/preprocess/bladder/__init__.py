@@ -1,4 +1,4 @@
-"""Bladder (PFUS1) preprocessing: JSON→masks, patient splits, verify, dataset helpers."""
+"""Bladder (PFUS1) preprocessing: JSON->masks, patient splits, verify, dataset helpers."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Orchestrate convert + splits + verify (``python -m bapmos.preprocess.bladder``)."""
+    """Orchestrate convert + splits + verify (`python -m bapmos.preprocess.bladder`)."""
     from bapmos.preprocess.bladder._cli import main as _main
 
     return _main(argv)

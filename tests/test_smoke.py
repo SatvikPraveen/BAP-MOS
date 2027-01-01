@@ -397,9 +397,8 @@ def test_hpo_trial_wandb_not_tagged_production():
         _suite_for_production("not_a_real_production_suite")
 
 
-
 def test_config_yaml_self_sufficient_for_trainer():
-    """``--config`` loads as-is: version.yaml must carry data_root + pixel_spacing."""
+    """`--config` loads as-is: version.yaml must carry data_root + pixel_spacing."""
     from bapmos.method.data_adapter import load_yaml_config, repo_root
 
     paths = [
@@ -497,7 +496,7 @@ def test_inner_loop_experiment_names_are_seed_true_run_names():
 
 
 def test_results_collate_seeds_mean_std(tmp_path):
-    """Ingest three seed summaries → paper combined CSVs only."""
+    """Ingest three seed summaries -> paper combined CSVs only."""
     from bapmos.results.collate_seeds import build_corpus, ingest_summary
     from bapmos.results.layout import by_seed_csv_path, corpus_results_root
 
@@ -552,7 +551,7 @@ def test_collate_slice_weighted_pool_matches_investigation(tmp_path):
     site_msds = {
         "simulation": [1.0, 3.0],  # mean 2, n=2
         "case1": [2.0],  # mean 2, n=1
-        "case2": [4.0, 4.0, 4.0],  # mean 4, n=3 → pooled = 3.0
+        "case2": [4.0, 4.0, 4.0],  # mean 4, n=3 -> pooled = 3.0
     }
     for site, msds in site_msds.items():
         metrics = run_dir / site / "metrics"
@@ -884,12 +883,12 @@ def test_medsam_vit_b_load_overlap_when_weights_present():
 
 
 def test_should_skip_in_train_global_test_pooled():
-    """Pooled prostate has no global test.txt — trainers must skip in-train test."""
+    """Pooled prostate has no global test.txt - trainers must skip in-train test."""
     from bapmos.paths import should_skip_in_train_global_test
 
     assert should_skip_in_train_global_test("data/prostate/pooled", "splits_stratified") is True
     assert should_skip_in_train_global_test("data/prostate/pooled", force_skip=True) is True
-    # Missing corpus / missing file → skip (safe default)
+    # Missing corpus / missing file -> skip (safe default)
     assert should_skip_in_train_global_test("/tmp/bapmos_no_such_root", "splits_stratified") is True
 
 

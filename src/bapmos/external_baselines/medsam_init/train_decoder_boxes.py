@@ -1,12 +1,11 @@
-"""
-MedSAM-**initialized** SAM ViT-B decoder fine-tuning with box prompts.
+"""MedSAM-initialized SAM ViT-B decoder fine-tuning with box prompts.
 
-This is **not** frozen MedSAM fixed-box inference: it builds SAM ViT-B, loads
+This is not frozen MedSAM fixed-box inference: it builds SAM ViT-B, loads
 MedSAM-compatible weights, then trains the mask decoder only (same protocol as
-``bapmos.multiorgan.train_sam_multiorgan_decoder_box``). Paper label:
-**MedSAM-init + box decoder fine-tuning**.
+`bapmos.multiorgan.train_sam_multiorgan_decoder_box`). Paper label:
+MedSAM-init + box decoder fine-tuning.
 
-Requires Meta ViT-B architecture file for ``sam_model_registry`` init, then loads
+Requires Meta ViT-B architecture file for `sam_model_registry` init, then loads
 MedSAM (or other compatible) weights on top.
 
 Example:
@@ -16,10 +15,10 @@ Example:
         --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \\
         --medsam_checkpoint models/medsam/medsam_vit_b.pth
 
-Checkpoints default: ``runs/ExternalBaselines/medsam_init/<run_name>/``; optional
-``--run_root runs/pfus1/ExternalBaselines`` for cohort-specific layouts.
+Checkpoints default: `runs/ExternalBaselines/medsam_init/<run_name>/`; optional
+`--run_root runs/pfus1/ExternalBaselines` for cohort-specific layouts.
 
-Resume with ``--resume auto`` and a fixed ``--run_name``.
+Resume with `--resume auto` and a fixed `--run_name`.
 """
 
 from __future__ import annotations
@@ -79,9 +78,9 @@ def _apply_training_cli_overrides(
 def main() -> None:
     """Train (or resume / test-only evaluate) the MedSAM-init box-prompt decoder baseline.
 
-    Builds SAM ViT-B via ``SAMMultiOrganTrainer`` (decoder-only, AdamW with
-    weight_decay 1e-4, flat LR), overlays MedSAM weights, and writes ``config.json``
-    and checkpoints under ``<run_root>/medsam_init/<run_name>/``. Epoch, patience and
+    Builds SAM ViT-B via `SAMMultiOrganTrainer` (decoder-only, AdamW with
+    weight_decay 1e-4, flat LR), overlays MedSAM weights, and writes `config.json`
+    and checkpoints under `<run_root>/medsam_init/<run_name>/`. Epoch, patience and
     batch defaults follow the PFUS1 vs. clinical production protocol.
     """
     root = project_root()

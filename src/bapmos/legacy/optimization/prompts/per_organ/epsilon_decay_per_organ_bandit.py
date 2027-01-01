@@ -1,33 +1,12 @@
-"""
-Per-Organ Epsilon-Decay Multi-Armed Bandit for Adaptive Prompt Selection
+"""Epsilon-greedy with a decay schedule and a separate bandit for each organ.
 
-Maintains separate epsilon-decay bandits for each organ with multiple decay schedules.
-Unlike epsilon-greedy with optional decay, this algorithm is specifically designed
-around decaying exploration strategies.
-
-Scientific Rationale:
-    Different organs have different characteristics:
-    - Size: PTV1 (large tumor target) vs Bladder (variable size)
-    - Shape: Rectum (tubular) vs Bladder (spherical) vs PTV1 (irregular)
-    - Boundary clarity: OARs may have different edge characteristics than tumor
-    - Clinical importance: Different precision requirements for PTV vs OARs
-    
-    Epsilon decay enables:
-    - High initial exploration to discover good strategies
-    - Gradual transition to exploitation as learning progresses
-    - Multiple decay schedules for different learning dynamics
-
-Decay Schedules:
-    - exponential: ε(t) = max(ε_min, ε_0 * decay^t)
-    - linear: ε(t) = max(ε_min, ε_0 - decay_rate * t)
-    - inverse: ε(t) = max(ε_min, ε_0 / (1 + decay_rate * t))
-    - step: ε(t) decreases by factor every N steps
-    - cosine: ε(t) follows cosine annealing schedule
-
-Reference: 
-- Sutton & Barto (2018). Reinforcement Learning: An Introduction.
-- Tokic (2010). Adaptive ε-greedy exploration in reinforcement learning.
-"""
+Schedules, with s = decay step:
+    exponential  e0 * rate^s
+    linear       e0 - rate * s
+    inverse      e0 / (1 + rate * s)
+    step         e0 * rate^floor(s / step_size)
+    cosine       cosine annealing from e0 to e_end over decay_steps
+All are clamped to [epsilon_end, epsilon_start]."""
 
 import numpy as np
 from typing import List, Dict, Any, Literal
@@ -35,34 +14,10 @@ import math
 
 
 class EpsilonDecayBandit:
-    """
-    Epsilon-decay bandit for single organ with multiple decay schedules.
-    
-    Arms:
-        - "box": Box prompts only
-        - "point": Point prompts only
-        - "both": Box + Point prompts simultaneously
-    
-    Decay Schedules:
-        - exponential: Fastest initial decay, common in deep learning
-        - linear: Steady linear reduction
-        - inverse: Slow decay, good for cautious exploration
-        - step: Sudden drops at intervals
-        - cosine: Smooth cosine annealing
-    
-    Args:
-        arms (List[str]): List of arm names (default: ["box", "point", "both"])
-        epsilon_start (float): Initial exploration probability (default: 0.3)
-        epsilon_end (float): Final/minimum epsilon value (default: 0.01)
-        decay_schedule (str): Decay schedule type (default: "exponential")
-        decay_steps (int): Total steps for decay (default: 1000)
-        decay_rate (float): Decay rate parameter (schedule-specific)
-        step_size (int): Steps between drops for 'step' schedule (default: 100)
-        warmup_blocks (int): Number of blocks per arm during warmup (default: 10)
-        min_pulls_per_arm (int): Minimum pulls per arm after warmup (default: 5)
-        reward_clip_max (float): Maximum MSD value for clipping (default: 20.0)
-        seed (int): Random seed for reproducibility
-    """
+    """Epsilon-decay bandit for one organ.
+
+    decay_rate is worked out from epsilon_start, epsilon_end and decay_steps when not given.
+    step_size is only used by the step schedule. reward_clip_max is in mm."""
     
     def __init__(
         self,
@@ -78,7 +33,6 @@ class EpsilonDecayBandit:
         reward_clip_max: float = 20.0,
         seed: int = 0
     ):
-        # Default arms
         if arms is None:
             arms = ["box", "point", "both"]
         
@@ -124,7 +78,6 @@ class EpsilonDecayBandit:
         else:
             self.decay_rate = decay_rate
         
-        # State tracking
         self.arm_counts = {arm: 0 for arm in arms}
         self.arm_rewards = {arm: [] for arm in arms}
         self.arm_avg_rewards = {arm: 0.0 for arm in arms}
@@ -133,24 +86,14 @@ class EpsilonDecayBandit:
         self.decay_step = 0  # Step counter for decay (post-warmup)
         self.current_arm = None
         
-        # History
         self.selection_history = []  # (pull_idx, arm_name, was_exploration, epsilon)
         self.reward_history = []  # (pull_idx, arm_name, reward)
         self.epsilon_history = [epsilon_start]  # Track epsilon over time
         
-        # RNG
         self.rng = np.random.default_rng(seed)
     
     def _compute_epsilon(self, step: int) -> float:
-        """
-        Compute epsilon value for given decay step.
-        
-        Args:
-            step (int): Current decay step (0-indexed, post-warmup)
-        
-        Returns:
-            float: Epsilon value
-        """
+        """Epsilon at a decay step (0 = first step after warmup)."""
         if self.decay_schedule == "exponential":
             # ε(t) = max(ε_end, ε_start * decay_rate^t)
             epsilon = self.epsilon_start * (self.decay_rate ** step)
@@ -182,45 +125,29 @@ class EpsilonDecayBandit:
         return max(self.epsilon_end, min(self.epsilon_start, epsilon))
     
     def select_arm(self) -> str:
-        """
-        Select an arm using epsilon-decay strategy.
-        
-        During warmup (first warmup_blocks * n_arms pulls):
-            - Uniform round-robin exploration
-        
-        After warmup:
-            - Enforce minimum pulls per arm
-            - With probability epsilon: explore (random arm)
-            - With probability 1-epsilon: exploit (best arm)
-            - Decay epsilon according to schedule
-        
-        Returns:
-            str: Selected arm name
-        """
+        """Arm for the next block.
+
+        Round-robin during warmup, then any arm still below min_pulls_per_arm, then a random arm
+        with probability epsilon and the best arm otherwise."""
         was_exploration = False
         
-        # Warmup phase: uniform round-robin
         total_warmup_pulls = self.warmup_blocks * self.n_arms
         if self.total_pulls < total_warmup_pulls:
             arm_idx = self.total_pulls % self.n_arms
             selected_arm = self.arms[arm_idx]
             was_exploration = True
         else:
-            # Post-warmup: enforce minimum pulls per arm
             arms_below_min = [arm for arm in self.arms if self.arm_counts[arm] < self.min_pulls_per_arm]
             
             if arms_below_min:
-                # Force selection of under-explored arm
                 selected_arm = arms_below_min[0]
                 was_exploration = True
             else:
                 # Epsilon-greedy selection with decaying epsilon
                 if self.rng.random() < self.epsilon:
-                    # Explore: select random arm
                     selected_arm = self.rng.choice(self.arms)
                     was_exploration = True
                 else:
-                    # Exploit: select best arm (highest average reward)
                     selected_arm = max(self.arm_avg_rewards, key=self.arm_avg_rewards.get)
                     was_exploration = False
                 
@@ -230,28 +157,17 @@ class EpsilonDecayBandit:
                 self.decay_step += 1
                 self.epsilon = self._compute_epsilon(self.decay_step)
         
-        # Update state
         self.current_arm = selected_arm
         self.total_pulls += 1
         self.arm_counts[selected_arm] += 1
         
-        # Record history
         self.selection_history.append((self.total_pulls, selected_arm, was_exploration, self.epsilon))
         self.epsilon_history.append(self.epsilon)
         
         return selected_arm
     
     def update_reward(self, arm: str, val_metric: float):
-        """
-        Update reward for the given arm.
-        
-        Uses negative MSD as reward (maximize reward = minimize MSD).
-        Clips MSD to prevent noise spikes from dominating learning.
-        
-        Args:
-            arm (str): Arm that was pulled
-            val_metric (float): Validation metric (e.g., MSD in mm)
-        """
+        """Add one block reward for arm: reward = -min(MSD, reward_clip_max)."""
         assert arm in self.arms, f"Unknown arm: {arm}"
         
         # Clip MSD to prevent outliers from dominating
@@ -260,20 +176,13 @@ class EpsilonDecayBandit:
         # Reward = negative metric (maximize reward = minimize metric)
         reward = -clipped_metric
         
-        # Update arm statistics
         self.arm_rewards[arm].append(reward)
         self.arm_avg_rewards[arm] = np.mean(self.arm_rewards[arm])
         
-        # Record history
         self.reward_history.append((self.total_pulls, arm, reward))
     
     def get_statistics(self) -> Dict[str, Any]:
-        """
-        Get current bandit statistics.
-        
-        Returns:
-            dict: Comprehensive statistics including epsilon decay info
-        """
+        """Counts, mean rewards and epsilon decay progress for logging."""
         if self.total_pulls == 0:
             selection_rates = {arm: 0.0 for arm in self.arms}
             exploration_rate = 0.0
@@ -302,12 +211,7 @@ class EpsilonDecayBandit:
         }
     
     def get_best_arm(self) -> str:
-        """
-        Get the arm with highest average reward.
-        
-        Returns:
-            str: Best arm name
-        """
+        """Arm with the highest mean reward."""
         if self.total_pulls == 0:
             return self.arms[0]  # Default
         
@@ -324,39 +228,7 @@ class EpsilonDecayBandit:
 
 
 class EpsilonDecayPerOrganBandit:
-    """
-    Per-organ epsilon-decay bandit for adaptive prompt selection.
-    
-    Maintains a separate EpsilonDecayBandit instance for each organ, allowing
-    organ-specific learning with decaying exploration. Supports multiple
-    decay schedules for different exploration dynamics.
-    
-    Arms:
-        - "box": Box prompts only
-        - "point": Point prompts only
-        - "both": Box + Point prompts simultaneously
-    
-    Design:
-        - Independent bandits: organ-specific learning
-        - Shared hyperparameters: fair comparison across organs
-        - Multiple decay schedules: exponential, linear, inverse, step, cosine
-        - Block-level decisions: arm held for full training block
-        - Reward = -MSD (absolute quality, not improvement)
-    
-    Args:
-        organs (List[str]): List of organ names (e.g., ["rectum", "bladder", "ptv1"])
-        arms (List[str]): List of arm names (default: ["box", "point", "both"])
-        epsilon_start (float): Initial exploration probability (default: 0.3)
-        epsilon_end (float): Final/minimum epsilon value (default: 0.01)
-        decay_schedule (str): Decay schedule type (default: "exponential")
-        decay_steps (int): Total steps for decay (default: 1000)
-        decay_rate (float): Decay rate parameter (schedule-specific, auto-computed if None)
-        step_size (int): Steps between drops for 'step' schedule (default: 100)
-        warmup_blocks (int): Number of blocks per arm during warmup (default: 10)
-        min_pulls_per_arm (int): Minimum pulls per arm after warmup (default: 5)
-        reward_clip_max (float): Maximum MSD value for clipping (default: 20.0)
-        seed (int): Random seed for reproducibility
-    """
+    """One EpsilonDecayBandit per organ, same settings but different seeds."""
     
     def __init__(
         self,
@@ -383,7 +255,6 @@ class EpsilonDecayPerOrganBandit:
         self.arms = arms
         self.n_arms = len(arms)
         
-        # Hyperparameters (shared across all organs)
         self.epsilon_start = epsilon_start
         self.epsilon_end = epsilon_end
         self.decay_schedule = decay_schedule
@@ -395,7 +266,6 @@ class EpsilonDecayPerOrganBandit:
         self.reward_clip_max = reward_clip_max
         self.seed = seed
         
-        # Create separate bandit for each organ
         self.bandits = {}
         for i, organ in enumerate(organs):
             # Use different seed for each organ to avoid synchronization
@@ -414,20 +284,11 @@ class EpsilonDecayPerOrganBandit:
                 seed=organ_seed
             )
         
-        # Global state
         self.total_pulls = 0  # Total across all organs
         self.current_arms = {organ: None for organ in organs}
     
     def select_arm(self, organ: str) -> str:
-        """
-        Select an arm for the specified organ using its epsilon-decay bandit.
-        
-        Args:
-            organ (str): Organ name
-        
-        Returns:
-            str: Selected arm name
-        """
+        """Next arm from this organ's bandit."""
         assert organ in self.organs, f"Unknown organ: {organ}"
         
         selected_arm = self.bandits[organ].select_arm()
@@ -437,57 +298,27 @@ class EpsilonDecayPerOrganBandit:
         return selected_arm
     
     def update_reward(self, organ: str, arm: str, val_metric: float):
-        """
-        Update reward for the specified organ's bandit.
-        
-        Args:
-            organ (str): Organ name
-            arm (str): Arm that was pulled
-            val_metric (float): Validation metric (e.g., MSD in mm)
-        """
+        """Pass the organ's validation MSD (mm) to its bandit."""
         assert organ in self.organs, f"Unknown organ: {organ}"
         
         self.bandits[organ].update_reward(arm, val_metric)
     
     def get_organ_statistics(self, organ: str) -> Dict[str, Any]:
-        """
-        Get statistics for a specific organ's bandit.
-        
-        Args:
-            organ (str): Organ name
-        
-        Returns:
-            dict: Bandit statistics for this organ
-        """
+        """Statistics of one organ."""
         assert organ in self.organs, f"Unknown organ: {organ}"
         return self.bandits[organ].get_statistics()
     
     def get_best_arm(self, organ: str) -> str:
-        """
-        Get best arm for a specific organ.
-        
-        Args:
-            organ (str): Organ name
-        
-        Returns:
-            str: Best arm name for this organ
-        """
+        """Arm with the highest mean reward for one organ."""
         assert organ in self.organs, f"Unknown organ: {organ}"
         return self.bandits[organ].get_best_arm()
     
     def get_all_statistics(self) -> Dict[str, Any]:
-        """
-        Get aggregated statistics across all organs.
-        
-        Returns:
-            dict: Comprehensive statistics including per-organ and aggregated metrics
-                  (includes total_blocks for trainer compatibility)
-        """
+        """Per-organ statistics plus totals over all organs."""
         per_organ = {}
         for organ in self.organs:
             per_organ[organ] = self.get_organ_statistics(organ)
         
-        # Aggregate arm counts across all organs
         aggregated_arm_counts = {arm: 0 for arm in self.arms}
         aggregated_arm_rewards = {arm: [] for arm in self.arms}
         
@@ -495,11 +326,9 @@ class EpsilonDecayPerOrganBandit:
             stats = per_organ[organ]
             for arm in self.arms:
                 aggregated_arm_counts[arm] += stats["arm_counts"][arm]
-                # Collect all rewards for this arm across organs
                 if len(self.bandits[organ].arm_rewards[arm]) > 0:
                     aggregated_arm_rewards[arm].extend(self.bandits[organ].arm_rewards[arm])
         
-        # Compute aggregated average rewards
         aggregated_avg_rewards = {}
         for arm in self.arms:
             if len(aggregated_arm_rewards[arm]) > 0:
@@ -507,7 +336,6 @@ class EpsilonDecayPerOrganBandit:
             else:
                 aggregated_avg_rewards[arm] = 0.0
         
-        # Aggregated selection rates
         if self.total_pulls > 0:
             aggregated_selection_rates = {
                 arm: count / self.total_pulls
@@ -516,16 +344,13 @@ class EpsilonDecayPerOrganBandit:
         else:
             aggregated_selection_rates = {arm: 0.0 for arm in self.arms}
         
-        # Average epsilon across organs
         avg_epsilon = np.mean([self.bandits[organ].epsilon for organ in self.organs])
         
-        # Aggregate exploration rate
         total_exploration_rate = 0.0
         for organ in self.organs:
             total_exploration_rate += per_organ[organ]["exploration_rate"]
         avg_exploration_rate = total_exploration_rate / self.n_organs if self.n_organs > 0 else 0.0
         
-        # Average decay progress
         avg_decay_progress = np.mean([
             per_organ[organ]["epsilon_progress"] for organ in self.organs
         ])
@@ -548,12 +373,7 @@ class EpsilonDecayPerOrganBandit:
         }
     
     def get_best_arms_per_organ(self) -> Dict[str, str]:
-        """
-        Get the best arm for each organ.
-        
-        Returns:
-            dict: {organ_name: best_arm_name}
-        """
+        """{organ: best arm}"""
         return {organ: self.get_best_arm(organ) for organ in self.organs}
     
     def __repr__(self):

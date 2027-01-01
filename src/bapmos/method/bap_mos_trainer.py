@@ -1,26 +1,18 @@
-"""
-BAP-MOS training loop integrating prompt geometry, bandit policy, and bandit reward.
+"""BAP-MOS training loop.
 
-Training flow per decision block (K batches):
-  1. ``BlockScheduler.begin_block`` — select frozen arms per organ (no t/N_a increment).
-  2. Train K batches with ``prompt_geometry`` + single-forward SAM per organ
-     (image embedding computed once per image; only the mask decoder is updated).
-  3. Per-organ val-probe metrics (Dice, MSD, HD95) → reward (composite by default;
-     MSD-only for ``fixed_clip`` / ``curriculum``) → ``BlockScheduler.end_block``.
+For every block of K batches:
+  1. pick one prompt type per organ and keep it for the whole block
+  2. train the SAM mask decoder on the K batches (one image embedding per image)
+  3. score a fixed set of validation slices and give each organ's bandit its reward
 
-After each epoch: val metrics (MSD, Dice, HD95) for monitoring; optional full
-train metrics when ``evaluation.eval_train_metrics`` is true.
-Best-checkpoint selection uses the configured validation **objective**
-(``evaluation.objective_metric``, typically ``ptv_kfold_msd``).
-After training: test-split evaluation with best checkpoint (when enabled).
+After every epoch the full validation split is scored. The best checkpoint and early stopping
+use evaluation.objective_metric, which is ptv_kfold_msd in the paper.
 
-Optional ``common.use_cached_image_embeddings`` skips the frozen ViT encoder when
-precomputed ``.pt`` packs are provided via ``common.image_embedding_dir``.
+With common.use_cached_image_embeddings the frozen image encoder is skipped and embeddings are
+read from common.image_embedding_dir.
 
-Checkpoint resume restores model/optimizer/bandit/scheduler state and core RNGs
-(Python / NumPy / Torch / CUDA). Exact DataLoader shuffle order may still drift if
-workers or sampler epoch state are not fully controlled by those RNGs.
-"""
+Resuming restores the model, optimizer, bandit, scheduler and RNG states. The DataLoader shuffle
+order can still differ when several workers are used."""
 
 from __future__ import annotations
 
@@ -84,7 +76,7 @@ logger = logging.getLogger(__name__)
 
 
 def _skip_global_test_split(data_root: str | Path) -> bool:
-    """Pooled prostate has no global ``test.txt``; per-site tests are exported separately."""
+    """Pooled prostate has no global `test.txt`; per-site tests are exported separately."""
     from bapmos.paths import is_pooled_prostate_training_root
 
     return is_pooled_prostate_training_root(data_root)
@@ -99,7 +91,7 @@ except ImportError:
 
 
 def setup_logging(log_dir: Path) -> None:
-    """Route INFO logging to ``<log_dir>/train.log`` and stderr (replaces existing handlers)."""
+    """Route INFO logging to `<log_dir>/train.log` and stderr (replaces existing handlers)."""
     log_dir.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
@@ -136,7 +128,7 @@ METRICS_CSV_FIELDS = [
 
 
 def _ckpt_meta(path: Path) -> Optional[Dict[str, Any]]:
-    """``epoch_index`` and ``best_val_msd_mm`` of a checkpoint file (CPU, no model), or None."""
+    """`epoch_index` and `best_val_msd_mm` of a checkpoint file (CPU, no model), or None."""
     if not path.is_file():
         return None
     try:
@@ -147,7 +139,7 @@ def _ckpt_meta(path: Path) -> Optional[Dict[str, Any]]:
 
 
 def _last_csv_epoch(path: Path) -> int:
-    """1-based epoch of the last row of a csv whose first column is ``epoch`` (0 if none)."""
+    """1-based epoch of the last row of a csv whose first column is `epoch` (0 if none)."""
     if not path.is_file():
         return 0
     lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -157,7 +149,7 @@ def _last_csv_epoch(path: Path) -> int:
 
 
 class BAPMOSTrainer:
-    """End-to-end BAP-MOS trainer (decoder-only SAM + per-organ UCB-Tuned bandit)."""
+    """Trains the SAM mask decoder with per-organ bandit prompts."""
 
     def __init__(self, config: dict) -> None:
         self.cfg = config
@@ -170,7 +162,7 @@ class BAPMOSTrainer:
         eval_cfg = config.get("evaluation", {})
         wandb_cfg = config.get("wandb", {})
 
-        # Required protocol fields — validate before loading SAM weights.
+        # Required protocol fields - validate before loading SAM weights.
         if not common.get("data_root"):
             raise ValueError(
                 "config common.data_root is required "
@@ -390,7 +382,7 @@ class BAPMOSTrainer:
         *,
         data_root: Optional[str] = None,
     ) -> None:
-        """Set organ→class mapping and, given ``data_root``, evaluator labels, spacing and objective organ."""
+        """Set organ->class mapping and, given `data_root`, evaluator labels, spacing and objective organ."""
         self.organ_to_class = organ_to_class
         self.num_classes = num_classes
         if data_root is not None:
@@ -450,7 +442,7 @@ class BAPMOSTrainer:
             image = image.detach().cpu().numpy()
         arr = np.asarray(image)
         if arr.ndim == 3 and arr.shape[0] in (1, 3) and arr.shape[-1] not in (1, 3):
-            # CHW → HWC
+            # CHW -> HWC
             arr = np.transpose(arr, (1, 2, 0))
         return arr
 
@@ -521,7 +513,7 @@ class BAPMOSTrainer:
         pack: dict,
         source: str,
     ) -> Tuple[torch.Tensor, Tuple[int, int]]:
-        """Validate cached pack and move embedding to ``self.device`` (float32)."""
+        """Validate cached pack and move embedding to `self.device` (float32)."""
         if "image_embedding" not in pack or "original_size" not in pack:
             raise KeyError(f"Invalid embedding pack (missing keys): {source}")
         cached_ckpt = pack.get("checkpoint")
@@ -597,7 +589,7 @@ class BAPMOSTrainer:
         embedding_path: Optional[str] = None,
         cached_embedding_pack: Optional[dict] = None,
     ) -> Optional[Tuple[torch.Tensor, torch.Tensor]]:
-        """Per-organ decode → stacked multi-class logits (1, C, H, W) at decoder resolution."""
+        """Per-organ decode -> stacked multi-class logits (1, C, H, W) at decoder resolution."""
         image_rgb = self._as_numpy_hwc(image_rgb)
         mask_multi = self._as_numpy_mask(mask_multi)
         prompts = build_prompts_for_slice(
@@ -705,10 +697,10 @@ class BAPMOSTrainer:
 
     @staticmethod
     def _setup_wandb_metric_definitions() -> None:
-        """Epoch charts share ``epoch``; block charts use ``block_step``.
+        """Epoch charts share `epoch`; block charts use `block_step`.
 
-        Block metrics live under ``bandit_block/*`` (not ``bandit/block/*``) so they do
-        not overlap the epoch-level ``bandit/*`` glob / step metric.
+        Block metrics live under `bandit_block/*` (not `bandit/block/*`) so they do
+        not overlap the epoch-level `bandit/*` glob / step metric.
         """
         if wandb is None:
             return
@@ -742,18 +734,10 @@ class BAPMOSTrainer:
         wandb.log(payload)
 
     def train_epoch(self, train_loader, val_loader) -> Tuple[float, Dict[str, int]]:
-        """One training epoch with in-epoch bandit block transitions.
+        """One training epoch. Blocks can start and end in the middle of it.
 
-        Block lifecycle invariant (``BlockScheduler``):
-        - ``needs_new_block()`` iff ``current_arms`` is empty (no open block).
-        - ``begin_block`` freezes arms and resets the in-block counter.
-        - ``register_batch()`` advances by one dataloader step (not sample count);
-          returns True when ``batches_in_block >= block_size_batches``.
-        - ``end_block`` commits rewards and clears arms → ``needs_new_block()`` again.
-        Mid-epoch ``begin_block`` after ``end_block`` is intentional so the next
-        batches immediately open a new block without waiting for the next epoch.
-        ``val_loader`` is unused here; full-split val runs in ``train()`` after the epoch.
-        """
+        A new block is opened right after the previous one ends. val_loader is not used here, because
+        the full validation pass runs in train() after the epoch."""
         _ = val_loader
         if self.scheduler.needs_new_block():
             present = self.organ_keys
@@ -950,8 +934,8 @@ class BAPMOSTrainer:
         return start
 
     def _materialize(self, run_dir: Path, epoch: int, *, improved: bool) -> None:
-        """Write the files derived from the committed state of 0-based ``epoch`` (idempotent:
-        the metrics row is appended only when the csv's last epoch is below ``epoch + 1``)."""
+        """Write the files derived from the committed state of 0-based `epoch` (idempotent:
+        the metrics row is appended only when the csv's last epoch is below `epoch + 1`)."""
         if improved:
             self.save_checkpoint(run_dir / "best_checkpoint.pth", self.best_val_msd, tag="best")
         metrics_path = run_dir / "metrics.csv"
@@ -965,7 +949,7 @@ class BAPMOSTrainer:
         A checkpoint of the fixed trainer carries the committed selection state: the files of
         its epoch are finished and checked against it. A legacy checkpoint (written before the
         epoch's selection update) is one epoch stale; its best value and patience counter are
-        recomputed from ``best_checkpoint.pth``, whose epoch is the last improving one.
+        recomputed from `best_checkpoint.pth`, whose epoch is the last improving one.
         """
         info = self._resume_info
         if not info:
@@ -1012,12 +996,12 @@ class BAPMOSTrainer:
         skip_test: bool = False,
         start_epoch: int = 0,
     ) -> None:
-        """Run epochs from ``start_epoch`` with early stopping on the validation objective.
+        """Run epochs from `start_epoch` with early stopping on the validation objective.
 
-        Each epoch appends a row to ``<run_dir>/metrics.csv`` and rewrites
-        ``last_checkpoint.pth``; ``best_checkpoint.pth`` is replaced when the objective
-        improves by more than ``val_msd_min_delta``. When enabled, the test split is then
-        evaluated with ``best_checkpoint.pth`` (metrics/JSON only).
+        Each epoch appends a row to `<run_dir>/metrics.csv` and rewrites
+        `last_checkpoint.pth`; `best_checkpoint.pth` is replaced when the objective
+        improves by more than `val_msd_min_delta`. When enabled, the test split is then
+        evaluated with `best_checkpoint.pth` (metrics/JSON only).
         """
         self.run_dir = run_dir
         metrics_path = run_dir / "metrics.csv"
@@ -1196,8 +1180,8 @@ class BAPMOSTrainer:
             canon_dir = None
             if is_primary_inference_seed_run(cfg=self.cfg, run_name=run_dir.name):
                 canon_dir = bapmos_method_test_output_dir_from_config(self.cfg)
-            # Metrics/JSON only — stratified PNG/PDF protocol is via
-            # ``python -m bapmos.method.run_test_inference`` (seed-42 primary).
+            # Metrics/JSON only - stratified PNG/PDF protocol is via
+            # `python -m bapmos.method.run_test_inference` (seed-42 primary).
             logger.info(
                 "Running test split metrics → %s (canonical: %s). "
                 "Stratified inference_output panels require run_test_inference.",
@@ -1247,7 +1231,7 @@ def _overlay_runtime_speed_settings(dst: Dict[str, Any], src: Dict[str, Any]) ->
 def exclusive_val_loader(val_loader, probe_indices: np.ndarray):
     """Val loader without the bandit-probe slices (disjoint probe / selection subsets).
 
-    With ``bandit.probe_exclusive: true`` the probe keeps driving bandit rewards, while
+    With `bandit.probe_exclusive: true` the probe keeps driving bandit rewards, while
     checkpoint selection and early stopping see only the remaining val slices.
     """
     from torch.utils.data import DataLoader, Subset
@@ -1283,10 +1267,10 @@ def run_training_job(
 ) -> Path:
     """Train one resolved config (experiment overrides already applied).
 
-    On resume, the checkpoint's ``config`` (including ``run_dir``) is restored so
-    training continues in the original run folder. Pass ``cli_overrides`` to
-    re-apply flags such as ``no_wandb`` / ``skip_test`` after that replacement.
-    Runtime speed settings (``eval_train_metrics``, cached embeddings) are overlaid
+    On resume, the checkpoint's `config` (including `run_dir`) is restored so
+    training continues in the original run folder. Pass `cli_overrides` to
+    re-apply flags such as `no_wandb` / `skip_test` after that replacement.
+    Runtime speed settings (`eval_train_metrics`, cached embeddings) are overlaid
     from the freshly composed YAML so resume picks up operator speedups.
     """
     fresh_cfg = copy.deepcopy(cfg)

@@ -1,16 +1,15 @@
-"""
-Dataset taxonomy for baseline SAM training (multi-organ and single-organ).
+"""Dataset taxonomy for baseline SAM training (multi-organ and single-organ).
 
-Canonical training corpora live under ``BAPMOS/data/``::
+Canonical training corpora live under `BAPMOS/data/`::
 
     data/prostate/pooled/          # pooled clinical (4 organs)
     data/prostate/case1|case2/     # single-site clinical
     data/prostate/simulation/      # simulation (3 organs)
     data/bladder/pfus1/            # PFUS1 (8 organs)
 
-Split folders default to ``splits_stratified`` (prostate) or
-``splits_patient_70_15_15_seed42`` (PFUS1). Optional parent-layout fallbacks
-may also resolve legacy ``preprocessing/`` paths via ``bapmos.paths``.
+Split folders default to `splits_stratified` (prostate) or
+`splits_patient_70_15_15_seed42` (PFUS1). Optional parent-layout fallbacks
+may also resolve legacy `preprocessing/` paths via `bapmos.paths`.
 
 Background-only *slices* are excluded from stratified splits; class 0 (background
 pixels) remains in multiclass masks for every structure-containing slice.
@@ -53,10 +52,10 @@ from bapmos.paths import (
 )
 
 
-# Defaults aligned with ``configs/*/common.pixel_spacing`` (mm/pixel).
+# Defaults aligned with `configs/*/common.pixel_spacing` (mm/pixel).
 PIXEL_SPACING_CLINICAL_MM: Tuple[float, float] = (0.159072, 0.159072)
 PIXEL_SPACING_SIMULATION_MM: Tuple[float, float] = (0.14971, 0.14971)
-# PFUS1 freehand ultrasound — no DICOM spacing in bundle; use 1.0 mm (pixel-native metrics).
+# PFUS1 freehand ultrasound - no DICOM spacing in bundle; use 1.0 mm (pixel-native metrics).
 PIXEL_SPACING_PFUS1_MM: Tuple[float, float] = (1.0, 1.0)
 
 # Default split subdirectory under each dataset bundle.
@@ -80,7 +79,7 @@ class BaselineTaxonomyProfile:
 
 
 def resolve_training_data_root_path(data_root) -> Path:
-    """Absolute, resolved ``data_root``; relative paths are taken from the project root."""
+    """Absolute, resolved `data_root`; relative paths are taken from the project root."""
     p = Path(data_root)
     if not p.is_absolute():
         p = project_root() / p
@@ -88,12 +87,12 @@ def resolve_training_data_root_path(data_root) -> Path:
 
 
 def is_simulation_training_root(data_root) -> bool:
-    """True when ``data_root`` resolves to the canonical simulation bundle."""
+    """True when `data_root` resolves to the canonical simulation bundle."""
     return resolve_training_data_root_path(data_root) == simulation_dataset_dir().resolve()
 
 
 def is_real_clinical_training_root(data_root) -> bool:
-    """True when ``data_root`` resolves to Case 1 or Case 2 preprocessing bundles."""
+    """True when `data_root` resolves to Case 1 or Case 2 preprocessing bundles."""
     resolved = resolve_training_data_root_path(data_root)
     return resolved in (
         real_case_dataset_dir("case1").resolve(),
@@ -102,17 +101,16 @@ def is_real_clinical_training_root(data_root) -> bool:
 
 
 def default_splits_subdir(data_root) -> str:
-    """Default split folder name for a canonical training ``data_root``."""
+    """Default split folder name for a canonical training `data_root`."""
     if is_pfus1_training_root(data_root) or is_pfus1_advanced_training_root(data_root):
         return PFUS1_SPLITS_SUBDIR
     return "splits_stratified"
 
 
 def get_baseline_taxonomy_profile(data_root) -> BaselineTaxonomyProfile:
-    """
-    Return taxonomy for multi-organ / single-organ baseline training.
+    """Return taxonomy for multi-organ / single-organ baseline training.
 
-    Raises ``ValueError`` for unknown roots (no silent default to clinical).
+    Raises `ValueError` for unknown roots (no silent default to clinical).
     """
     resolved = resolve_training_data_root_path(data_root)
     if is_pfus1_advanced_training_root(resolved):

@@ -1,12 +1,12 @@
 """Recompute Dice / MSD / HD95 on the native GT grid with physical spacing.
 
-Re-scores saved ``pred_ids`` PNGs from exports made before every method was
-scored on the native grid (``bapmos.metrics.evaluation_grid``):
-  - Nearest-neighbor align pred → GT shape if needed
+Re-scores saved `pred_ids` PNGs from exports made before every method was
+scored on the native grid (`bapmos.metrics.evaluation_grid`):
+  - Nearest-neighbor align pred -> GT shape if needed
   - Dice on that grid
-  - MSD / HD95 with taxonomy ``pixel_spacing_mm`` (true mm)
-  - Do **not** overwrite existing export ``metrics/``; write ``metrics_native_redone/``
-    under inference runs, then collate into published ``by_seed/`` + ``combined/*_mean_std.csv``
+  - MSD / HD95 with taxonomy `pixel_spacing_mm` (true mm)
+  - Do not overwrite existing export `metrics/`; write `metrics_native_redone/`
+    under inference runs, then collate into published `by_seed/` + `combined/*_mean_std.csv`
 
 Examples::
 
@@ -63,11 +63,11 @@ class RunSpec:
 
 
 def _canonical_run_name(method: str, run_name: str) -> str:
-    """Match ``by_seed`` keys used by collate.
+    """Match `by_seed` keys used by collate.
 
-    Examples: ``unet_pooled_seed42`` → ``pooled_seed42``;
-    ``unet_pfus1_seed42_native_redone`` → ``pfus1_seed42``.
-    Leaves families like ``ucb1_global_seed42`` intact.
+    Examples: `unet_pooled_seed42` -> `pooled_seed42`;
+    `unet_pfus1_seed42_native_redone` -> `pfus1_seed42`.
+    Leaves families like `ucb1_global_seed42` intact.
     """
     name = str(run_name).strip()
     if name.endswith("_native_redone"):
@@ -99,8 +99,8 @@ def _data_root(corpus: str, repo: Path) -> Path:
 def _stem_from_split_token(token: str) -> str:
     """Map split tokens to mask/pred stems.
 
-    Examples: ``slice_001.png`` → ``slice_001``;
-    ``P001/frame_000`` → ``P001_frame_000`` (PFUS1).
+    Examples: `slice_001.png` -> `slice_001`;
+    `P001/frame_000` -> `P001_frame_000` (PFUS1).
     """
     token = token.strip().replace("\\", "/")
     if "/" in token:
@@ -191,11 +191,11 @@ def _read_label_png(path: Path) -> np.ndarray:
 
 
 def audit_corpus(corpus: str, *, repo: Optional[Path] = None) -> Path:
-    """Check each run's saved ``pred_ids`` PNGs against the test split, per site.
+    """Check each run's saved `pred_ids` PNGs against the test split, per site.
 
-    Writes ``results/<corpus>/<dataset>/combined/<corpus>_<dataset>_pred_audit_redone.csv``
+    Writes `results/<corpus>/<dataset>/combined/<corpus>_<dataset>_pred_audit_redone.csv`
     with counts of expected / saved / missing / shape-mismatched / unreadable
-    predictions and a ``complete_for_native_recompute`` flag; returns its path.
+    predictions and a `complete_for_native_recompute` flag; returns its path.
     """
     repo = repo or project_root()
     data_root = _data_root(corpus, repo)
@@ -308,7 +308,7 @@ def recompute_run_native(
     corpus: str,
     repo: Path,
 ) -> Dict[str, Path]:
-    """Write ``metrics_native_redone/`` under each site (or run root for bladder)."""
+    """Write `metrics_native_redone/` under each site (or run root for bladder)."""
     data_root = _data_root(corpus, repo)
     masks_dir = find_combined_masks_dir(data_root)
     taxonomy = get_baseline_taxonomy_profile(data_root)
@@ -389,10 +389,10 @@ def _by_seed_dir(corpus: str, method: str, *, repo: Path) -> Path:
 
 
 def _native_metrics_dir(export_dir: Path) -> Optional[Path]:
-    """Directory holding native-grid metrics for one export, or ``None``.
+    """Directory holding native-grid metrics for one export, or `None`.
 
-    Re-scored ``metrics_native_redone/`` wins. Otherwise ``metrics/`` qualifies only
-    when the export's ``evaluation_meta.json`` records the native evaluation grid, so
+    Re-scored `metrics_native_redone/` wins. Otherwise `metrics/` qualifies only
+    when the export's `evaluation_meta.json` records the native evaluation grid, so
     metrics from exports scored on a resized grid are never ingested.
     """
     redone = export_dir / "metrics_native_redone"
@@ -448,7 +448,7 @@ def _build_combined_redone(corpus: str, *, repo: Path) -> List[Path]:
         for csv_path in sorted(method_dir.glob("*.csv")):
             with csv_path.open(newline="", encoding="utf-8") as f:
                 for r in csv.DictReader(f):
-                    # For mean±std grouping, map run_name → experiment key like collate build
+                    # For mean±std grouping, map run_name -> experiment key like collate build
                     row = dict(r)
                     row["run_name"] = experiment_key_from_run_name(str(row.get("run_name") or ""))
                     seed_rows.append(row)
@@ -489,7 +489,7 @@ def _write_mean_std(path: Path, rows: Sequence[Dict[str, Any]]) -> None:
 
 
 def run_corpus(corpus: str, *, repo: Optional[Path] = None) -> Dict[str, Any]:
-    """Audit, re-score every complete run on the native grid, re-ingest into ``by_seed/``, rebuild ``combined/``.
+    """Audit, re-score every complete run on the native grid, re-ingest into `by_seed/`, rebuild `combined/`.
 
     Prostate runs count as complete only when all three test sites are complete.
     Returns paths and the lists of recomputed and skipped runs.
@@ -589,10 +589,10 @@ def _ingest_bladder_metrics_native_redone(spec: RunSpec, *, repo: Path) -> Path:
 
 
 def ingest_exports_corpus(corpus: str, *, repo: Optional[Path] = None) -> Dict[str, Any]:
-    """Build published ``by_seed/`` + ``combined/*_mean_std.csv`` from native-grid metrics.
+    """Build published `by_seed/` + `combined/*_mean_std.csv` from native-grid metrics.
 
-    Reads ``metrics_native_redone/`` where present, else the export's ``metrics/`` when
-    its ``evaluation_meta.json`` records the native grid. Runs with neither are skipped.
+    Reads `metrics_native_redone/` where present, else the export's `metrics/` when
+    its `evaluation_meta.json` records the native grid. Runs with neither are skipped.
     """
     repo = repo or project_root()
     root = _inference_root(corpus, repo)
@@ -633,7 +633,7 @@ def ingest_exports_corpus(corpus: str, *, repo: Optional[Path] = None) -> Dict[s
 
 
 def main() -> None:
-    """CLI: ``audit``, ``run`` (audit + recompute + collate) or ``ingest-exports``."""
+    """CLI: `audit`, `run` (audit + recompute + collate) or `ingest-exports`."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)

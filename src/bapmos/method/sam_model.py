@@ -1,6 +1,4 @@
-"""
-SAM ViT-B wrapper: frozen encoders, trainable mask decoder, single-forward 'both' prompts.
-"""
+"""SAM ViT-B with frozen encoders and a trainable mask decoder."""
 
 from __future__ import annotations
 
@@ -19,10 +17,9 @@ DEFAULT_META_SAM_CHECKPOINT = "models/sam_base/sam_vit_b_01ec64.pth"
 
 
 class FrozenSAMMultiOrgan(nn.Module):
-    """
-    Segment Anything Model (ViT-B) with frozen image_encoder and prompt_encoder.
+    """Segment Anything Model (ViT-B) with frozen image_encoder and prompt_encoder.
 
-    Only ``mask_decoder`` parameters are trainable (requires_grad=True).
+    Only `mask_decoder` parameters are trainable (requires_grad=True).
     """
 
     def __init__(
@@ -84,7 +81,7 @@ class FrozenSAMMultiOrgan(nn.Module):
     def prepare_image(self, image_rgb: np.ndarray, device: torch.device) -> Tuple[torch.Tensor, Tuple[int, int]]:
         """Resize and normalize image; return (1, 3, H, W) tensor and original (H, W).
 
-        Expects a channel-last RGB NumPy array of shape ``(H, W, 3)``.
+        Expects a channel-last RGB NumPy array of shape `(H, W, 3)`.
         """
         if not isinstance(image_rgb, np.ndarray):
             raise TypeError(f"image_rgb must be np.ndarray, got {type(image_rgb)}")
@@ -116,9 +113,7 @@ class FrozenSAMMultiOrgan(nn.Module):
         original_size: Tuple[int, int],
         device: torch.device,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """
-        Encode box and/or points in one prompt_encoder call when mode is 'both'.
-        """
+        """Encode box and/or points in one prompt_encoder call when mode is 'both'."""
         mode = prompt.effective_mode
         box_t: Optional[torch.Tensor] = None
         points_tuple: Optional[Tuple[torch.Tensor, torch.Tensor]] = None

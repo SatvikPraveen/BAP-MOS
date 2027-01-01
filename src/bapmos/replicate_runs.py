@@ -2,13 +2,13 @@
 
 Convention (seed-true run names)::
 
-    primary  seed 42 → ``pooled_seed42``
-    rep2     seed 43 → ``pooled_seed43_rep2``
-    rep3     seed 44 → ``pooled_seed44_rep3``
+    primary  seed 42 -> `pooled_seed42`
+    rep2     seed 43 -> `pooled_seed43_rep2`
+    rep3     seed 44 -> `pooled_seed44_rep3`
 
-Same pattern for bladder: ``pfus1_seed42`` / ``pfus1_seed43_rep2`` / ``pfus1_seed44_rep3``.
+Same pattern for bladder: `pfus1_seed42` / `pfus1_seed43_rep2` / `pfus1_seed44_rep3`.
 
-See ``docs/SEEDS.md``.
+See `docs/SEEDS.md`.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def _parse_primary_seed(primary_run_name: str, primary_seed: int | None) -> int:
 
 
 def replicate_index(run_name: str, primary_run_name: str, *, primary_seed: int | None = None) -> int | None:
-    """Replicate index (2 or 3) if ``run_name`` is a replicate of ``primary_run_name``, else None."""
+    """Replicate index (2 or 3) if `run_name` is a replicate of `primary_run_name`, else None."""
     for idx in REPLICATE_INDICES:
         if run_name == replicate_run_name(
             primary_run_name, idx, primary_seed=primary_seed
@@ -57,10 +57,9 @@ def replicate_run_name(
     *,
     primary_seed: int | None = None,
 ) -> str:
-    """
-    Return seed-true replicate run name.
+    """Return seed-true replicate run name.
 
-    Example: ``pooled_seed42`` + rep 2 → ``pooled_seed43_rep2``
+    Example: `pooled_seed42` + rep 2 -> `pooled_seed43_rep2`
     (training seed 43, replicate index 2).
     """
     if replicate not in REPLICATE_INDICES:
@@ -102,7 +101,7 @@ def is_replicate_run_name(
     *,
     primary_seed: int | None = None,
 ) -> bool:
-    """True if ``run_name`` equals one of the replicate names derived from ``primary_run_name``."""
+    """True if `run_name` equals one of the replicate names derived from `primary_run_name`."""
     return run_name in {
         replicate_run_name(primary_run_name, idx, primary_seed=primary_seed)
         for idx in REPLICATE_INDICES

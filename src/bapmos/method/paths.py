@@ -1,4 +1,4 @@
-"""Path helpers for BAP-MOS method runs and flat test output under ``output/``."""
+"""Run and output folders of BAP-MOS runs."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ def _project_root() -> Path:
 
 
 def runs_bundle_from_data_root(data_root: str | Path) -> str:
-    """Map preprocessing path to ``runs/<bundle>/`` slug (case_1, case_2, simulation)."""
+    """Map preprocessing path to `runs/<bundle>/` slug (case_1, case_2, simulation)."""
     from bapmos.paths import dataset_bundle_tag
 
     return dataset_bundle_tag(str(data_root))
@@ -25,7 +25,7 @@ def runs_bundle_from_config(cfg: Dict[str, Any]) -> str:
 
 
 def optimization_strategy_dir(cfg: Dict[str, Any]) -> str:
-    """Subdirectory under ``runs/<bundle>/Optimization/`` for this ablation."""
+    """Subdirectory under `runs/<bundle>/Optimization/` for this ablation."""
     ablation_id = str(cfg.get("ablation", {}).get("id", "bapmos"))
     if ablation_id.startswith("bapmos_"):
         return ablation_id
@@ -33,8 +33,7 @@ def optimization_strategy_dir(cfg: Dict[str, Any]) -> str:
 
 
 def run_directory_layout(cfg: Dict[str, Any]) -> str:
-    """
-    Checkpoint parent (timestamped run name appended by trainer)::
+    """Checkpoint parent (timestamped run name appended by trainer)::
 
         runs/<bundle>/Optimization/bapmos_<ablation_id>/
     """
@@ -44,10 +43,9 @@ def run_directory_layout(cfg: Dict[str, Any]) -> str:
 
 
 def method_slug_from_config(cfg: Dict[str, Any]) -> str:
-    """
-    Flat folder name under ``output/<dataset-layout>/``.
+    """Flat folder name under `output/<dataset-layout>/`.
 
-    Examples: ``bapmos_production_seed42``, ``bapmos_pooled_seed43``.
+    Examples: `bapmos_production_seed42`, `bapmos_pooled_seed43`.
     """
     version = str(cfg.get("ablation", {}).get("version", "vx"))
     exp = str(cfg.get("experiment_name", "default_seed42"))
@@ -58,8 +56,7 @@ def method_slug_from_config(cfg: Dict[str, Any]) -> str:
 
 
 def bapmos_output_layout_root(data_root: str | Path) -> Path:
-    """
-    Method test-export root::
+    """Method test-export root::
 
         inference_output/prostate/pooled/
         inference_output/bladder/pfus1/
@@ -74,7 +71,7 @@ def bapmos_method_test_output_dir(
     data_root: str | Path,
     method_slug: str,
 ) -> Path:
-    """``output/<layout>/<method_slug>/``."""
+    """`output/<layout>/<method_slug>/`."""
     slug = method_slug.strip().replace("-", "_")
     if not slug:
         raise ValueError("method_slug must be non-empty")
@@ -99,7 +96,7 @@ def write_bapmos_evaluation_meta(
     split: str = "test",
     extra: Optional[Dict[str, Any]] = None,
 ) -> Path:
-    """Write ``evaluation_meta.json`` at the method output root."""
+    """Write `evaluation_meta.json` at the method output root."""
     import json
     from datetime import datetime, timezone
 

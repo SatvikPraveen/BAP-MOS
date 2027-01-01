@@ -30,7 +30,7 @@ FAILED_OBJECTIVE = 1e6
 
 
 def _keep_hpo_checkpoints() -> bool:
-    """Debug escape hatch: set ``BAPMOS_KEEP_HPO_CHECKPOINTS=1`` to retain trial ``.pth``."""
+    """Debug escape hatch: set `BAPMOS_KEEP_HPO_CHECKPOINTS=1` to retain trial `.pth`."""
     return os.environ.get("BAPMOS_KEEP_HPO_CHECKPOINTS", "").strip().lower() in (
         "1",
         "true",
@@ -39,11 +39,10 @@ def _keep_hpo_checkpoints() -> bool:
 
 
 def delete_trial_checkpoints(run_dir: Path) -> int:
-    """
-    Delete SAM checkpoints for a completed outer-loop (search) trial.
+    """Delete SAM checkpoints for a completed outer-loop (search) trial.
 
-    Called only after the objective score is read from ``metrics.csv`` and
-    stored on the Optuna trial — the checkpoint has no further use for search.
+    Called only after the objective score is read from `metrics.csv` and
+    stored on the Optuna trial - the checkpoint has no further use for search.
     Inner-loop / production training never calls this.
     """
     run_dir = Path(run_dir)
@@ -59,9 +58,8 @@ def delete_trial_checkpoints(run_dir: Path) -> int:
 
 
 def cleanup_bo_trial_artifacts(run_dir: Path, *, keep_metrics: bool = True) -> None:
-    """
-    Post-score cleanup for **outer_loop** trials only: drop checkpoints
-    (required) and other heavy artifacts (wandb, logs). Keeps ``metrics.csv``
+    """Post-score cleanup for outer_loop trials only: drop checkpoints
+    (required) and other heavy artifacts (wandb, logs). Keeps `metrics.csv`
     for audit. Production (inner_loop) never invokes this.
     """
     if _keep_hpo_checkpoints():
@@ -167,7 +165,7 @@ def build_trial_config(
     # Group by HPO suite id so bladder SAM vs MedSAM (both TPE) do not collide.
     cfg["wandb"]["group"] = f"{paths.suite}_{dataset}"
     cfg["wandb"]["name"] = paths.trial_run_name(trial.number)
-    # Outer-loop trials exist only to score HPs — always drop .pth after scoring.
+    # Outer-loop trials exist only to score HPs - always drop .pth after scoring.
     cfg.setdefault("evaluation", {})["cleanup_checkpoints_after_train"] = True
     return cfg
 
@@ -178,8 +176,7 @@ def resolve_trial_resume_checkpoint(
     *,
     hpo_suite: str = DEFAULT_HPO_SUITE,
 ) -> Optional[Path]:
-    """
-    Checkpoint for Slurm resume / preemption recovery.
+    """Checkpoint for Slurm resume / preemption recovery.
 
     Uses the canonical trial run dir first, then any sibling run dir with the
     same 5-D search params (e.g. after purge + re-enqueue assigns a new number).
@@ -207,7 +204,7 @@ def resolve_trial_resume_checkpoint(
             return False
         return key == target_key
 
-    # Canonical trial dir first — but only if its saved search params match.
+    # Canonical trial dir first - but only if its saved search params match.
     # After purge/re-enqueue, trial numbers can collide with stale orphan dirs.
     primary = root / paths.trial_run_name(trial_number) / "last_checkpoint.pth"
     if primary.is_file():

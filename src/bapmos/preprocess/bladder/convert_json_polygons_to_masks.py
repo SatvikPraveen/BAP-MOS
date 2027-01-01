@@ -1,25 +1,24 @@
-"""
-Export PFUS1 JSON polygons to an RTSTRUCT-style mask bundle (PFUS1 only).
+"""Export PFUS1 JSON polygons to an RTSTRUCT-style mask bundle (PFUS1 only).
 
-Writes under ``--masks_root`` (default ``data/bladder/pfus1/masks/``):
+Writes under `--masks_root` (default `data/bladder/pfus1/masks/`):
 
-- ``<JSON label>/`` — per-structure **binary** ``{Pxxx_frame_yyy}_mask.png`` (0 / 255).
-- ``combined_masks/{Pxxx_frame_yyy}_combined_mask.png`` — **training** multiclass uint8
-  (class ids 0–8; same semantics as before, but **flat** filenames like clinical MR stems).
-- ``combined_masks/combined_mask_preview/`` — **QA only** greyscale PNG + optional one-page PDF
-  per slice (mirrors ``bapmos.preprocess.prostate.rtstruct_export_slice_masks``; not used by training).
-- Optional **subset PDF pass**: ``--preview_pdf_first_n_per_patient N`` writes PDFs only for the
-  first ``N`` frames per patient (sorted ``frame_*.png``), rasterized at **350 dpi** (``PDF_EXPORT_DPI``),
-  without re-exporting combined masks. Runs after the main export and respects ``--overwrite``.
-  This subset pass is **independent** of ``--no_preview`` / ``--no_pdf`` on the main pass.
-- ``combined_masks/label_mapping.json`` — taxonomy, paint order, preview LUT, per-folder counts.
-- ``combined_masks/export_summary.json`` — written/skipped counts and warning totals.
+- `<JSON label>/` - per-structure binary `{Pxxx_frame_yyy}_mask.png` (0 / 255).
+- `combined_masks/{Pxxx_frame_yyy}_combined_mask.png` - training multiclass uint8
+  (class ids 0–8; same semantics as before, but flat filenames like clinical MR stems).
+- `combined_masks/combined_mask_preview/` - QA only greyscale PNG + optional one-page PDF
+  per slice (mirrors `bapmos.preprocess.prostate.rtstruct_export_slice_masks`; not used by training).
+- Optional subset PDF pass: `--preview_pdf_first_n_per_patient N` writes PDFs only for the
+  first `N` frames per patient (sorted `frame_*.png`), rasterized at **350 dpi** (`PDF_EXPORT_DPI`),
+  without re-exporting combined masks. Runs after the main export and respects `--overwrite`.
+  This subset pass is independent of `--no_preview` / `--no_pdf` on the main pass.
+- `combined_masks/label_mapping.json` - taxonomy, paint order, preview LUT, per-folder counts.
+- `combined_masks/export_summary.json` - written/skipped counts and warning totals.
 
-Raw acquisitions live under ``data/bladder/pfus1_raw/`` (``Pxxx/frame_*.png`` + ``.json``);
+Raw acquisitions live under `data/bladder/pfus1_raw/` (`Pxxx/frame_*.png` + `.json`);
 non-PFUS1 pipelines are untouched.
 
-Painting order for combined: ascending ``class_id`` (higher id wins overlaps).
-Out-of-bounds polygon vertices rely on OpenCV ``fillPoly`` clipping behavior.
+Painting order for combined: ascending `class_id` (higher id wins overlaps).
+Out-of-bounds polygon vertices rely on OpenCV `fillPoly` clipping behavior.
 """
 
 from __future__ import annotations
@@ -58,7 +57,7 @@ def _poly_to_pts_int(poly: List[List[float]]) -> np.ndarray:
 def collect_contours_by_class(
     annotations: List[Dict[str, Any]],
 ) -> Tuple[Dict[int, List[np.ndarray]], List[str]]:
-    """Group annotation polygons by ``class_id`` as OpenCV int32 contours.
+    """Group annotation polygons by `class_id` as OpenCV int32 contours.
 
     Unknown labels and polygons with fewer than 3 vertices are skipped and
     reported in the returned warning list.
@@ -88,10 +87,10 @@ def rasterize_frame(
     image_shape_hw: Tuple[int, int],
     annotations: List[Dict[str, Any]],
 ) -> Tuple[np.ndarray, List[str]]:
-    """Rasterize one frame's polygons into an ``(H, W)`` uint8 class-id mask (0 = background).
+    """Rasterize one frame's polygons into an `(H, W)` uint8 class-id mask (0 = background).
 
-    Classes are filled in ascending ``class_id`` order, so higher IDs win overlaps.
-    Returns ``(mask, warnings)``.
+    Classes are filled in ascending `class_id` order, so higher IDs win overlaps.
+    Returns `(mask, warnings)`.
     """
     h, w = image_shape_hw
     mask = np.zeros((h, w), dtype=np.uint8)
@@ -105,7 +104,7 @@ def rasterize_frame(
 
 
 def flat_file_key(patient: str, frame_stem: str) -> str:
-    """``P000`` + ``frame_000`` → ``P000_frame_000`` (unique across patients)."""
+    """`P000` + `frame_000` -> `P000_frame_000` (unique across patients)."""
     return f"{patient}_{frame_stem}"
 
 
@@ -142,8 +141,7 @@ def _write_preview_pdf_single_page(grey_u8: np.ndarray, pdf_path: Path, *, dpi: 
 
 
 def _clean_legacy_nested_combined_masks(combined_dir: Path) -> int:
-    """
-    Remove legacy ``combined_masks/Pxxx/`` trees so flat stems stay unambiguous.
+    """Remove legacy `combined_masks/Pxxx/` trees so flat stems stay unambiguous.
     Returns number of directories removed.
     """
     n = 0
@@ -222,7 +220,7 @@ def export_frame_rtstruct_style(
 
 
 def write_label_mapping(masks_root: Path) -> None:
-    """Write ``combined_masks/label_mapping.json`` using on-disk file counts."""
+    """Write `combined_masks/label_mapping.json` using on-disk file counts."""
     combined_dir = masks_root / "combined_masks"
     folders: Dict[str, Any] = {}
     for label_name, cid in PFUS1_ALL_LABELS:
@@ -265,9 +263,8 @@ def write_first_n_preview_pdfs_per_patient(
     first_n: int,
     overwrite: bool,
 ) -> int:
-    """
-    Write ``*_combined_mask_preview.pdf`` (dpi = ``PDF_EXPORT_DPI``, 350) for the first
-    ``first_n`` frames per patient only. Reads existing multiclass combined masks.
+    """Write `*_combined_mask_preview.pdf` (dpi = `PDF_EXPORT_DPI`, 350) for the first
+    `first_n` frames per patient only. Reads existing multiclass combined masks.
     """
     combined_dir = masks_root / "combined_masks"
     preview_dir = combined_dir / PREVIEW_SUBDIR_NAME
@@ -302,11 +299,11 @@ def write_first_n_preview_pdfs_per_patient(
 
 
 def main(argv: List[str] | None = None) -> int:
-    """Export masks for every ``P*/frame_*.png`` with a matching JSON under ``--raw_root``.
+    """Export masks for every `P*/frame_*.png` with a matching JSON under `--raw_root`.
 
-    Writes per-label binary masks, ``combined_masks/*_combined_mask.png``, optional
-    previews, ``label_mapping.json`` and ``export_summary.json`` under ``--masks_root``.
-    Existing combined masks are skipped unless ``--overwrite``.
+    Writes per-label binary masks, `combined_masks/*_combined_mask.png`, optional
+    previews, `label_mapping.json` and `export_summary.json` under `--masks_root`.
+    Existing combined masks are skipped unless `--overwrite`.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

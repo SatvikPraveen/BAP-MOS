@@ -1,7 +1,7 @@
 """Resuming a trainer reproduces the uninterrupted run (checkpoint selection and early stopping).
 
-Drives the real epoch loops of ``BAPMOSTrainer.train``, ``SAMMultiOrganTrainer.train_loop`` and
-``UNetMultiOrganTrainer.train_loop``
+Drives the real epoch loops of `BAPMOSTrainer.train`, `SAMMultiOrganTrainer.train_loop` and
+`UNetMultiOrganTrainer.train_loop`
 (selection, save_checkpoint, resume, reconcile) with the training and validation passes stubbed:
 a scripted validation objective per epoch and a random step on a tiny decoder, so the kept
 checkpoints are distinguishable and the RNG restore is exercised. Each run is stopped at every
@@ -200,7 +200,7 @@ def test_bapmos_resume_equals_uninterrupted(tmp_path, monkeypatch, tiny_sam_cls,
 
 
 def _legacy(path, epoch, best_key, counter_key):
-    """Rewrite a committed last_checkpoint.pth of 0-based ``epoch`` as the old trainers wrote it:
+    """Rewrite a committed last_checkpoint.pth of 0-based `epoch` as the old trainers wrote it:
     best value and patience counter as before the epoch, and no committed-state keys."""
     best, counter = float("inf"), 0
     for s in SCORES[:epoch]:

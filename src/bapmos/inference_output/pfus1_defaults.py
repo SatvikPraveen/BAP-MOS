@@ -1,6 +1,6 @@
-"""Shared defaults for stratified test exports under ``inference_output/``.
+"""Shared defaults for stratified test exports under `inference_output/`.
 
-Canonical viz protocol: see ``bapmos.inference_output.protocol``.
+Canonical viz protocol: see `bapmos.inference_output.protocol`.
 """
 
 from __future__ import annotations
@@ -23,16 +23,15 @@ def export_viz_kwargs_for_data_root(
     per_patient_max: Optional[int] = None,
     viz_pdf_max: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """
-    Return kwargs for ``export_stratified_test_bundle(...)``.
+    """Return kwargs for `export_stratified_test_bundle(...)`.
 
     Protocol (all corpora):
       - prediction PNGs + matplotlib overlay/difference PNG+PDF for the first
-        ``viz_pdf_max`` evaluated slices only (default 10; same stems across methods)
+        `viz_pdf_max` evaluated slices only (default 10; same stems across methods)
       - metrics still computed on the full test split
-      - panel DPI = 350 (``PDF_EXPORT_DPI``)
+      - panel DPI = 350 (`PDF_EXPORT_DPI`)
 
-    ``per_patient_max`` is accepted for CLI back-compat but ignored; the public
+    `per_patient_max` is accepted for CLI back-compat but ignored; the public
     protocol is global first-N image/PDF export, not per-patient subsampling.
     """
     del data_root, per_patient_max  # corpus-agnostic protocol

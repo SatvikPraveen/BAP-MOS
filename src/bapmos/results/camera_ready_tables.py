@@ -1,17 +1,17 @@
-"""Collate camera-ready exports into mean ± std tables (uses :mod:`bapmos.results.collate_seeds`).
+"""Collate camera-ready exports into mean ± std tables (uses `bapmos.results.collate_seeds`).
 
-Walks ``inference_output/camera_ready/<group>/<run_name>/`` and ingests every finished export
-(``sites.json`` for pooled TRUS, ``metrics/summary_metrics.csv`` for PFUS1) under a method id
+Walks `inference_output/camera_ready/<group>/<run_name>/` and ingests every finished export
+(`sites.json` for pooled TRUS, `metrics/summary_metrics.csv` for PFUS1) under a method id
 derived from its folder, then builds the same tables as the paper's collation: slice-weighted
 pooling across TRUS sites, then mean ± std over seeds 42/43/44.
 
-Method ids: ``<group>`` for single-method groups (``unet``, ``medsam``, ``nnunet`` …, plus
-the dataset tag in the run name, e.g. ``unet_pooled``), and ``<group>_<variant>`` otherwise
-(``suite_global``, ``noise10_reference``, ``table1_multi_box_full``).
+Method ids: `<group>` for single-method groups (`unet`, `medsam`, `nnunet` …, plus
+the dataset tag in the run name, e.g. `unet_pooled`), and `<group>_<variant>` otherwise
+(`suite_global`, `noise10_reference`, `table1_multi_box_full`).
 
     python -m bapmos.results.camera_ready_tables --out <dir outside the repo>
 
-Output goes to ``<out>/results/<corpus>/...`` so the repository's ``results/`` stays as is.
+Output goes to `<out>/results/<corpus>/...` so the repository's `results/` stays as is.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ SEED_OF = {"seed42": 42, "seed43_rep2": 43, "seed44_rep3": 44}
 
 
 def finished_exports(root: Path) -> Iterator[Tuple[str, str, str, int, Path]]:
-    """Yield ``(corpus, method, run_name, seed, run_dir)`` for every finished export."""
+    """Yield `(corpus, method, run_name, seed, run_dir)` for every finished export."""
     for group_dir in sorted(p for p in root.iterdir() if p.is_dir()):
         for run_dir in sorted(p for p in group_dir.iterdir() if p.is_dir()):
             m = SEED_SUFFIX.search(run_dir.name)

@@ -1,11 +1,10 @@
-"""
-QA mask overlays on slice PNGs — **internal datasets only** (simulation, Case 1, Case 2).
+"""QA mask overlays on slice PNGs - internal datasets only (simulation, Case 1, Case 2).
 
-PFUS1 overlays: ``python -m bapmos.preprocess.bladder.visualize_samples``.
+PFUS1 overlays: `python -m bapmos.preprocess.bladder.visualize_samples`.
 
 Reads images and combined multiclass masks from each dataset root; does not
-modify source files. Writes RGB overlay PNGs under ``data/prostate/qa_overlays/``
-(override with ``--out-root``).
+modify source files. Writes RGB overlay PNGs under `data/prostate/qa_overlays/`
+(override with `--out-root`).
 
 Usage::
 
@@ -18,8 +17,8 @@ Usage::
 By default, draws a compact top-left label box (organ pattern and per-structure
 area % in mask colors). Slice id, dataset/split, and percentage definitions are
 omitted so you can state them in captions or the paper. Use
-``--omit-slice-label-box`` to disable. PTV / PTV1 are shown as ``Prostate/PTV``.
-Optional ``--include-legend`` adds a bottom legend strip.
+`--omit-slice-label-box` to disable. PTV / PTV1 are shown as `Prostate/PTV`.
+Optional `--include-legend` adds a bottom legend strip.
 """
 
 from __future__ import annotations
@@ -61,7 +60,7 @@ DATASET_IDS = ("simulation", "case_1", "case_2")
 
 @dataclass
 class SplitReport:
-    """Per-split overlay counts; ``class_presence_count_by_slice`` counts slices containing each class ID."""
+    """Per-split overlay counts; `class_presence_count_by_slice` counts slices containing each class ID."""
 
     requested: int = 0
     written: int = 0
@@ -72,7 +71,7 @@ class SplitReport:
 
 @dataclass
 class DatasetReport:
-    """Overlay results for one dataset; ``passed`` is False on any missing image, mask or taxonomy."""
+    """Overlay results for one dataset; `passed` is False on any missing image, mask or taxonomy."""
 
     dataset_id: str
     dataset_root: str
@@ -91,7 +90,7 @@ def _bgr_to_rgb(bgr: Tuple[int, int, int]) -> Tuple[int, int, int]:
 
 
 def _qa_overlay_display_name(taxonomy_name: str, class_id: int) -> str:
-    """Human-facing organ name on QA overlays (PTV / PTV1 → Prostate/PTV)."""
+    """Human-facing organ name on QA overlays (PTV / PTV1 -> Prostate/PTV)."""
     for o in _organ_defs(taxonomy_name):
         if o.class_id == class_id:
             if o.key in ("ptv", "ptv1"):
@@ -124,11 +123,10 @@ def add_micca_style_slice_label(
     slice_filename: str,
     taxonomy_name: str,
 ) -> np.ndarray:
-    """
-    Top-left black label box: multi-organ pattern and per-structure area %
+    """Top-left black label box: multi-organ pattern and per-structure area %
     (full-mask pixels / image pixels).
 
-    ``dataset_id``, ``split``, and ``slice_filename`` are accepted so call sites
+    `dataset_id`, `split`, and `slice_filename` are accepted so call sites
     stay stable; they are not drawn (describe in the figure caption or paper).
     """
     _ = (dataset_id, split, slice_filename)
@@ -271,7 +269,7 @@ def combined_mask_path(mask_dir: Path, stem: str) -> Path:
 
 
 def load_split_list(splits_dir: Path, split: str) -> List[str]:
-    """Non-empty lines of ``{split}.txt`` (slice filenames), or ``[]`` if the file is missing."""
+    """Non-empty lines of `{split}.txt` (slice filenames), or `[]` if the file is missing."""
     p = splits_dir / f"{split}.txt"
     if not p.is_file():
         return []
@@ -294,9 +292,9 @@ def process_dataset(
 ) -> DatasetReport:
     """Render QA overlays for the train/val/test slices of one dataset.
 
-    Writes ``<out_root>/<dataset_id>/<split>/<slice>.png`` and, with
-    ``also_render_excluded``, background-only slices from ``split_summary.json``
-    under ``excluded_background_only/``. ``max_per_split`` draws a seeded random
+    Writes `<out_root>/<dataset_id>/<split>/<slice>.png` and, with
+    `also_render_excluded`, background-only slices from `split_summary.json`
+    under `excluded_background_only/`. `max_per_split` draws a seeded random
     subset. Source images and masks are never modified.
     """
     rng = random.Random(seed)
@@ -445,7 +443,7 @@ def write_summaries(
     *,
     out_root: Path,
 ) -> None:
-    """Write ``overlay_summary.json`` and ``overlay_summary.txt`` under ``out_root``."""
+    """Write `overlay_summary.json` and `overlay_summary.txt` under `out_root`."""
     out_root.mkdir(parents=True, exist_ok=True)
     payload: Dict[str, Any] = {
         "generated_at": datetime.now().isoformat(),
@@ -521,7 +519,7 @@ def write_summaries(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Render overlays for ``--dataset`` or ``--all``; returns 0 if every dataset passed, 1 otherwise (2 on bad args)."""
+    """Render overlays for `--dataset` or `--all`; returns 0 if every dataset passed, 1 otherwise (2 on bad args)."""
     p = argparse.ArgumentParser(
         prog="python -m bapmos.preprocess.delineation.mask_overlays",
         description=__doc__,

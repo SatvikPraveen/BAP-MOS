@@ -1,6 +1,6 @@
 """Remove FAIL / PRUNED and duplicate COMPLETE trials from Optuna SQLite storage.
 
-- FAIL / PRUNED: Optuna counts these toward ``TPESampler.n_startup_trials``.
+- FAIL / PRUNED: Optuna counts these toward `TPESampler.n_startup_trials`.
 - Duplicate COMPLETE: parallel workers can race and train the same 5-D params twice;
   keep the best objective and delete the rest.
 """
@@ -40,8 +40,7 @@ def purge_duplicates_enabled() -> bool:
 
 
 def duplicate_complete_trial_numbers(study) -> List[int]:
-    """
-    Trial numbers to delete: for each 5-D param set with multiple COMPLETE runs,
+    """Trial numbers to delete: for each 5-D param set with multiple COMPLETE runs,
     keep the lowest objective (tie-break: lowest trial #); remove the others.
     """
     from optuna.trial import TrialState
@@ -248,12 +247,11 @@ def purge_study_artifacts(
     states: Sequence[str] = DEFAULT_PURGE_STATES,
     purge_duplicates: bool = True,
 ) -> Tuple[List[int], List[int]]:
-    """
-    Full cleanup: FAIL/PRUNED, then duplicate COMPLETE (best kept).
+    """Full cleanup: FAIL/PRUNED, then duplicate COMPLETE (best kept).
 
     Clears a stale saturation flag when the study is no longer saturated.
 
-    Returns ``(removed_states, removed_duplicates)`` trial number lists.
+    Returns `(removed_states, removed_duplicates)` trial number lists.
     """
     removed_states = purge_noncontributing_trials(paths, dataset, states=states)
     removed_duplicates: List[int] = []

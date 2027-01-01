@@ -1,7 +1,6 @@
-"""
-PFUS1 label definitions (JSON ``label`` strings and multiclass IDs).
+"""PFUS1 label definitions (JSON `label` strings and multiclass IDs).
 
-Rasterization paints structures in **ascending ``class_id``** order so that
+Rasterization paints structures in ascending `class_id` order so that
 higher IDs overwrite overlaps (reproducible; document in docs/manifests).
 """
 
@@ -10,8 +9,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Dict, FrozenSet, Tuple
 
-# JSON strings exactly as in dataset annotations (see ``data/bladder/pfus1*`` READMEs).
-# ``class_id`` 1..8; 0 = background in combined masks.
+# JSON strings exactly as in dataset annotations (see `data/bladder/pfus1*` READMEs).
+# `class_id` 1..8; 0 = background in combined masks.
 PFUS1_ALL_LABELS: Tuple[Tuple[str, int], ...] = (
     ("Pubis", 1),
     ("Urethra", 2),
@@ -42,14 +41,14 @@ SUBSET_JSON_LABEL_TO_LOCAL_ID: Dict[str, int] = {
 
 
 class LabelMode(str, Enum):
-    """Which label set the dataset exposes in ``mask`` tensors."""
+    """Which label set the dataset exposes in `mask` tensors."""
 
     ALL = "all"
     SUBSET_FIVE = "subset_five"
 
 
 def labels_for_mode(mode: LabelMode) -> Tuple[str, ...]:
-    """Return the JSON label strings exposed by ``mode`` (all eight or the five-label subset)."""
+    """Return the JSON label strings exposed by `mode` (all eight or the five-label subset)."""
     if mode is LabelMode.ALL:
         return tuple(name for name, _ in PFUS1_ALL_LABELS)
     if mode is LabelMode.SUBSET_FIVE:

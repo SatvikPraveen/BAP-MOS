@@ -1,11 +1,11 @@
 """Fine-tuning scope for the fixed-prompt SAM trainers (decoder-only vs full model).
 
-``decoder`` (default, the paper's protocol): image and prompt encoders frozen, mask decoder
-trained. ``full``: every SAM ViT-B parameter is trained, which is the "Full Model" arm of the
+`decoder` (default, the paper's protocol): image and prompt encoders frozen, mask decoder
+trained. `full`: every SAM ViT-B parameter is trained, which is the "Full Model" arm of the
 decoder-only vs full-model comparison (Table I).
 
-Checkpoints store ``model_state = {"mask_decoder": ...}`` for ``decoder`` and additionally
-``image_encoder`` / ``prompt_encoder`` for ``full``; :func:`load_sam_model_state` restores
+Checkpoints store `model_state = {"mask_decoder": ...}` for `decoder` and additionally
+`image_encoder` / `prompt_encoder` for `full`; `load_sam_model_state` restores
 whichever parts are present, so decoder-only checkpoints load unchanged.
 """
 
@@ -28,7 +28,7 @@ def check_finetune_scope(scope: str) -> str:
 
 
 def apply_finetune_scope(model: torch.nn.Module, scope: str) -> None:
-    """Set ``requires_grad`` on the SAM parts trained under ``scope``."""
+    """Set `requires_grad` on the SAM parts trained under `scope`."""
     full = check_finetune_scope(scope) == "full"
     for p in model.image_encoder.parameters():
         p.requires_grad = full
@@ -46,13 +46,13 @@ def encoder_grad(scope: str, is_train: bool):
 
 
 def sam_model_state(model: torch.nn.Module, scope: str) -> Dict[str, dict]:
-    """``model_state`` checkpoint entry: decoder only, or every SAM part for ``full``."""
+    """`model_state` checkpoint entry: decoder only, or every SAM part for `full`."""
     parts = _SAM_PARTS if check_finetune_scope(scope) == "full" else ("mask_decoder",)
     return {name: getattr(model, name).state_dict() for name in parts}
 
 
 def load_sam_model_state(model: torch.nn.Module, model_state: Dict[str, dict]) -> None:
-    """Restore the SAM parts present in a ``model_state`` checkpoint entry."""
+    """Restore the SAM parts present in a `model_state` checkpoint entry."""
     if "mask_decoder" not in model_state:
         raise KeyError("model_state has no mask_decoder weights")
     for name in _SAM_PARTS:
