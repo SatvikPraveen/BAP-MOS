@@ -1,36 +1,16 @@
-"""Export RTSTRUCT contours to per-slice PNG masks for BAP-MOS preprocessing.
+"""Turn the RTSTRUCT contours of one case into masks, one PNG per slice.
 
-Writes the same layout training expects under `<dataset_root>/masks/`:
+Writes to --masks-root:
+<structure>/*_mask.png                  binary mask of one structure (0 / 255)
+combined_masks/*_combined_mask.png      class ids 0-4 (simulation 0-3), used for training; looks black
+combined_masks/combined_mask_preview/   the same in visible grey values, only to look at
 
-- One subfolder per exported ROI (binary `{MR_stem}_mask.png`, value 255 foreground)
-- `combined_masks/{MR_stem}_combined_mask.png` - training multiclass labels (raw class
-  ids 0–4 clinical / 0–3 simulation); looks nearly black in a normal viewer.
-- `combined_masks/combined_mask_preview/{MR_stem}_combined_mask_preview.png` and
-  matching `{MR_stem}_combined_mask_preview.pdf` (one PDF per slice, `PDF_EXPORT_DPI`) -
-  QA only. Training still uses `*_combined_mask.png` only
-  (see `bapmos.paths.find_combined_masks_dir`).
-
-When `preprocessing/slice_organ_presence/<case>.json` exists (from
-`bapmos.preprocess.delineation.report_slice_organ_presence`), PNG-guided export
-intersects stems with slices marked `multiclass_status: read` and at least one organ
-(excludes `Background` and non-read rows) for smoother alignment with analysis.
-
-Usage (from BAPMOS checkout root)::
-
-    python -m bapmos.preprocess.prostate.rtstruct_export_slice_masks \\
-        --dicom-dir \"data/real_data/Case 1/Dicom\" \\
-        --masks-root preprocessing/real_data/case1/masks \\
-        --taxonomy clinical \\
-        --training-png-dir preprocessing/real_data/case1/case1_dicom_png
-
-Canonical batch path (DICOM->PNG then masks)::
+Usually started for all cases with
 
     python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all
 
-Mask discovery fallback: some code paths use `find_combined_masks_dir_with_repo_fallback`
-(with `allow_test_output_fallback=True`) for PNG-guided export alignment. That is **QA /
-export compatibility only**. Training loaders use strict `find_combined_masks_dir` under
-the canonical dataset root (see `docs/PREPROCESS.md` and `data/prostate/README.md`).
+If --training-png-dir has PNGs, only those slices are exported. If there is a report from
+report_slice_organ_presence, slices without organs are left out too.
 """
 
 from __future__ import annotations
@@ -208,12 +188,10 @@ def _masks_root_skips_parent_training_png_discovery(masks_root: Path) -> bool:
 
 
 def resolve_training_png_directory(masks_root: Path, explicit: Optional[Path]) -> Optional[Path]:
-    """Directory of slice PNGs used to decide which MR stems are kept.
+    """Folder of the slice PNGs that decide which slices are exported.
 
-    If `explicit` is set and contains `*.png`, use it. Otherwise try
-    `find_training_images_dir(masks_root.parent)` when `masks_root` is not under
-    `test_output/` or `preprocessing/<export_bundle>/…/masks` (there, `parent` is not the
-    real dataset root and auto-discovery is skipped).
+    explicit if it has PNGs, otherwise the image folder next to masks_root. That is not tried for
+    masks_root under test_output/ or preprocessing/, where the folder above is not the dataset.
     """
     if explicit is not None:
         p = Path(explicit).expanduser().resolve()
@@ -268,11 +246,9 @@ def infer_slice_organ_presence_json(training_png_dir: Path) -> Optional[Path]:
 
 
 def stems_with_at_least_one_organ_from_slice_report(report_json: Path) -> Optional[Set[str]]:
-    """Slice stems where the organ report lists `multiclass_status: read`, non-`Background`
-    pattern, and non-empty `organs_present`.
+    """Slices that have at least one organ according to the slice report.
 
-    Returns None if the file is missing or invalid; returns an empty set only when the file
-    parses but yields no organ rows (caller may treat as skip to avoid wiping exports).
+    None if the report is missing or broken. An empty set means the report has no slices with organs.
     """
     try:
         data = json.loads(report_json.read_text(encoding="utf-8"))
@@ -304,16 +280,10 @@ def filter_stems_by_preprocessing_combined_organs(
     training_png_dir: Path,
     taxonomy: str,
 ) -> Tuple[Set[str], int, int]:
-    """When preprocessing exposes `masks/combined_masks` (see `find_combined_masks_dir`),
-    keep only stems where `<stem>_combined_mask.png` exists and has at least one organ
-    class pixel (same ids as `create_stratified_splits.organ_presence`).
+    """Keep the slices whose existing combined mask has at least one organ.
 
-    Stems with no combined file are dropped (stratify treats these as `missing_masks` and
-    excludes them). Stems whose combined mask is all background / empty are dropped
-    (`exclude_background_only`).
-
-    If no combined-mask directory is found yet (first-time export), returns `stems` unchanged.
-    Returns `(kept_stems, n_dropped_missing_combined, n_dropped_background_only)`.
+    Slices without a mask, or with an empty one, are dropped, as in create_stratified_splits. If there is
+    no mask folder yet (first export) all slices are kept. Returns the kept slices and both counts.
     """
     try:
         mask_dir = find_combined_masks_dir_with_repo_fallback(
@@ -371,12 +341,10 @@ def filter_image_map_to_training_slices(
     slice_organ_presence_json: Optional[Path] = None,
     use_slice_organ_presence_json: bool = True,
 ) -> Dict[str, Dict[str, Any]]:
-    """Keep only MR slices that have a matching preprocessing PNG (if `training_png_dir` has
-    any `*.png`), else drop slices that fail `dicom_slice_is_blank_for_training`.
+    """Keep the DICOM slices that we train on.
 
-    When PNG-guided, stems pass combined-mask checks (including `test_output` / `preprocessing` bundle fallbacks), then
-    optionally intersect with `preprocessing/slice_organ_presence/<case>.json` so only slices
-    with ≥1 organ in that report are kept.
+    With PNGs in training_png_dir: the slices that have a PNG, a mask with an organ and, if there is a
+    slice report, an organ there too. Without PNGs only blank slices are dropped.
     """
     allowed_stems: Optional[Set[str]] = None
     if training_png_dir is not None:
@@ -724,14 +692,10 @@ def run_export(
     slice_organ_presence_json: Optional[Path] = None,
     use_slice_organ_presence_json: bool = True,
 ) -> None:
-    """Export one RTSTRUCT to per-ROI and combined slice masks under `masks_root`.
+    """Write all masks of one RTSTRUCT file to masks_root.
 
-    Uses `rtstruct_path` or the first `RS*.dcm` in `dicom_dir`. MR slices are
-    filtered to the training slice set (see `filter_image_map_to_training_slices`),
-    stale masks for other stems are deleted, then per-ROI binaries,
-    `rtstruct_roi_class_map.json` and `combined_masks/` (with previews and
-    `label_mapping.json`) are written. `dry_run` stops after slice mapping.
-    The dataset root is taken to be `masks_root.parent`.
+    Uses rtstruct_path or the first RS*.dcm in dicom_dir. Old masks of slices that are no longer used are
+    deleted. dry_run stops before writing anything.
     """
     _ensure_rtstruct_export_logging()
     dicom_dir = dicom_dir.expanduser().resolve()

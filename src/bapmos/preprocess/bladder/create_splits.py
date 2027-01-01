@@ -1,21 +1,8 @@
-"""Patient-level train / val / test split lists for PFUS1 (no cross-validation folds).
+"""Patient-level 70 / 15 / 15 split of PFUS1.
 
-Rules:
-  * Every line is `Pxxx/frame_yyy` (PNG+JSON pairs under `raw_root`).
-  * All frames from one patient stay in the same split (no patient leakage).
-  * **~70 / 15 / 15** patient fractions globally (largest remainder on `n_patients`),
-    applied within each frame-count bin so train/val/test each include low/mid/high
-    patients (shuffle within bin with seed 42, then contiguous bin-internal splits).
-  * Each non-empty frame-count bin must contain at least 3 patients; otherwise split
-    generation fails (strict protocol for representativeness across low/mid/high).
-
-Bins (by number of valid frames per patient):
-  * low:  <= 110
-  * mid:  111–170
-  * high: > 170
-
-Label-coverage stats in `split_summary.*` are computed from JSON polygons at
-`min_polygon_area` (not from exported combined masks).
+Patients are grouped by number of frames (up to 110, 111 to 170, more than 170) and each group is
+split separately with seed 42, so short and long recordings are in train, val and test. All frames
+of a patient stay together. A group needs at least 3 patients.
 """
 
 from __future__ import annotations
@@ -173,12 +160,9 @@ def write_patient_splits(
     seed: int,
     min_polygon_area: float,
 ) -> Dict[str, Any]:
-    """Build the patient-level 70/15/15 split and write it to `out_root`.
+    """Make the split and write the frame lists, patient lists and a summary to out_root.
 
-    Writes `{train,val,test}.txt` (frame keys), `{train,val,test}_patients.txt`,
-    `split_summary.json` and `split_summary.txt`, prints the text summary and
-    returns the summary dict. Raises if a patient has no valid frames or the
-    per-bin allocation does not add up to the global largest-remainder counts.
+    Returns the summary. Raises if a patient has no usable frames.
     """
     patients = list_patients(raw_root)
     n_pat = len(patients)

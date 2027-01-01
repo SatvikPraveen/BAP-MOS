@@ -1,17 +1,8 @@
-"""Summarize RTSTRUCT (RS.*.dcm) and RTPLAN (RP.*.dcm) metadata and relate it to
-segmentation masks on disk (combined_masks + per-organ PNG counts).
+"""Compare the structures in the RTSTRUCT and RTPLAN files with the masks we have.
 
-Path contract. Case IDs use the package underscore form (`simulation`,
-`case_1`, `case_2`). DICOM folders are resolved via
-`bapmos.preprocess.prostate.rtstruct_dicom_roots`. Mask roots use
-`simulation_dataset_dir` / `real_case_dataset_dir` (BAPMOS `data/prostate/...`,
-with optional parent-layout fallbacks). Outputs always write under the BAPMOS
-checkout (`project_root()`).
+    python -m bapmos.preprocess.delineation.summarize_rtstruct_rtplan_masks --out data/prostate/rt_rs_rp_mask_summary
 
-Run from BAPMOS checkout root::
-
-    python -m bapmos.preprocess.delineation.summarize_rtstruct_rtplan_masks \\
-        --out data/prostate/rt_rs_rp_mask_summary
+Cases are called simulation, case_1 and case_2.
 """
 
 from __future__ import annotations
@@ -190,12 +181,9 @@ def canonical_segmentation_organ(roi_name: str) -> Optional[str]:
 
 
 def mask_organ_summary(masks_root: Path) -> Dict[str, Any]:
-    """Compatibility scan of historical mask layouts under `masks_root`.
+    """Count the masks under masks_root, including the older folder layouts.
 
-    Checks, in order of preference for *combined* counts:
-    `masks/combined_masks/`, flat `masks/*_combined_mask.png`, and (for
-    per-organ binaries) sibling `masks_png/`. These are not all equally
-    canonical - prefer `masks/combined_masks/` for training.
+    Looks in combined_masks/, then directly in masks/, and in masks_png/ for the single organs.
     """
     combined_dir = masks_root / "masks" / "combined_masks"
     flat_dir = masks_root / "masks"

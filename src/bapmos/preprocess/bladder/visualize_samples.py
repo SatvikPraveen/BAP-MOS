@@ -1,10 +1,6 @@
-"""Save overlay visualizations (image + colored multiclass mask contours / fill).
+"""Draw the PFUS1 masks on top of the frames, to look at them.
 
-Reads raw PNGs and masks produced by `convert_json_polygons_to_masks`.
-
-Optional **350 dpi PDF** (`bapmos.pdf_export.PDF_EXPORT_DPI`) next to each PNG via
-`--write_pdf`, or PDF-only export from existing `sample_*.png` files via
-`--export_pdf_only`.
+--write_pdf also saves PDFs. --export_pdf_only makes PDFs from PNGs that were saved before.
 """
 
 from __future__ import annotations
@@ -182,11 +178,9 @@ def export_pdfs_for_existing_sample_pngs(directory: Path, *, dpi: int, overwrite
 
 
 def main(argv: List[str] | None = None) -> int:
-    """Render up to `--n` overlays from `--split_file` into `--out_dir`.
+    """Draw up to --n frames from --split_file into --out_dir.
 
-    Writes `sample_{i}_{patient}_{stem}.png` (plus `.pdf` with `--write_pdf`)
-    and `legend_classes.txt`. With `--export_pdf_only DIR` only PDFs are
-    written for existing PNGs.
+    Also writes legend_classes.txt. With --export_pdf_only DIR only the PDFs are made.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

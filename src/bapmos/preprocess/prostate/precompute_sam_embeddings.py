@@ -1,25 +1,11 @@
-"""Precompute frozen SAM image embeddings for the pooled prostate corpus (shared, once).
+"""Save the SAM image embeddings of the pooled prostate slices, so training can skip the encoder.
 
-The BAP-MOS image encoder is frozen and prostate training applies no image augmentation
-(only prompt jitter), so every run encodes identical images to identical embeddings.
-This writes them once, through the trainer's own `FrozenSAMMultiOrgan.encode_image` on
-the images exactly as `MultiOrganDataset` loads them, stored in float32::
+    python -m bapmos.preprocess.prostate.precompute_sam_embeddings --out-dir data/prostate/pooled/sam_vit_b_embeddings --device cuda
+    python -m bapmos.preprocess.prostate.precompute_sam_embeddings --init medsam --sam-checkpoint models/medsam/medsam_vit_b.pth --out-dir data/prostate/pooled/medsam_vit_b_embeddings --device cuda
 
-    <out_dir>/<filename>.pt   {"image_embedding", "original_size", "checkpoint"}
-    <out_dir>/manifest.json   counts, checkpoint and the on-the-fly check below
-
-Before writing the manifest, `--verify N` re-encodes N slices on the fly and records
-the largest absolute difference to the stored embedding; the job fails if it exceeds
-`--tol`. Runs read the cache through `common.use_cached_image_embeddings`.
-
-    python -m bapmos.preprocess.prostate.precompute_sam_embeddings \\
-      --out-dir data/prostate/pooled/sam_vit_b_embeddings --device cuda
-    python -m bapmos.preprocess.prostate.precompute_sam_embeddings --init medsam \\
-      --sam-checkpoint models/medsam/medsam_vit_b.pth \\
-      --out-dir data/prostate/pooled/medsam_vit_b_embeddings --device cuda
-
-MedSAM and SAM encoders differ, so each backbone has its own cache; the trainer refuses a
-pack whose `checkpoint` name does not match its own.
+This works because the encoder is frozen and the images are not augmented. --verify N encodes N slices
+again and fails if they differ by more than --tol. SAM and MedSAM need separate folders; the trainer
+stops if the embeddings are from the other one. To use them, set common.use_cached_image_embeddings.
 """
 
 from __future__ import annotations

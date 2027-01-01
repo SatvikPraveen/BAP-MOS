@@ -1,24 +1,11 @@
-"""QA mask overlays on slice PNGs - internal datasets only (simulation, Case 1, Case 2).
+"""Draw the prostate masks on top of the slices, to look at them.
 
-PFUS1 overlays: `python -m bapmos.preprocess.bladder.visualize_samples`.
-
-Reads images and combined multiclass masks from each dataset root; does not
-modify source files. Writes RGB overlay PNGs under `data/prostate/qa_overlays/`
-(override with `--out-root`).
-
-Usage::
-
-    python -m bapmos.preprocess.delineation.mask_overlays --dataset simulation --splits-subdir splits_stratified
     python -m bapmos.preprocess.delineation.mask_overlays --dataset case_1 --splits-subdir splits_stratified
-    python -m bapmos.preprocess.delineation.mask_overlays --dataset case_2 --splits-subdir splits_stratified
-    python -m bapmos.preprocess.delineation.mask_overlays --all --splits-subdir splits_stratified --seed 42
-    python -m bapmos.preprocess.delineation.mask_overlays --dataset case_1 --out-root /tmp/qa_overlays
+    python -m bapmos.preprocess.delineation.mask_overlays --all --splits-subdir splits_stratified
 
-By default, draws a compact top-left label box (organ pattern and per-structure
-area % in mask colors). Slice id, dataset/split, and percentage definitions are
-omitted so you can state them in captions or the paper. Use
-`--omit-slice-label-box` to disable. PTV / PTV1 are shown as `Prostate/PTV`.
-Optional `--include-legend` adds a bottom legend strip.
+Images go to data/prostate/qa_overlays/ or --out-root. A box in the corner lists the organs and how
+much of the slice they cover; --omit-slice-label-box leaves it out and --include-legend adds a legend.
+For PFUS1 use bapmos.preprocess.bladder.visualize_samples.
 """
 
 from __future__ import annotations
@@ -123,11 +110,9 @@ def add_micca_style_slice_label(
     slice_filename: str,
     taxonomy_name: str,
 ) -> np.ndarray:
-    """Top-left black label box: multi-organ pattern and per-structure area %
-    (full-mask pixels / image pixels).
+    """Draw a box in the top left corner with the organs and their area in % of the slice.
 
-    `dataset_id`, `split`, and `slice_filename` are accepted so call sites
-    stay stable; they are not drawn (describe in the figure caption or paper).
+    dataset_id, split and slice_filename are not drawn.
     """
     _ = (dataset_id, split, slice_filename)
     pil = Image.fromarray(ov_rgb.copy())
@@ -290,12 +275,10 @@ def process_dataset(
     *,
     out_root: Path,
 ) -> DatasetReport:
-    """Render QA overlays for the train/val/test slices of one dataset.
+    """Draw the train, val and test slices of one dataset.
 
-    Writes `<out_root>/<dataset_id>/<split>/<slice>.png` and, with
-    `also_render_excluded`, background-only slices from `split_summary.json`
-    under `excluded_background_only/`. `max_per_split` draws a seeded random
-    subset. Source images and masks are never modified.
+    max_per_split draws a random subset. also_render_excluded adds the slices without organs, in
+    excluded_background_only/.
     """
     rng = random.Random(seed)
     splits_dir = dataset_root / splits_subdir

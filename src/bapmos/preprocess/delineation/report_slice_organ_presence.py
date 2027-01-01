@@ -1,38 +1,13 @@
-"""Per-slice organ presence from combined multiclass masks.
+"""List which organs are in each slice, from the combined masks.
 
-For every slice PNG under `images/` or `case*_dicom_png/` (same enumeration as
-`find_training_images_dir`), reads the matching `<stem>_combined_mask.png` and records
-which foreground organs appear (same class ids as stratified splits).
+    python -m bapmos.preprocess.delineation.report_slice_organ_presence --all --out data/prostate/slice_organ_presence
 
-Where masks are found (in order)
+The masks come from --combined-masks-dir, otherwise masks/combined_masks of the dataset, otherwise
+the folder with the most masks under test_output/ or preprocessing/. The JSON says which one was
+used. Training only ever uses masks/combined_masks.
 
-1. `--combined-masks-dir` if you pass it (must contain `*_combined_mask.png`).
-   Affects only this report - not dataset configuration or split generation.
-2. `<dataset_root>/masks/...` via `bapmos.paths.find_combined_masks_dir` and a shallow search.
-3. Fallback: `test_output/<any_bundle>/<case>/masks/combined_masks/` and the same under
-   optional parent-layout `preprocessing/<any_bundle>/…` (whichever folder has the most
-   `*_combined_mask.png` files). This covers RTSTRUCT exports when canonical `masks/` is empty.
-
-The chosen directory is written into the JSON report - use this for audit, not as the
-silent source of truth for training. Training and final splits require canonical
-`<dataset_root>/masks/combined_masks/`.
-
-CSV column `multiclass_status` is `read` | `missing_file` | `no_mask_dir`.
-Organ indicator columns are always present in the CSV but are meaningful only when
-`multiclass_status == "read"` (otherwise they are all zero).
-
-Report case IDs use the package underscore form (`simulation`, `case_1`, `case_2`).
-On-disk fallback folders under `test_output` / `preprocessing` still use `case1` /
-`case2` directory names.
-
-Usage (from BAPMOS checkout root)::
-
-    python -m bapmos.preprocess.delineation.report_slice_organ_presence --all \\
-        --out data/prostate/slice_organ_presence
-
-    python -m bapmos.preprocess.delineation.report_slice_organ_presence \\
-        --dataset /path/to/case_1 \\
-        --out data/prostate/slice_organ_presence
+The organ columns only mean something when multiclass_status is read. For missing_file and
+no_mask_dir they are all 0.
 """
 
 from __future__ import annotations
@@ -221,17 +196,11 @@ def discover_combined_masks_dir(
     *,
     override: Optional[Path] = None,
 ) -> Tuple[Optional[Path], str, List[str]]:
-    """Resolve folder containing training `*_combined_mask.png`.
+    """Find the folder with the combined masks.
 
-    Returns `(chosen_dir_or_None, selection_source, candidate_paths)`.
-
-    `selection_source` is `override` | `canonical` | `fallback` | `none`.
-
-    Prefer the canonical `find_combined_masks_dir(dataset_root)` result whenever it
-    exists (including when that path is a symlink whose `.resolve()` target lies
-    outside the dataset root). Only if canonical lookup fails do we fall back to the
-    largest candidate pool under dataset `masks/**`, `test_output`, and
-    `preprocessing` (not recency). Override affects only this report.
+    The override if given, otherwise masks/combined_masks, otherwise the folder with the most masks.
+    Returns the folder (or None), how it was found (override, canonical, fallback or none) and all
+    candidates.
     """
     if override is not None:
         p = override.expanduser().resolve()
@@ -296,11 +265,9 @@ def analyze_dataset(
     repo_root: Path,
     combined_masks_override: Optional[Path] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """Organ presence for every slice PNG of `dataset_root`.
+    """Organs in every slice of one dataset.
 
-    Returns `(rows, meta)`: one row per slice (`slice`, `multiclass_status`,
-    `pattern`, `organs_present`) and a metadata dict recording which
-    combined-mask directory was used and how it was chosen.
+    Returns one row per slice, and a dict that says which mask folder was used.
     """
     images = list_images(dataset_root)
     mask_dir, selection_source, candidate_dirs = discover_combined_masks_dir(

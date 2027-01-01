@@ -1,14 +1,7 @@
-"""Convert DICOM slice files to 8-bit PNG using 1st–99th percentile windowing.
+"""Convert the TRUS DICOM slices to 8-bit PNG.
 
-Project-specific preprocessing for BAP-MOS Varian-exported TRUS volumes
-(DICOM filenames often look like MR.*.dcm) - not a general-purpose DICOM
-converter. RTSTRUCT / RTPLAN objects (RS.* / RP.*) are skipped.
-
-Side effects are limited to: writing `*.png` under the chosen output directory
-(creating that directory if needed), optionally removing a stale PNG when a slice
-is reclassified as blank, and appending to `logs/dicom_conversion.log` under the
-BAPMOS checkout when a batch conversion runs. Importing this module does not create
-directories or configure global logging.
+Grey values are cut at the 1st and 99th percentile. RTSTRUCT and RTPLAN files (RS.*, RP.*) and blank
+slices are skipped. Written for our Varian exports, not for DICOM in general.
 """
 
 from __future__ import annotations
@@ -204,12 +197,10 @@ def convert_directory(
     output_dir: Path,
     overwrite: bool = False,
 ) -> Tuple[int, int, int, List[str]]:
-    """Convert all eligible `*.dcm` under input_dir (non-recursive).
+    """Convert every .dcm in input_dir, without subfolders.
 
-    Writes only `*.png` under `output_dir` (and creates that directory). Optional
-    append-only lines to `logs/dicom_conversion.log`. Does not read or modify DICOM files.
-
-    Returns (n_written, n_skipped_blank, n_fail, list of failure lines).
+    Returns the number written, blank and failed, and the error messages. Adds to
+    logs/dicom_conversion.log.
     """
     if not input_dir.is_dir():
         raise FileNotFoundError(f"Input directory not found: {input_dir}")

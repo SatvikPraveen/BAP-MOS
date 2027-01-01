@@ -1,10 +1,7 @@
-"""Prostate preprocessing: RTSTRUCT->masks, stratified splits, pooled corpus.
+"""Prostate preprocessing: masks from RTSTRUCT, splits, and the pooled dataset.
 
-Package entry (`python -m bapmos.preprocess.prostate`) builds `data/prostate/pooled/`.
-Other tools are submodule CLIs, e.g.::
-
-    python -m bapmos.preprocess.prostate.run_rtstruct_masks --help
-    python -m bapmos.preprocess.prostate.create_stratified_splits --help
+python -m bapmos.preprocess.prostate builds data/prostate/pooled/. The steps before it are
+run_rtstruct_masks and create_stratified_splits. See docs/PREPROCESS.md.
 """
 
 from bapmos.preprocess.prostate.build_pooled import build_pooled, main
