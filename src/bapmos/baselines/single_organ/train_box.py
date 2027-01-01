@@ -505,7 +505,7 @@ def main():
     )
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--box_jitter_px", type=int, default=None, help="BAP-MOS train box jitter (0..N px per edge).")
-    p.add_argument("--box_noise_pixels", type=int, default=10, help="Legacy alias for --box_jitter_px.")
+    p.add_argument("--box_noise_pixels", type=int, default=10, help="Same as --box_jitter_px.")
     p.add_argument("--patience", type=int, default=40)
     p.add_argument(
         "--skip_test_eval",

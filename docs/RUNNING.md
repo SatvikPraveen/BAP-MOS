@@ -51,7 +51,7 @@ or run `wandb offline` / `wandb disabled` for the other trainers.
 ### Outer loop (optional)
 
 The selected hyperparameters from the paper's outer-loop studies are committed under
-`experiments/prostate/bapmos/inner_loop/selected/`. You can skip this step and go straight to
+`experiments/prostate/bapmos/selected/`. You can skip this step and go straight to
 the inner loop.
 
 To repeat a search, create the study with `init`, then run trials with `run`:
@@ -73,11 +73,11 @@ Other suites follow the same `init` then `run` pattern:
 
 | Suite (`--hpo-suite`) | Search | Writes `selected/` file |
 |-----------------------|--------|-------------------------|
-| `bapmos_bo` | TPE, SAM (main) | `inner_loop/selected/tpe/pooled.yaml` |
-| `bapmos_bo_random` | Random | `inner_loop/selected/random/pooled.yaml` |
-| `bapmos_bo_heuristic` | Fixed catalog | `inner_loop/selected/heuristic/pooled.yaml` |
-| `bapmos_bo_greedy` | Greedy coordinate search | `inner_loop/selected/greedy/pooled.yaml` |
-| `bapmos_bo_medsam_pooled` | TPE, MedSAM | `inner_loop/medsam/selected/pooled.yaml` |
+| `bapmos_bo` | TPE, SAM (main) | `bapmos/selected/tpe/pooled.yaml` |
+| `bapmos_bo_random` | Random | `bapmos/selected/random/pooled.yaml` |
+| `bapmos_bo_heuristic` | Fixed catalog | `bapmos/selected/heuristic/pooled.yaml` |
+| `bapmos_bo_greedy` | Greedy coordinate search | `bapmos/selected/greedy/pooled.yaml` |
+| `bapmos_bo_medsam_pooled` | TPE, MedSAM | `bapmos/medsam/selected/pooled.yaml` |
 
 For greedy, `init` enqueues the baseline trial and `run` finalizes each wave and enqueues the
 next one automatically. See [`SEARCH_METHODS.md`](SEARCH_METHODS.md).
@@ -208,12 +208,12 @@ trainer and run folder with the box-only rung of the fixed-schedule experiments.
 ```bash
 python -m bapmos.baselines.sam.train_box \
   --data_root data/prostate/pooled \
-  --run_root runs/prostate/legacy/box --run_name box_pooled_seed42 --seed 42 \
+  --run_root runs/prostate/baselines/sam_box --run_name box_pooled_seed42 --seed 42 \
   --box_jitter_px 2 \
   --checkpoint-objective-metric ptv_kfold_msd
 
 python -m bapmos.baselines.sam.run_test_inference \
-  --checkpoint runs/prostate/legacy/box/box_pooled_seed42/best_checkpoint.pth \
+  --checkpoint runs/prostate/baselines/sam_box/box_pooled_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/box/box_pooled_seed42
 ```
 
@@ -290,9 +290,9 @@ just BAP-MOS and the baselines.
 
 These are the paper's fixed-schedule experiments (box only, point only, Box:Point and
 Box:Point:Both ratios) and adaptive-policy experiments (UCB1 global and per organ, ε-greedy,
-ε-decay). They use an earlier protocol: CE + Dice loss, negated validation MSD as reward, and
+ε-decay). They use a different protocol: CE + Dice loss, negated validation MSD as reward, and
 a fixed 20 px negative-point ring. See
-[`experiments/prostate/legacy/README.md`](../experiments/prostate/legacy/README.md).
+[`experiments/prostate/prompt_schedules/README.md`](../experiments/prostate/prompt_schedules/README.md).
 
 ### Box only and point only
 
@@ -301,11 +301,11 @@ Box only is the SAM baseline above. Point only:
 ```bash
 python -m bapmos.baselines.sam.train_points \
   --data_root data/prostate/pooled \
-  --run_root runs/prostate/legacy/point --run_name point_pooled_seed42 --seed 42 \
+  --run_root runs/prostate/baselines/sam_points --run_name point_pooled_seed42 --seed 42 \
   --checkpoint-objective-metric ptv_kfold_msd
 
 python -m bapmos.baselines.sam.run_test_inference \
-  --checkpoint runs/prostate/legacy/point/point_pooled_seed42/best_checkpoint.pth \
+  --checkpoint runs/prostate/baselines/sam_points/point_pooled_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/point/point_pooled_seed42
 ```
 
@@ -318,9 +318,9 @@ Pass both flags.
 
 | Config | Experiments (`--experiment`) | Strategy folder |
 |--------|------------------------------|-----------------|
-| `experiments/prostate/legacy/box_point/config.yaml` | `box10_point90`, `box50_point50`, `box90_point10` | `box_point` |
-| `experiments/prostate/legacy/boxpoint_box_point/config.yaml` | `ratio_1_1_1_balanced`, `ratio_1_5_1_point_dom`, `ratio_2_3_5_prof`, `ratio_5_1_1_box_dom` | `boxpoint_box_point` |
-| `experiments/prostate/legacy/policies/<policy>/config.yaml` | `<policy>_seed42`, `<policy>_seed43_rep2`, `<policy>_seed44_rep3` | `<policy>` |
+| `experiments/prostate/prompt_schedules/box_point/config.yaml` | `box10_point90`, `box50_point50`, `box90_point10` | `box_point` |
+| `experiments/prostate/prompt_schedules/boxpoint_box_point/config.yaml` | `ratio_1_1_1_balanced`, `ratio_1_5_1_point_dom`, `ratio_2_3_5_prof`, `ratio_5_1_1_box_dom` | `boxpoint_box_point` |
+| `experiments/prostate/policies/<policy>/config.yaml` | `<policy>_seed42`, `<policy>_seed43_rep2`, `<policy>_seed44_rep3` | `<policy>` |
 
 `<policy>` is one of `ucb1_global`, `ucb1_per_organ`, `epsilon_greedy_per_organ`,
 `epsilon_decay_per_organ`.
@@ -328,35 +328,35 @@ Pass both flags.
 Ratio configs have one entry per ratio (seed 42). Set `PI_TRAIN_SEED` for the replicates:
 
 ```bash
-CFG=experiments/prostate/legacy/box_point/config.yaml
+CFG=experiments/prostate/prompt_schedules/box_point/config.yaml
 
 python -m bapmos.prompt_schedules.train --config "${CFG}" \
   --experiment box50_point50 \
-  --run_root runs/prostate/legacy --run_name box50_point50_seed42
+  --run_root runs/prostate/prompt_schedules --run_name box50_point50_seed42
 
 PI_TRAIN_SEED=43 python -m bapmos.prompt_schedules.train --config "${CFG}" \
   --experiment box50_point50 \
-  --run_root runs/prostate/legacy --run_name box50_point50_seed43_rep2
+  --run_root runs/prostate/prompt_schedules --run_name box50_point50_seed43_rep2
 
 PI_TRAIN_SEED=44 python -m bapmos.prompt_schedules.train --config "${CFG}" \
   --experiment box50_point50 \
-  --run_root runs/prostate/legacy --run_name box50_point50_seed44_rep3
+  --run_root runs/prostate/prompt_schedules --run_name box50_point50_seed44_rep3
 ```
 
 Policy configs carry one entry per seed:
 
 ```bash
 python -m bapmos.prompt_schedules.train \
-  --config experiments/prostate/legacy/policies/ucb1_global/config.yaml \
+  --config experiments/prostate/policies/ucb1_global/config.yaml \
   --experiment ucb1_global_seed42 \
-  --run_root runs/prostate/legacy --run_name ucb1_global_seed42
+  --run_root runs/prostate/policies --run_name ucb1_global_seed42
 ```
 
 Test export (`--method-slug` is the method id; add `--force-inference-output` for seeds 43/44):
 
 ```bash
 python -m bapmos.prompt_schedules.run_test_inference \
-  --checkpoint runs/prostate/legacy/box_point/box50_point50_seed42/best_checkpoint.pth \
+  --checkpoint runs/prostate/prompt_schedules/box_point/box50_point50_seed42/best_checkpoint.pth \
   --output_dir inference_output/prostate/pooled/box_point/box50_point50_seed42 \
   --method-slug box_point
 ```
@@ -364,7 +364,7 @@ python -m bapmos.prompt_schedules.run_test_inference \
 Result tables for this group only:
 
 ```bash
-python scripts/make_tables.py prostate --only legacy
+python scripts/make_tables.py prostate --only schedules
 ```
 
 ## 5. Bladder (PFUS1)
@@ -393,7 +393,7 @@ The inner loop reads the cached embeddings; the outer loop needs the search spli
 
 ### Outer loop (optional)
 
-The committed `experiments/bladder/bapmos/inner_loop/{sam,medsam}/selected/pfus1.yaml` files hold
+The committed `experiments/bladder/bapmos/{sam,medsam}/selected/pfus1.yaml` files hold
 the paper's selected hyperparameters. To repeat the search:
 
 ```bash
@@ -447,7 +447,7 @@ python -m bapmos.baselines.medsam.train \
 
 python -m bapmos.baselines.sam.train_box \
   --data_root data/bladder/pfus1 \
-  --run_root runs/bladder/legacy/box --run_name box_pfus1_seed42 --seed 42 \
+  --run_root runs/bladder/baselines/sam_box --run_name box_pfus1_seed42 --seed 42 \
   --max_epochs 100 --patience 20 --batch_size 128 --box_jitter_px 10 \
   --checkpoint-objective-metric ptv_kfold_msd --checkpoint-objective-organ Bladder
 ```
@@ -462,17 +462,17 @@ Point only:
 ```bash
 python -m bapmos.baselines.sam.train_points \
   --data_root data/bladder/pfus1 \
-  --run_root runs/bladder/legacy/point --run_name point_pfus1_seed42 --seed 42 \
+  --run_root runs/bladder/baselines/sam_points --run_name point_pfus1_seed42 --seed 42 \
   --max_epochs 100 --patience 20 --batch_size 128 \
   --checkpoint-objective-metric ptv_kfold_msd --checkpoint-objective-organ Bladder
 
 python -m bapmos.baselines.sam.run_test_inference \
-  --checkpoint runs/bladder/legacy/point/point_pfus1_seed42/best_checkpoint.pth \
+  --checkpoint runs/bladder/baselines/sam_points/point_pfus1_seed42/best_checkpoint.pth \
   --output_dir inference_output/bladder/pfus1/point/point_pfus1_seed42
 ```
 
 The box and point trainers only read the command line. The `config.yaml` files in
-`experiments/bladder/legacy/` only record the intended values.
+`experiments/bladder/baselines/` only record the intended values.
 
 nnU-Net on PFUS1 uses dataset id 503 and the default (PFUS1) schedule:
 

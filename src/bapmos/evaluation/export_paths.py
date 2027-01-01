@@ -1,7 +1,7 @@
 """Job discovery helpers under `inference_output/` (canonical layout via `paths`).
 
 Prefer `bapmos.paths.inference_output_layout_root` for layout roots.
-This module keeps checkpoint->job discovery for legacy `runs/<bundle>/` trees.
+This module keeps checkpoint->job discovery for `runs/<bundle>/` trees.
 """
 
 from __future__ import annotations

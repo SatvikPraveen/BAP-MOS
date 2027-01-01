@@ -7,7 +7,7 @@ branches, and only a path that reproduces the bandit state saved in best_checkpo
 last_checkpoint.pth (t and N_a exactly; reward windows within the rounding) is accepted.
 Output: JSON on stdout with per-block arms and rewards (no image ids).
 
-    PYTHONPATH=src python scripts/analysis/bandit_dynamics.py runs/prostate/camera_ready/reference_seed42 > dyn.json
+    PYTHONPATH=src python scripts/analysis/bandit_dynamics.py runs/prostate/ablations/reference_seed42 > dyn.json
 """
 import ast
 import copy

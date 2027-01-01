@@ -1,4 +1,4 @@
-"""Tests for the camera-ready controls and ablations (no GPU / no data)."""
+"""Tests for the controls and ablations (no GPU / no data)."""
 
 from __future__ import annotations
 
@@ -313,10 +313,10 @@ def test_loco_lists_hold_out_whole_cohort():
         loco_lists(cohorts, "case3")
 
 
-def test_camera_ready_suite_uses_paper_tpe_configuration():
+def test_ablations_suite_uses_paper_tpe_configuration():
     from bapmos.method.config_utils import compose_config, load_composed_config
 
-    base = compose_config("bapmos_camera_ready", "pooled")
+    base = compose_config("bapmos_ablations", "pooled")
     prod = compose_config("bapmos", "pooled")
     # Paper TPE trial 61: (tau, alpha, r_min, W, K) = (26, 0.108, 10, 50, 70).
     assert base["meta"]["selection"]["trial_number"] == 61
@@ -325,7 +325,7 @@ def test_camera_ready_suite_uses_paper_tpe_configuration():
     assert base["prompt_geometry"]["r_min"] == 10
     assert base["bandit"]["window_size"] == 50
     assert base["bandit"]["block_size_batches"] == 70
-    assert base["run_root"] == "runs/prostate/camera_ready"
+    assert base["run_root"] == "runs/prostate/ablations"
     # Everything but the five searched parameters matches the production inner loop.
     for block, keys in (
         ("reward", {"clip_max_mm"}),
@@ -346,39 +346,39 @@ def test_camera_ready_suite_uses_paper_tpe_configuration():
         assert name.endswith(("_seed42", "_seed43_rep2", "_seed44_rep3"))
 
     ref = load_composed_config(
-        version="bapmos_camera_ready", dataset="pooled", experiment_name="reference_seed42"
+        version="bapmos_ablations", dataset="pooled", experiment_name="reference_seed42"
     )
     for block in ("reward", "prompt_geometry", "bandit", "training", "common"):
         assert ref[block] == base[block], block
 
     glob = load_composed_config(
-        version="bapmos_camera_ready", dataset="pooled", experiment_name="global_seed43_rep2"
+        version="bapmos_ablations", dataset="pooled", experiment_name="global_seed43_rep2"
     )
     assert glob["bandit"]["scope"] == "global"
     assert glob["experiment_seed"] == 43
     assert {k: v for k, v in glob["bandit"].items() if k != "scope"} == base["bandit"]
 
     ring = load_composed_config(
-        version="bapmos_camera_ready", dataset="pooled", experiment_name="fixed_ring_seed42"
+        version="bapmos_ablations", dataset="pooled", experiment_name="fixed_ring_seed42"
     )
     assert ring["prompt_geometry"]["ring_mode"] == "fixed"
     assert ring["prompt_geometry"]["ring_width"] == base["prompt_geometry"]["r_min"]
 
     nbl = load_composed_config(
-        version="bapmos_camera_ready", dataset="pooled", experiment_name="no_boundary_loss_seed42"
+        version="bapmos_ablations", dataset="pooled", experiment_name="no_boundary_loss_seed42"
     )
     assert nbl["training"]["kervadec"]["alpha_start"] == 1.0
     assert nbl["training"]["kervadec"]["alpha_end"] == 1.0
 
     med = load_composed_config(
-        version="bapmos_camera_ready", dataset="pooled", experiment_name="medsam_reference_seed44_rep3"
+        version="bapmos_ablations", dataset="pooled", experiment_name="medsam_reference_seed44_rep3"
     )
     assert med["common"]["sam_init"] == "medsam"
     assert med["common"]["image_embedding_dir"].endswith("medsam_vit_b_embeddings")
     assert med["prompt_geometry"] == base["prompt_geometry"] and med["experiment_seed"] == 44
 
     loco = load_composed_config(
-        version="bapmos_camera_ready", dataset="pooled", experiment_name="loco_case2_box_only_seed44_rep3"
+        version="bapmos_ablations", dataset="pooled", experiment_name="loco_case2_box_only_seed44_rep3"
     )
     assert loco["common"]["splits_subdir"] == "splits_loco/heldout_case2"
     assert loco["bandit"]["arms"] == ["box"]
@@ -386,7 +386,7 @@ def test_camera_ready_suite_uses_paper_tpe_configuration():
     # BAP-MOS (MedSAM) held out per case: MedSAM init and cache, LOCO split, paper TPE vector.
     for case in ("case1", "case2"):
         mloco = load_composed_config(
-            version="bapmos_camera_ready", dataset="pooled",
+            version="bapmos_ablations", dataset="pooled",
             experiment_name=f"loco_{case}_medsam_reference_seed43_rep2",
         )
         assert mloco["common"]["splits_subdir"] == f"splits_loco/heldout_{case}"
@@ -548,22 +548,22 @@ def test_finetune_scope_grads_and_checkpoint_parts():
     "backbone,trial,clip,r_min,window,block",
     [("sam", 18, 20.0, 6, 50, 50), ("medsam", 35, 25.0, 5, 85, 25)],
 )
-def test_camera_ready_pfus1_suites_use_paper_era_search(backbone, trial, clip, r_min, window, block):
+def test_ablations_pfus1_suites_use_paper_era_search(backbone, trial, clip, r_min, window, block):
     from bapmos.method.config_utils import compose_config, load_composed_config
 
-    cfg = compose_config(f"bapmos_camera_ready_pfus1_{backbone}", "pfus1")
+    cfg = compose_config(f"bapmos_ablations_pfus1_{backbone}", "pfus1")
     prod = compose_config(f"bapmos_{backbone}", "pfus1")
     assert cfg["meta"]["selection"]["trial_number"] == trial
     assert cfg["reward"]["clip_max_mm"] == clip
     assert cfg["prompt_geometry"]["r_min"] == r_min
     assert cfg["bandit"]["window_size"] == window and cfg["bandit"]["block_size_batches"] == block
-    # Every box-prompted camera-ready method uses a 2 px train-time box jitter.
+    # Every box-prompted method uses a 2 px train-time box jitter.
     assert cfg["prompt_geometry"]["box_jitter_px"] == 2
-    assert cfg["run_root"] == f"runs/bladder/camera_ready/{backbone}"
+    assert cfg["run_root"] == f"runs/bladder/ablations/{backbone}"
     assert cfg["common"] == prod["common"]
     assert cfg["training"] == prod["training"]
     run = load_composed_config(
-        version=f"bapmos_camera_ready_pfus1_{backbone}", dataset="pfus1", experiment_name="pfus1_seed43_rep2"
+        version=f"bapmos_ablations_pfus1_{backbone}", dataset="pfus1", experiment_name="pfus1_seed43_rep2"
     )
     assert run["experiment_seed"] == 43
 

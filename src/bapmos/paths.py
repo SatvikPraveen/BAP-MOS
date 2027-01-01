@@ -168,12 +168,12 @@ def simulation_cleaned_dataset_dir() -> Path:
 
 
 def real_data_processing_root() -> Path:
-    """Legacy Processing tree under preprocessing (optional runs/outputs)."""
+    """Processing tree under preprocessing (optional runs/outputs)."""
     return preprocessing_root() / "real_data" / "Processing"
 
 
 def case_real_data_dir(case: str) -> Path:
-    """case: 'case1' or 'case2'. Prefer `data/prostate/caseN`; else legacy nested bundles."""
+    """case: 'case1' or 'case2'. Prefer `data/prostate/caseN`; else the nested bundles."""
     key = case.lower().replace("_", "")
     flat = real_case_dataset_dir(key)
     if flat.is_dir():
@@ -355,11 +355,11 @@ def find_combined_masks_dir_with_repo_fallback(
 
 
 def resolve_training_data_root(case: str) -> Path:
-    """`data_root` for MultiOrganDataset: flat case dir, or legacy `.../data` if present."""
+    """`data_root` for MultiOrganDataset: flat case dir, or its `data/` folder if present."""
     base = case_real_data_dir(case)
-    legacy = base / "data"
-    if legacy.is_dir():
-        return legacy
+    nested = base / "data"
+    if nested.is_dir():
+        return nested
     return base
 
 
@@ -460,8 +460,6 @@ _RUNS_BUNDLES = (
     "case_2",
     "pfus1",
 )
-# old name
-_INTERNAL_RUNS_BUNDLES = _RUNS_BUNDLES
 
 
 def inference_output_layout_root(
@@ -662,9 +660,9 @@ def inference_output_dir_for_checkpoint(
 ) -> Path:
     """Folder for the test results of one checkpoint.
 
-    method: output/<dataset>/<method>. legacy: output/<dataset>/<path inside runs>/test.
+    method: output/<dataset>/<method>. run_path: output/<dataset>/<path inside runs>/test.
     """
-    if layout_style == "legacy":
+    if layout_style == "run_path":
         layout = inference_output_layout_root(data_root, repo_root=repo_root)
         rel = model_rel_path_from_checkpoint(checkpoint, repo_root=repo_root)
         return (layout / rel / split).resolve()

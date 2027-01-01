@@ -129,8 +129,8 @@ def _write_preview_pdf_single_page(grey_u8: np.ndarray, pdf_path: Path, *, dpi: 
     plt.close(fig)
 
 
-def _clean_legacy_nested_combined_masks(combined_dir: Path) -> int:
-    """Remove legacy `combined_masks/Pxxx/` trees so flat stems stay unambiguous.
+def _remove_nested_combined_masks(combined_dir: Path) -> int:
+    """Remove nested `combined_masks/Pxxx/` trees so flat stems stay unambiguous.
     Returns number of directories removed.
     """
     n = 0
@@ -323,9 +323,9 @@ def main(argv: List[str] | None = None) -> int:
         "--preview_pdf_first_n_per_patient.",
     )
     parser.add_argument(
-        "--clean_legacy_nested",
+        "--remove_nested_masks",
         action="store_true",
-        help="Remove legacy combined_masks/Pxxx/ subfolders before export.",
+        help="Remove nested combined_masks/Pxxx/ subfolders before export.",
     )
     parser.add_argument(
         "--preview_pdf_first_n_per_patient",
@@ -347,10 +347,10 @@ def main(argv: List[str] | None = None) -> int:
 
     masks_root = args.masks_root.resolve()
     combined_dir = masks_root / "combined_masks"
-    if args.clean_legacy_nested:
-        nrm = _clean_legacy_nested_combined_masks(combined_dir)
+    if args.remove_nested_masks:
+        nrm = _remove_nested_combined_masks(combined_dir)
         if nrm:
-            print(f"Removed {nrm} legacy nested patient folder(s) under {combined_dir}")
+            print(f"Removed {nrm} nested patient folder(s) under {combined_dir}")
 
     patients = sorted(p for p in raw_root.iterdir() if p.is_dir() and p.name.startswith("P"))
     if not patients:

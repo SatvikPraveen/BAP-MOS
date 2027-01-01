@@ -153,7 +153,7 @@ class UNetMultiOrganTrainer:
         # this epoch's metrics row, so a resume can finish the epoch's files.
         self._best_epoch_index: Optional[int] = None
         self._pending_row: Optional[dict] = None
-        self._resume_legacy = False
+        self._resume_old_format = False
         self.compute_train_boundary_metrics = bool(
             config.get("compute_train_boundary_metrics", True)
         )
@@ -181,7 +181,7 @@ class UNetMultiOrganTrainer:
     def _collect_boundary_metrics_from_loader(
         self, loader
     ) -> tuple[Dict[str, Optional[float]], MetricsEvaluator]:
-        """Full-split MSD/Dice/HD95 (no grad), matching legacy BAP-MOS epoch monitoring."""
+        """Full-split MSD/Dice/HD95 (no grad), as in the other trainers."""
         was_training = self.model.training
         self.model.eval()
         evaluator = MetricsEvaluator(
@@ -334,7 +334,7 @@ class UNetMultiOrganTrainer:
             "best_val_msd": float(self.best_val_msd),
             "val_msd_at_save": float(val_msd) if val_msd is not None else None,
             "epochs_without_improvement": int(self.epochs_without_improvement),
-            # Absent from legacy checkpoints; their presence marks the committed order.
+            # Absent from older checkpoints; their presence marks the committed order.
             "best_epoch_index": self._best_epoch_index,
             "pending_row": self._pending_row,
             "model_state": self.model.state_dict(),
@@ -351,7 +351,7 @@ class UNetMultiOrganTrainer:
         fv = ckpt.get("format_version")
         if fv is not None and int(fv) != 1:
             raise ValueError(
-                f"Unsupported checkpoint format_version={fv!r}; expected 1 or legacy (missing key)."
+                f"Unsupported checkpoint format_version={fv!r}; expected 1 or none (older checkpoints)."
             )
         if int(ckpt.get("num_classes", -1)) != int(self.num_classes):
             raise ValueError(
@@ -370,8 +370,8 @@ class UNetMultiOrganTrainer:
         self.best_val_msd = float(best) if best is not None else float("inf")
         self.epochs_without_improvement = int(ckpt.get("epochs_without_improvement", 0))
         # train_loop reconciles the run folder with this checkpoint before the next epoch.
-        self._resume_legacy = "best_epoch_index" not in ckpt
-        self._best_epoch_index = None if self._resume_legacy else ckpt["best_epoch_index"]
+        self._resume_old_format = "best_epoch_index" not in ckpt
+        self._best_epoch_index = None if self._resume_old_format else ckpt["best_epoch_index"]
         self._pending_row = ckpt.get("pending_row")
         last_done = int(ckpt.get("epoch", -1))
         if last_done < 0:
@@ -403,7 +403,7 @@ class UNetMultiOrganTrainer:
         self.current_epoch = e
         best_path = run_dir / "best_checkpoint.pth"
         best_meta = _ckpt_meta(best_path)
-        if not self._resume_legacy:
+        if not self._resume_old_format:
             b = self._best_epoch_index
             if b == e and (best_meta is None or best_meta["epoch_index"] != e):
                 self._materialize(run_dir, e, improved=True, val_msd=self.best_val_msd)
@@ -424,7 +424,7 @@ class UNetMultiOrganTrainer:
             self.epochs_without_improvement = e - b
             self._best_epoch_index = b
         print(
-            f"[resume] legacy checkpoint reconciled from best_checkpoint.pth: best={self.best_val_msd:.4f} "
+            f"[resume] older checkpoint reconciled from best_checkpoint.pth: best={self.best_val_msd:.4f} "
             f"(epoch {None if self._best_epoch_index is None else self._best_epoch_index + 1}) "
             f"counter={self.epochs_without_improvement}/{self.patience}"
         )

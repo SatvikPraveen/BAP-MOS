@@ -101,7 +101,7 @@ def difference_blend_rgb(
 ) -> np.ndarray:
     """TP/FP/FN colours blended onto the ultrasound image.
 
-    Only legacy.optimization.inference uses this. The exports use error_maps.
+    Only prompt_schedules.inference uses this. The exports use error_maps.
     """
     img = _ensure_rgb_u8(image_rgb).astype(np.float32)
     gt = np.asarray(gt_mask)
@@ -145,7 +145,7 @@ def save_pred_gt_difference_map(
 ) -> tuple[Path, Optional[Path]]:
     """Save difference_blend_rgb as difference/<stem>_diff.png and .pdf.
 
-    Only legacy.optimization.inference uses this. The exports use error_maps.
+    Only prompt_schedules.inference uses this. The exports use error_maps.
     """
     import matplotlib
 

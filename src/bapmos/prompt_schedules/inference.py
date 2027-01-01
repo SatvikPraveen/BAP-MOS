@@ -830,7 +830,7 @@ def main():
         default=None,
         help=(
             "Output directory (default: output/<dataset>/<method_slug>/ e.g. "
-            "output/real_data/case1/ucb1_global/). Use --legacy-output-layout for the old "
+            "output/real_data/case1/ucb1_global/). Use --run-path-layout for the old "
             "runs-mirror path .../Optimization/<strategy>/<run>/test/."
         ),
     )
@@ -842,7 +842,7 @@ def main():
         help="Flat folder name under output/<dataset>/ (default: inferred from checkpoint).",
     )
     parser.add_argument(
-        "--legacy-output-layout",
+        "--run-path-layout",
         action="store_true",
         help="Use pre-2026 layout output/<dataset>/Optimization/<strategy>/<run>/test/.",
     )
@@ -919,7 +919,7 @@ def main():
         output_dir = resolve_under_project(args.output_dir)
         method_slug = args.method_slug or method_slug_from_checkpoint(checkpoint_path)
     else:
-        layout_style = "legacy" if args.legacy_output_layout else "method"
+        layout_style = "run_path" if args.run_path_layout else "method"
         output_dir = inference_output_dir_for_checkpoint(
             checkpoint_path,
             data_root,

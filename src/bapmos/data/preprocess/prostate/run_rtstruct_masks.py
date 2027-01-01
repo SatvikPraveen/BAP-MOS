@@ -3,7 +3,7 @@
     python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case all
     python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case case1 --skip-dicom-png
 
-Splits are not touched, except that --remove-legacy-splits-dir deletes an old splits/ folder. Next
+Splits are not touched, except that --remove-old-splits-dir deletes an old splits/ folder. Next
 steps: create_stratified_splits, then python -m bapmos.data.preprocess.prostate. See docs/PREPROCESS.md.
 """
 
@@ -63,7 +63,7 @@ def run_one(
     *,
     skip_dicom_png: bool,
     overwrite_png: bool,
-    remove_legacy_splits_dir: bool,
+    remove_old_splits_dir: bool,
     dry_run: bool,
     rtstruct: Optional[Path],
     structures: Optional[str],
@@ -97,7 +97,7 @@ def run_one(
         taxonomy=taxonomy,
         rtstruct_path=rtstruct,
         structures_filter=filt,
-        remove_legacy_splits_dir=remove_legacy_splits_dir,
+        remove_old_splits_dir=remove_old_splits_dir,
         dry_run=dry_run,
         training_png_dir=png_dir,
         slice_organ_presence_json=slice_organ_presence_json,
@@ -112,7 +112,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--skip-dicom-png", action="store_true", help="Only run RTSTRUCT mask export")
     p.add_argument("--overwrite-png", action="store_true", help="Replace existing PNGs when converting")
     p.add_argument(
-        "--remove-legacy-splits-dir",
+        "--remove-old-splits-dir",
         action="store_true",
         help="Delete dataset_root/splits if it exists (never touches splits_stratified/)",
     )
@@ -148,7 +148,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             c,
             skip_dicom_png=args.skip_dicom_png,
             overwrite_png=args.overwrite_png,
-            remove_legacy_splits_dir=args.remove_legacy_splits_dir,
+            remove_old_splits_dir=args.remove_old_splits_dir,
             dry_run=args.dry_run,
             rtstruct=args.rtstruct,
             structures=args.structures,

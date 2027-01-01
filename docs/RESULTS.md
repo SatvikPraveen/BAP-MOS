@@ -15,7 +15,7 @@ placeholder values. The paper's numbers are in the [main README](../README.md#re
 |------------|-----------|---------------------|
 | Prostate: nnU-Net | `nnunet` | nnU-Net v2 with `nnUNetTrainerBapMosProtocol` |
 | Prostate: U-Net | `unet` | `bapmos.baselines.unet` |
-| Prostate: SAM | `box` | SAM decoder fine-tuned with box prompts (`bapmos.baselines.sam.train_box`; runs under `runs/prostate/legacy/box/`) |
+| Prostate: SAM | `box` | SAM decoder fine-tuned with box prompts (`bapmos.baselines.sam.train_box`; runs under `runs/prostate/baselines/sam_box/`) |
 | Prostate: MedSAM | `medsam` | MedSAM-initialised box decoder (`bapmos.baselines.medsam`) |
 | Prostate: BAP-MOS (SAM) | `bapmos` | `--version bapmos` |
 | Prostate: BAP-MOS (MedSAM) | `bapmos_medsam` | `--version bapmos_medsam_pooled` |
@@ -38,7 +38,7 @@ pixel units.
 
 ## Evaluation grid
 
-Every method (BAP-MOS, fixed-prompt SAM / MedSAM, U-Net, nnU-Net and the legacy policies) is
+Every method (BAP-MOS, fixed-prompt SAM / MedSAM, U-Net, nnU-Net and the policies) is
 scored on the **native grid of the reference annotation**, with the dataset's physical pixel
 spacing (`bapmos.evaluation.evaluation_grid`). A prediction made on a coarser grid (the 256×256 SAM
 decoder output, the U-Net input) is upsampled to the reference grid with nearest-neighbour
@@ -136,7 +136,7 @@ Each experiment has three seeds: `*_seed42`, `*_seed43_rep2`, `*_seed44_rep3`
 
 ```bash
 python scripts/make_tables.py prostate                 # all prostate exports
-python scripts/make_tables.py prostate --only legacy   # box, point, fixed ratios and policies
+python scripts/make_tables.py prostate --only schedules   # box, point, fixed ratios and policies
 python scripts/make_tables.py prostate --only main     # BAP-MOS and baselines
 python scripts/make_tables.py bladder                  # all bladder exports
 ```

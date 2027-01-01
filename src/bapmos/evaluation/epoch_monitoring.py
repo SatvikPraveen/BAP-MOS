@@ -1,4 +1,4 @@
-"""Shared epoch / test monitoring helpers for baseline trainers (UNet, SAM, legacy BAP-MOS).
+"""Shared epoch / test monitoring helpers for baseline trainers (U-Net, SAM, prompt schedules).
 
 Organ-balanced summaries match
 `bapmos.evaluation.validation_metrics.organ_balanced_validation_summary`.
@@ -115,7 +115,7 @@ def build_epoch_wandb_log(
     train_per_organ_wandb: Optional[Dict[str, float]] = None,
     extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """WandB dict aligned with legacy `bapmos.prompt_schedules.train` epoch logging."""
+    """WandB dict with the same keys as the `bapmos.prompt_schedules.train` epoch logging."""
     log: Dict[str, Any] = {
         "epoch": epoch,
         "train/loss": train_loss,

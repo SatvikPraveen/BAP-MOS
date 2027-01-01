@@ -65,7 +65,7 @@ from bapmos.evaluation.checkpoint_selection import (
 )
 from bapmos.evaluation.evaluator import MetricsEvaluator
 
-LEGACY_METRICS_CSV_FIELDS = [
+METRICS_CSV_FIELDS = [
     "epoch",
     "train_loss",
     "train_dice",
@@ -293,7 +293,7 @@ class PromptScheduleTrainer:
         self.patience = config.get("patience", 40)
         self.epochs_without_improvement = 0
         self.current_epoch = 0
-        # Fixed-ratio / policy / legacy prompting is outside BAP-MOS method -> CE+Dice only.
+        # Fixed ratios and policies are not BAP-MOS, so CE + Dice only.
         from bapmos.losses.loss_policy import force_non_method_ce_dice_loss
 
         force_non_method_ce_dice_loss(config)
@@ -304,7 +304,7 @@ class PromptScheduleTrainer:
         )
         if self.decoder_loss.mode != "ce_dice":
             raise RuntimeError(
-                "Legacy / fixed-ratio prompting requires training.loss_mode='ce_dice' "
+                "Fixed ratios and policies require training.loss_mode='ce_dice' "
                 f"(got {self.decoder_loss.mode!r}; Kervadec is BAP-MOS method-only)"
             )
         self._boundary_dist_cache = None
@@ -1901,7 +1901,7 @@ class PromptScheduleTrainer:
         csv_path = run_dir / "metrics.csv"
         if not csv_path.exists():
             with open(csv_path, "w", newline="") as f:
-                csv.DictWriter(f, fieldnames=LEGACY_METRICS_CSV_FIELDS).writeheader()
+                csv.DictWriter(f, fieldnames=METRICS_CSV_FIELDS).writeheader()
         
         start_epoch = int(getattr(self, "_resume_start_epoch", 0))
         
@@ -2026,7 +2026,7 @@ class PromptScheduleTrainer:
                 "val_both_count": val_prompt_counts.get("both", 0),
             }
             with open(csv_path, "a", newline="") as f:
-                csv.DictWriter(f, fieldnames=LEGACY_METRICS_CSV_FIELDS).writerow(row)
+                csv.DictWriter(f, fieldnames=METRICS_CSV_FIELDS).writerow(row)
             
             log_dict = {
                 "epoch": epoch + 1,

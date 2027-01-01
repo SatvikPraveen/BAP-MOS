@@ -1,7 +1,7 @@
-# Extended experiments
+# Ablations
 
-Controls, ablations and robustness tests of the BAP-MOS inner loop, run for the camera-ready
-version of the paper. They use the same code, data layout and environment as the main
+Controls, ablations and robustness tests of the BAP-MOS inner loop, run after the
+main experiments. They use the same code, data layout and environment as the main
 pipeline ([`RUNNING.md`](RUNNING.md)); nothing here changes the README tables or the existing
 `selected/` configurations.
 
@@ -9,9 +9,9 @@ pipeline ([`RUNNING.md`](RUNNING.md)); nothing here changes the README tables or
 
 | Suite (`--version`) | Dataset | Location |
 |---------------------|---------|----------|
-| `bapmos_camera_ready` | pooled prostate (TRUS) | `experiments/prostate/camera_ready/` |
-| `bapmos_camera_ready_pfus1_sam` | PFUS1 | `experiments/bladder/camera_ready/sam/` |
-| `bapmos_camera_ready_pfus1_medsam` | PFUS1 | `experiments/bladder/camera_ready/medsam/` |
+| `bapmos_ablations` | pooled prostate (TRUS) | `experiments/prostate/ablations/` |
+| `bapmos_ablations_pfus1_sam` | PFUS1 | `experiments/bladder/ablations/sam/` |
+| `bapmos_ablations_pfus1_medsam` | PFUS1 | `experiments/bladder/ablations/medsam/` |
 
 Each suite starts from the production inner loop with the paper's TPE configuration, stored in
 the suite's own `selected/paper_tpe/` (prostate: trial 61, (τ, β, r_min, W, K) =
@@ -42,11 +42,11 @@ From the repository root, after the data and weights are prepared
 python -m bapmos.data.preprocess.prostate.create_loco_splits
 
 # Train one variant and seed
-python -m bapmos.method.bap_mos_trainer --version bapmos_camera_ready \
+python -m bapmos.method.bap_mos_trainer --version bapmos_ablations \
   --dataset pooled --experiment global_seed42 --run-name global_seed42
 
 # PFUS1
-python -m bapmos.method.bap_mos_trainer --version bapmos_camera_ready_pfus1_sam \
+python -m bapmos.method.bap_mos_trainer --version bapmos_ablations_pfus1_sam \
   --dataset pfus1 --experiment pfus1_seed42 --run-name pfus1_seed42
 ```
 

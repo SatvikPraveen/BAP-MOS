@@ -68,7 +68,7 @@ def resolve_evaluator_organ_labels(data_root: Optional[str] = None) -> List[str]
 def checkpoint_objective_metric() -> str:
     """Checkpoint-selection objective from `NNUNET_CHECKPOINT_OBJECTIVE` (default `ptv_kfold_msd`).
 
-    The legacy value `ema_fg_dice` is mapped to `organ_balanced_msd`.
+    The old value `ema_fg_dice` is mapped to `organ_balanced_msd`.
     """
     raw = os.environ.get("NNUNET_CHECKPOINT_OBJECTIVE", "ptv_kfold_msd").strip()
     if raw == "ema_fg_dice":

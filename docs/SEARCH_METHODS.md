@@ -15,7 +15,7 @@ The objective is fold-balanced (5 folds) validation MSD on the primary organ, mi
 method has a budget of 100 trials, so the methods are directly comparable.
 
 The search-strategy comparison is defined for prostate only, under
-`experiments/prostate/bapmos/outer_loop/{tpe,random,greedy,heuristic}/`. PFUS1 uses TPE with the
+`experiments/prostate/search/{tpe,random,greedy,heuristic}/`. PFUS1 uses TPE with the
 same search space, once per backbone (`bapmos_bo_sam`, `bapmos_bo_medsam`).
 
 ## Methods
@@ -33,12 +33,12 @@ same search space, once per backbone (`bapmos_bo_sam`, `bapmos_bo_medsam`).
 - Heuristic evaluates a fixed list; nothing adapts.
 
 The MedSAM search for prostate (`bapmos_bo_medsam_pooled`,
-`experiments/prostate/bapmos/outer_loop/medsam/`) is a separate TPE study with the same space
+`experiments/prostate/search/medsam/`) is a separate TPE study with the same space
 and budget.
 
-Configs: `experiments/prostate/bapmos/outer_loop/<method>/version.yaml`. Exports:
-`experiments/prostate/bapmos/inner_loop/selected/<method>/pooled.yaml` and
-`experiments/prostate/bapmos/inner_loop/medsam/selected/pooled.yaml`.
+Configs: `experiments/prostate/search/<method>/version.yaml`. Exports:
+`experiments/prostate/bapmos/selected/<method>/pooled.yaml` and
+`experiments/prostate/bapmos/medsam/selected/pooled.yaml`.
 
 Every method runs as `study_runner init`, then `study_runner run`
 ([`RUNNING.md`](RUNNING.md#outer-loop-optional)).

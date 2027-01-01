@@ -332,7 +332,7 @@ def test_hpo_suite_wiring_and_study_names():
     from bapmos.search.paths import HPO_SUITES, HpoPaths
     from bapmos.method.config_utils import EXTERNAL_SUITE_DIRS, SUITE_BY_VERSION
 
-    assert not (Path("experiments/prostate/bapmos/outer_loop/version.yaml")).exists()
+    assert not (Path("experiments/prostate/search/version.yaml")).exists()
 
     for suite, spec in HPO_SUITES.items():
         hpo_ver = spec["hpo_version"]
@@ -403,17 +403,17 @@ def test_config_yaml_self_sufficient_for_trainer():
     from bapmos.method.data_adapter import load_yaml_config, repo_root
 
     paths = [
-        "experiments/prostate/bapmos/outer_loop/tpe/version.yaml",
-        "experiments/prostate/bapmos/outer_loop/random/version.yaml",
-        "experiments/prostate/bapmos/outer_loop/greedy/version.yaml",
-        "experiments/prostate/bapmos/outer_loop/heuristic/version.yaml",
-        "experiments/prostate/bapmos/outer_loop/medsam/version.yaml",
-        "experiments/prostate/bapmos/inner_loop/version.yaml",
-        "experiments/prostate/bapmos/inner_loop/medsam/version.yaml",
-        "experiments/bladder/bapmos/outer_loop/sam/version.yaml",
-        "experiments/bladder/bapmos/outer_loop/medsam/version.yaml",
-        "experiments/bladder/bapmos/inner_loop/sam/version.yaml",
-        "experiments/bladder/bapmos/inner_loop/medsam/version.yaml",
+        "experiments/prostate/search/tpe/version.yaml",
+        "experiments/prostate/search/random/version.yaml",
+        "experiments/prostate/search/greedy/version.yaml",
+        "experiments/prostate/search/heuristic/version.yaml",
+        "experiments/prostate/search/medsam/version.yaml",
+        "experiments/prostate/bapmos/version.yaml",
+        "experiments/prostate/bapmos/medsam/version.yaml",
+        "experiments/bladder/search/sam/version.yaml",
+        "experiments/bladder/search/medsam/version.yaml",
+        "experiments/bladder/bapmos/sam/version.yaml",
+        "experiments/bladder/bapmos/medsam/version.yaml",
     ]
     root = repo_root()
     for rel in paths:
@@ -801,8 +801,8 @@ def test_external_baselines_reject_kervadec_loss():
         multiclass_ce_dice_loss(logits, gt, 3, loss_mode="kervadec")
 
 
-def test_legacy_fixed_ratio_path_forces_ce_dice():
-    """Fixed-ratio / legacy optimization trainer must not use Kervadec."""
+def test_fixed_ratio_path_forces_ce_dice():
+    """The fixed-ratio trainer must not use the boundary loss."""
     from bapmos.losses.loss_policy import NON_METHOD_LOSS_MODE, force_non_method_ce_dice_loss
 
     cfg = {"training": {"loss_mode": "kervadec", "kervadec": {"alpha_start": 1.0}}}
@@ -953,8 +953,8 @@ def test_exports_root_ignores_hardcoded_cluster_default(monkeypatch, tmp_path):
     assert out == (tmp_path / "exports").resolve()
 
 
-def test_medsam_test_export_does_not_import_legacy():
-    """Main-path MedSAM inference must not depend on legacy.optimization."""
+def test_medsam_test_export_does_not_import_prompt_schedules():
+    """Main-path MedSAM inference must not depend on prompt_schedules."""
     import ast
     from pathlib import Path
 
@@ -964,8 +964,8 @@ def test_medsam_test_export_does_not_import_legacy():
         project_root()
         / "src"
         / "bapmos"
-        / "external_baselines"
-        / "medsam_init"
+        / "baselines"
+        / "medsam"
         / "run_test_inference.py"
     )
     tree = ast.parse(src.read_text(encoding="utf-8"))
@@ -975,4 +975,25 @@ def test_medsam_test_export_does_not_import_legacy():
             imports.append(node.module)
         elif isinstance(node, ast.Import):
             imports.extend(alias.name for alias in node.names)
-    assert not any(m.startswith("bapmos.legacy") for m in imports)
+    assert not any(m.startswith("bapmos.prompt_schedules") for m in imports)
+
+
+def test_search_run_needs_init(tmp_path, monkeypatch):
+    """Without init there are no start-up trials and every trial would be thrown away."""
+    import sys
+
+    import pytest
+
+    pytest.importorskip("optuna")
+    from bapmos.search import study_runner
+
+    # the catalog would be written to optuna_studies/
+    monkeypatch.setattr(study_runner, "load_or_create_startup_catalog", lambda *a, **k: ([], None))
+    monkeypatch.setattr(study_runner, "startup_phase_complete", lambda *a, **k: False)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["study_runner", "run", "--hpo-suite", "bapmos_bo", "--dataset", "pooled", "--n-trials", "1", "--storage", f"sqlite:///{tmp_path}/study.db"],
+    )
+    with pytest.raises(SystemExit, match="study is empty.*init --hpo-suite bapmos_bo --dataset pooled"):
+        study_runner.main()

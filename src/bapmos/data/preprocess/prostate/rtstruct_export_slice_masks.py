@@ -446,7 +446,7 @@ def _prune_mask_artifacts_outside_stems(masks_root: Path, allowed_stems: Set[str
 
 
 def build_image_slice_mapping(dicom_dir: Path) -> Dict[str, Dict[str, Any]]:
-    """SOPInstanceUID -> slice metadata (same idea as legacy script1)."""
+    """SOPInstanceUID -> slice metadata."""
     logger.info("Building MR slice mapping from %s", dicom_dir)
     image_map: Dict[str, Dict[str, Any]] = {}
     dcm_files = sorted(p for p in dicom_dir.glob("*.dcm") if not should_skip_path(p))
@@ -601,7 +601,7 @@ def build_combined_masks(
         except OSError:
             pass
 
-    # Remove legacy preview PNGs left next to training masks (older layout).
+    # Remove preview PNGs left next to the training masks by older versions.
     for stale in combined_dir.glob("*_combined_mask_preview.png"):
         try:
             stale.unlink()
@@ -667,16 +667,16 @@ def build_combined_masks(
     return combined_dir
 
 
-def maybe_remove_legacy_splits_dir(dataset_root: Path, *, dry_run: bool) -> None:
+def maybe_remove_old_splits_dir(dataset_root: Path, *, dry_run: bool) -> None:
     """Remove `splits/` only (never `splits_stratified/`)."""
-    legacy = dataset_root / "splits"
-    if not legacy.is_dir():
+    old_splits = dataset_root / "splits"
+    if not old_splits.is_dir():
         return
     if dry_run:
-        logger.info("Would remove legacy splits dir: %s", legacy)
+        logger.info("Would remove old splits dir: %s", old_splits)
         return
-    shutil.rmtree(legacy)
-    logger.info("Removed legacy splits dir: %s", legacy)
+    shutil.rmtree(old_splits)
+    logger.info("Removed old splits dir: %s", old_splits)
 
 
 def run_export(
@@ -686,7 +686,7 @@ def run_export(
     taxonomy: str,
     rtstruct_path: Optional[Path],
     structures_filter: Optional[List[str]],
-    remove_legacy_splits_dir: bool,
+    remove_old_splits_dir: bool,
     dry_run: bool,
     training_png_dir: Optional[Path] = None,
     slice_organ_presence_json: Optional[Path] = None,
@@ -709,8 +709,8 @@ def run_export(
         raise FileNotFoundError(f"No RTSTRUCT RS*.dcm under {dicom_dir}")
 
     dataset_root = masks_root.parent
-    if remove_legacy_splits_dir:
-        maybe_remove_legacy_splits_dir(dataset_root, dry_run=dry_run)
+    if remove_old_splits_dir:
+        maybe_remove_old_splits_dir(dataset_root, dry_run=dry_run)
 
     image_map = build_image_slice_mapping(dicom_dir)
     if not image_map:
@@ -739,7 +739,7 @@ def run_export(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """CLI wrapper around `run_export` (never removes a legacy `splits/` dir)."""
+    """CLI wrapper around `run_export` (never removes an old `splits/` dir)."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--dicom-dir", type=Path, required=True, help="Folder with MR*.dcm and RS*.dcm")
     p.add_argument(
@@ -785,7 +785,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         taxonomy=args.taxonomy,
         rtstruct_path=args.rtstruct,
         structures_filter=filt,
-        remove_legacy_splits_dir=False,
+        remove_old_splits_dir=False,
         dry_run=args.dry_run,
         training_png_dir=args.training_png_dir,
         slice_organ_presence_json=args.slice_organ_json,

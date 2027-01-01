@@ -105,7 +105,7 @@ Step 2 takes 20% of the 77 training patients (seed 4242) as the search cohort an
 of that cohort as search validation. The original validation and test patients are not touched.
 
 Step 3: the frozen image encoder makes the bladder inner loop read cached embeddings
-(`use_cached_image_embeddings: true` in `experiments/bladder/bapmos/inner_loop/{sam,medsam}/version.yaml`).
+(`use_cached_image_embeddings: true` in `experiments/bladder/bapmos/{sam,medsam}/version.yaml`).
 The output folders match `image_embedding_dir` in those files. By default the script encodes the
 `train`, `val` and `test` lists of `splits_patient_70_15_15_seed42` on `cuda` and stores
 `float16`. With `--init medsam`, the SAM ViT-B architecture comes from

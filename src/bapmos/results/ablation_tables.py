@@ -1,8 +1,8 @@
-"""Mean and std tables of the camera-ready experiments.
+"""Mean and std tables of the ablation experiments.
 
     python -m bapmos.results.ablation_tables --out <folder outside the repository>
 
-Reads every finished export in inference_output/camera_ready/<group>/<run_name>/ and builds the tables
+Reads every finished export in inference_output/ablations/<group>/<run_name>/ and builds the tables
 with collate_seeds. The method name is the group plus the variant, such as suite_global or
 unet_pooled. Tables go to <out>/results/, so results/ here is not changed.
 """
@@ -41,7 +41,7 @@ def finished_exports(root: Path) -> Iterator[Tuple[str, str, str, int, Path]]:
 
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--exports", default="inference_output/camera_ready")
+    p.add_argument("--exports", default="inference_output/ablations")
     p.add_argument("--out", required=True, help="Tables root (outside the repository)")
     args = p.parse_args(argv)
     out = Path(args.out).resolve()

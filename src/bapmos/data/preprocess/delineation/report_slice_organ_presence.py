@@ -82,7 +82,7 @@ def _case_key_for_test_output_fallback(dataset_root: Path) -> Optional[str]:
         return "case1"
     if tag == "case_2":
         return "case2"
-    # Legacy path fragments when bundle tag is ambiguous.
+    # Path fragments when bundle tag is ambiguous.
     s = str(dataset_root.resolve()).replace("\\", "/")
     if "simulation_data" in s or s.rstrip("/").endswith("/simulation"):
         return "simulation"
