@@ -31,12 +31,12 @@ from bapmos.paths import (
     project_root,
     write_method_evaluation_meta,
 )
-from bapmos.pfus1.dataset_pfus1 import parse_sample_line
-from bapmos.training_taxonomy import (
+from bapmos.preprocess.bladder.dataset import parse_sample_line
+from bapmos.train.training_taxonomy import (
     get_baseline_taxonomy_profile,
     resolve_training_data_root_path,
 )
-from bapmos.baseline_validation_metrics import organ_balanced_validation_summary
+from bapmos.metrics.baseline_validation_metrics import organ_balanced_validation_summary
 from bapmos.evaluation.baseline_epoch_monitoring import (
     build_test_wandb_log,
     per_organ_wandb_dict,

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
-from bapmos.training_taxonomy import PIXEL_SPACING_CLINICAL_MM, PIXEL_SPACING_SIMULATION_MM
+from bapmos.train.training_taxonomy import PIXEL_SPACING_CLINICAL_MM, PIXEL_SPACING_SIMULATION_MM
 
 from bapmos.paths import pooled_prostate_dataset_dir
 

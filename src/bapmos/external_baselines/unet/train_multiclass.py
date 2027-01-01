@@ -36,12 +36,12 @@ import torch.optim as optim
 import wandb
 from torch.utils.data import DataLoader
 
-from bapmos.baseline_validation_metrics import (
+from bapmos.metrics.baseline_validation_metrics import (
     append_multiclass_validation_slice,
     multiclass_pred_uint8_from_logits,
     organ_balanced_validation_summary,
 )
-from bapmos.checkpoint_selection import (
+from bapmos.metrics.checkpoint_selection import (
     add_checkpoint_objective_cli,
     apply_checkpoint_objective_cli,
     is_better_checkpoint,
@@ -87,7 +87,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 
 
 def apply_unet_training_cli_overrides(

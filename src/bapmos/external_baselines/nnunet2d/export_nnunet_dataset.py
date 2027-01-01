@@ -39,8 +39,8 @@ from bapmos.paths import (
     pfus1_advanced_image_root,
     pfus1_image_root,
 )
-from bapmos.pfus1.dataset_pfus1 import parse_sample_line
-from bapmos.training_taxonomy import (
+from bapmos.preprocess.bladder.dataset import parse_sample_line
+from bapmos.train.training_taxonomy import (
     default_splits_subdir,
     get_baseline_taxonomy_profile,
     resolve_training_data_root_path,

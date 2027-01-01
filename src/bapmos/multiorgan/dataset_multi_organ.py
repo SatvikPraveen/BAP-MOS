@@ -33,7 +33,7 @@ from ..paths import (
     pfus1_image_root,
     project_root,
 )
-from ..pfus1.dataset_pfus1 import parse_sample_line
+from ..preprocess.bladder.dataset import parse_sample_line
 
 
 def multi_organ_collate_fn(batch: List[Dict[str, Any]]) -> Dict[str, List[Any]]:

@@ -28,7 +28,7 @@ from bapmos.paths import (
     pfus1_image_root,
     project_root,
 )
-from bapmos.pfus1.dataset_pfus1 import parse_sample_line
+from bapmos.preprocess.bladder.dataset import parse_sample_line
 from bapmos.legacy.pfus1_advanced.ultrasound_preprocess import (
     preprocess_ultrasound_frame,
     warp_mask_with_params,

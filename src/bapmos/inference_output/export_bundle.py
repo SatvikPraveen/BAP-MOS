@@ -27,7 +27,7 @@ from bapmos.evaluation.viz_selection import (
 )
 from bapmos.legacy.optimization.metrics import MetricsEvaluator
 from bapmos.metrics.evaluation_grid import EVALUATION_GRID, to_reference_grid
-from bapmos.training_taxonomy import BaselineTaxonomyProfile
+from bapmos.train.training_taxonomy import BaselineTaxonomyProfile
 
 
 # ``predict_fn(image_rgb, mask_multi, filename)`` → multiclass label map or None. The map may

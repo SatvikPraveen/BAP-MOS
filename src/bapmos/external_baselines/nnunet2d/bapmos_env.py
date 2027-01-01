@@ -64,7 +64,7 @@ def resolve_evaluator_organ_labels(data_root: Optional[str] = None) -> List[str]
     if not root:
         return []
     try:
-        from bapmos.training_taxonomy import get_baseline_taxonomy_profile
+        from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
         return list(get_baseline_taxonomy_profile(root).evaluator_organ_labels)
     except Exception:
@@ -122,7 +122,7 @@ def require_checkpoint_train_env(*, exit_on_error: bool = True) -> bool:
         print(msg)
         return False
 
-    from bapmos.checkpoint_selection import resolve_ptv_evaluator_organ
+    from bapmos.metrics.checkpoint_selection import resolve_ptv_evaluator_organ
 
     target = organ or resolve_ptv_evaluator_organ(organs) or organs[0]
     print(

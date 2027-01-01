@@ -57,7 +57,7 @@ from bapmos.multiorgan.dataset_multi_organ import (
     sample_per_organ_points_with_negatives,
     compute_per_organ_boxes,
 )
-from bapmos.organ_registry import (
+from bapmos.data.organ_registry import (
     SIMULATION_CLASS_ID_TO_DISPLAY,
     SIMULATION_COLORS_BGR,
     SIMULATION_ORGAN_KEYS,

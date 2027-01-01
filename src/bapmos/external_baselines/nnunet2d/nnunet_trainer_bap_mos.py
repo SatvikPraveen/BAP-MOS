@@ -40,7 +40,7 @@ from batchgenerators.utilities.file_and_folder_operations import join
 
 from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
 
-from bapmos.checkpoint_selection import (
+from bapmos.metrics.checkpoint_selection import (
     CheckpointObjectiveConfig,
     checkpoint_scores_from_evaluator,
     is_better_checkpoint,

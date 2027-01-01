@@ -34,7 +34,7 @@ def test_kervadec_style_signed_distance():
 
 
 def test_checkpoint_objective_default():
-    from bapmos.checkpoint_selection import parse_checkpoint_objective_config
+    from bapmos.metrics.checkpoint_selection import parse_checkpoint_objective_config
 
     cfg = parse_checkpoint_objective_config(
         {"checkpoint_objective": {"metric": "ptv_kfold_msd", "kfold_n": 5}}
@@ -137,30 +137,22 @@ def test_legacy_package_importable():
     assert bapmos.legacy.__doc__ or True
 
 
-def test_root_shims_alias_canonical_modules():
-    """Deprecated root paths must resolve to the same objects as canonical modules."""
-    from bapmos.checkpoint_selection import parse_checkpoint_objective_config as shim_parse
-    from bapmos.metrics.checkpoint_selection import parse_checkpoint_objective_config as can_parse
-    from bapmos.organ_registry import PFUS1_ORGAN_TO_CLASS as shim_organs
-    from bapmos.data.organ_registry import PFUS1_ORGAN_TO_CLASS as can_organs
-    from bapmos.training_taxonomy import get_baseline_taxonomy_profile as shim_tax
-    from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile as can_tax
-    from bapmos.baseline_validation_metrics import organ_balanced_validation_summary as shim_sum
-    from bapmos.metrics.baseline_validation_metrics import (
-        organ_balanced_validation_summary as can_sum,
-    )
-    from bapmos.legacy.optimization.metrics import MetricsEvaluator as legacy_me
-    from bapmos.optimization.metrics import MetricsEvaluator as root_me
+def test_old_checkpoint_sampler_unpickles():
+    """Checkpoints written before the move to bapmos.legacy name the old package."""
+    import pickle
+
+    from bapmos.legacy.optimization.prompts.ucb1_global_bandit import UCB1Bandit
+
+    new = pickle.dumps(UCB1Bandit(seed=42), protocol=0)
+    old = new.replace(b"bapmos.legacy.optimization", b"bapmos.optimization")
+    assert old != new
+    assert type(pickle.loads(old)) is UCB1Bandit
+
+
+def test_pdf_dpi():
     from bapmos.pdf_export import INFERENCE_PANEL_PDF_DPI, PDF_EXPORT_DPI
 
-    assert shim_parse is can_parse
-    assert shim_organs is can_organs
-    assert shim_tax is can_tax
-    assert shim_sum is can_sum
-    assert root_me is legacy_me
-    assert PDF_EXPORT_DPI == 350
-    assert INFERENCE_PANEL_PDF_DPI == 350
-    assert INFERENCE_PANEL_PDF_DPI == PDF_EXPORT_DPI
+    assert PDF_EXPORT_DPI == INFERENCE_PANEL_PDF_DPI == 350
 
 
 def test_inference_output_protocol_seed42_and_viz():
@@ -471,39 +463,6 @@ def test_project_root_is_bapmos_checkout():
     assert pfus1_bundle_dir() == root / "data" / "bladder" / "pfus1"
     assert dataset_bundle_tag("data/prostate/pooled") == "prostate_pooled"
     assert dataset_bundle_tag("data/bladder/pfus1") == "pfus1"
-
-
-def test_pfus1_shim_reexports_preprocess_bladder():
-    """``bapmos.pfus1.*`` must re-export the same objects as ``preprocess.bladder`` (no drift)."""
-    import bapmos.pfus1 as shim_pkg
-    import bapmos.preprocess.bladder as bladder_pkg
-    from bapmos.pfus1 import (
-        PFUS1_ALL_LABELS,
-        PFUS1Dataset,
-        LabelMode,
-        parse_sample_line,
-        remap_mask_to_subset,
-    )
-    from bapmos.pfus1 import create_pfus1_splits, dataset_pfus1, verify_label_registry
-    from bapmos.preprocess.bladder import (
-        PFUS1_ALL_LABELS as labels,
-        PFUS1Dataset as Dataset,
-        LabelMode as Mode,
-        parse_sample_line as parse,
-        remap_mask_to_subset as remap,
-    )
-    from bapmos.preprocess.bladder import create_splits, dataset, verify_label_registry as verify
-
-    assert PFUS1_ALL_LABELS is labels
-    assert PFUS1Dataset is Dataset
-    assert LabelMode is Mode
-    assert parse_sample_line is parse
-    assert remap_mask_to_subset is remap
-    assert create_pfus1_splits.main is create_splits.main
-    assert dataset_pfus1.parse_sample_line is dataset.parse_sample_line
-    assert verify_label_registry.main is verify.main
-    for name in shim_pkg.__all__:
-        assert getattr(shim_pkg, name) is getattr(bladder_pkg, name)
 
 
 def test_pooled_site_tests_and_runs_layout_helpers():

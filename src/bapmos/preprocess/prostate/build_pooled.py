@@ -32,7 +32,7 @@ from bapmos.paths import (
     real_case_dataset_dir,
     simulation_dataset_dir,
 )
-from bapmos.training_taxonomy import (
+from bapmos.train.training_taxonomy import (
     PIXEL_SPACING_CLINICAL_MM,
     PIXEL_SPACING_SIMULATION_MM,
 )

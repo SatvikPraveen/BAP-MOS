@@ -45,7 +45,7 @@ from bapmos.external_baselines.baseline_training_protocol import (
     PFUS1_PATIENCE,
     force_external_baseline_ce_dice_loss,
 )
-from bapmos.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
+from bapmos.metrics.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
 from bapmos.evaluation.baseline_epoch_monitoring import init_external_baseline_wandb
 from bapmos.external_baselines.medsam_init.weight_loader import apply_medsam_encoder_init
 from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
@@ -61,7 +61,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
+from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
 
 
 def _apply_training_cli_overrides(

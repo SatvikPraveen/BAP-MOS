@@ -11,7 +11,7 @@ import numpy as np
 from torch.utils.data import Dataset
 
 from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
-from bapmos.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
 
 def binary_mask_from_multiclass(mc: np.ndarray, organ: str, organ_to_class: dict) -> np.ndarray:

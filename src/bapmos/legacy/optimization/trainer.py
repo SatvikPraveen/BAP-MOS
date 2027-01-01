@@ -56,7 +56,7 @@ from bapmos.paths import (
     resolve_under_project,
 )
 from bapmos.metrics.evaluation_grid import to_reference_grid
-from bapmos.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
 # Import optimization components
 from .prompts import (
@@ -68,8 +68,8 @@ from .prompts import (
     EpsilonDecayPerOrganBandit,
     UCBTunedPerOrganBandit
 )
-from bapmos.baseline_validation_metrics import organ_balanced_validation_summary
-from bapmos.checkpoint_selection import (
+from bapmos.metrics.baseline_validation_metrics import organ_balanced_validation_summary
+from bapmos.metrics.checkpoint_selection import (
     checkpoint_scores_from_evaluator,
     is_better_checkpoint,
     parse_checkpoint_objective_config,
