@@ -363,7 +363,7 @@ def _unet(tmp_path, monkeypatch, kill=None):
             g = torch.Generator().manual_seed(1000 + tr.current_epoch)
             with torch.no_grad():
                 for p in tr.model.parameters():
-                    p.add_(0.01 * torch.randn(p.shape, generator=g) + float(torch.rand(1, generator=g)))
+                    p.add_(0.01 * torch.randn(p.shape, generator=g).to(p.device) + float(torch.rand(1, generator=g)))
             tr.optimizer.step()
             return 0.1, 0.5, None, None
         return 0.2, 0.5, {}, object()
