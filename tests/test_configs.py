@@ -1002,7 +1002,7 @@ def test_search_run_needs_init(tmp_path, monkeypatch):
 def test_strategy_of_every_schedule_config():
     """The trainer reads the strategy from the folder name."""
     from bapmos.paths import project_root
-    from bapmos.prompt_schedules.train import load_config, optimization_strategy_folder
+    from bapmos.prompt_schedules.train import _infer_prompt_strategy, load_config, optimization_strategy_folder
 
     root = project_root() / "experiments" / "prostate"
     expected = {
@@ -1018,5 +1018,7 @@ def test_strategy_of_every_schedule_config():
     for folder, (name, strategy, run_folder) in expected.items():
         path = root / folder / "config.yaml"
         name = name or yaml.safe_load(path.read_text())["experiments"][0]["name"]
-        assert load_config(path, name)["prompt_strategy"] == strategy, folder
+        config = load_config(path, name)
+        _infer_prompt_strategy(path, config)
+        assert config["prompt_strategy"] == strategy, folder
         assert optimization_strategy_folder(path, strategy) == run_folder, folder
