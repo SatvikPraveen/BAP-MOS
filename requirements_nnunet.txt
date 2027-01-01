@@ -23,8 +23,9 @@
 # See: https://github.com/MIC-DKFZ/nnUNet
 #
 # Unlike requirements.txt, this environment is not pinned: entries are minimum versions.
+# nnU-Net has to be 2.6 to 2.8: load_case returns other values before and after, and our trainer uses it.
 
-nnunetv2>=2.0
+nnunetv2>=2.6,<2.9
 pandas>=2.0
 wandb>=0.16
 opencv-python-headless>=4.8
