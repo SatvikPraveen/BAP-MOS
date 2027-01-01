@@ -1,13 +1,13 @@
 """Check that the PFUS1 class ids are the same everywhere in the code.
 
-    python -m bapmos.preprocess.bladder.verify_label_registry
+    python -m bapmos.data.preprocess.bladder.verify_label_registry
 """
 
 from __future__ import annotations
 
 
 from bapmos.data.organ_registry import PFUS1_EIGHT_ORGANS, PFUS1_ORGAN_TO_CLASS
-from bapmos.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
+from bapmos.data.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
 
 
 def main(argv: list[str] | None = None) -> int:

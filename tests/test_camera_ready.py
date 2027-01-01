@@ -298,7 +298,7 @@ def test_parallel_metric_scoring_matches_serial(monkeypatch):
 
 
 def test_loco_lists_hold_out_whole_cohort():
-    from bapmos.preprocess.prostate.create_loco_splits import loco_lists
+    from bapmos.data.preprocess.prostate.create_loco_splits import loco_lists
 
     cohorts = {
         "simulation": {"train": ["s1", "s2"], "val": ["s3"], "test": ["s4"]},

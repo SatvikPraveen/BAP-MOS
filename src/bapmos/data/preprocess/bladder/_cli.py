@@ -12,7 +12,7 @@ def main(argv: list[str] | None = None) -> int:
     Stops at the first step that fails and returns its exit code.
     """
     p = argparse.ArgumentParser(
-        prog="python -m bapmos.preprocess.bladder",
+        prog="python -m bapmos.data.preprocess.bladder",
         description="Prepare PFUS1 bladder data under data/bladder/pfus1/",
     )
     p.add_argument(
@@ -41,11 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     from bapmos.paths import pfus1_image_root, project_root
-    from bapmos.preprocess.bladder.convert_json_polygons_to_masks import (
+    from bapmos.data.preprocess.bladder.convert_json_polygons_to_masks import (
         main as convert_main,
     )
-    from bapmos.preprocess.bladder.create_splits import main as splits_main
-    from bapmos.preprocess.bladder.verify_label_registry import main as verify_main
+    from bapmos.data.preprocess.bladder.create_splits import main as splits_main
+    from bapmos.data.preprocess.bladder.verify_label_registry import main as verify_main
 
     raw_path = Path(args.raw) if args.raw is not None else Path(pfus1_image_root())
     raw = raw_path if raw_path.is_absolute() else project_root() / raw_path

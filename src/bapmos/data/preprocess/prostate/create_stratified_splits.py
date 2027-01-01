@@ -1,7 +1,7 @@
 """Train / val / test splits of the prostate slices.
 
-    python -m bapmos.preprocess.prostate.create_stratified_splits --all --seed 42
-    python -m bapmos.preprocess.prostate.create_stratified_splits --dataset case_1 --seed 42
+    python -m bapmos.data.preprocess.prostate.create_stratified_splits --all --seed 42
+    python -m bapmos.data.preprocess.prostate.create_stratified_splits --dataset case_1 --seed 42
 
 Slices are grouped by the organs they contain and every group is split, so each split has the same
 mix. Slices without any organ are left out unless --include-background-only is given.
@@ -607,7 +607,7 @@ def _write_run_aggregate(
 def main(argv: list[str] | None = None) -> int:
     """Create splits for `--dataset` or `--all` and mirror them under `data/prostate/stratified_splits/`."""
     p = argparse.ArgumentParser(
-        prog="python -m bapmos.preprocess.prostate.create_stratified_splits",
+        prog="python -m bapmos.data.preprocess.prostate.create_stratified_splits",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

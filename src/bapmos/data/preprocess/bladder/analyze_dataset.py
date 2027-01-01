@@ -17,7 +17,7 @@ import numpy as np
 from scipy.ndimage import binary_erosion, distance_transform_edt
 
 from bapmos.paths import project_root
-from bapmos.preprocess.bladder.constants import (
+from bapmos.data.preprocess.bladder.constants import (
     JSON_LABEL_TO_CLASS_ID,
     PFUS1_ALL_LABELS,
     PFUS1_SUBSET_FIVE_LABELS,

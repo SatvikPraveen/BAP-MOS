@@ -54,9 +54,9 @@ def test_boundary_loss_finite():
 
 
 def test_preprocess_clis_dry_run():
-    from bapmos.preprocess.prostate import main as prostate_main
-    from bapmos.preprocess.bladder import main as bladder_main
-    from bapmos.preprocess.delineation import main as delineation_main
+    from bapmos.data.preprocess.prostate import main as prostate_main
+    from bapmos.data.preprocess.bladder import main as bladder_main
+    from bapmos.data.preprocess.delineation import main as delineation_main
 
     assert prostate_main(["--dry-run"]) == 0
     assert bladder_main(["--dry-run"]) == 0

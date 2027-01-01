@@ -1,6 +1,6 @@
 """Smaller train / val split of PFUS1 for the hyperparameter search.
 
-    python -m bapmos.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
+    python -m bapmos.data.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
 
 Uses 20% of the 77 training patients (seed 4242), and 20% of those for validation (seed 4243). All
 frames of a patient stay together. The validation and test patients of the main split are not used.
@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
 from bapmos.paths import pfus1_bundle_dir
-from bapmos.preprocess.bladder.dataset import parse_sample_line
+from bapmos.data.preprocess.bladder.dataset import parse_sample_line
 
 DEFAULT_PARENT_SPLIT = "splits_patient_70_15_15_seed42"
 DEFAULT_OUTPUT_SUBDIR = "splits_hpo_tpe_patient_seed4242_p20"

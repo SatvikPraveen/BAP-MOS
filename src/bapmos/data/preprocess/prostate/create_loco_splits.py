@@ -1,7 +1,7 @@
 """Leave-one-cohort-out splits of the pooled prostate data.
 
-    python -m bapmos.preprocess.prostate.create_loco_splits
-    python -m bapmos.preprocess.prostate.create_loco_splits --check
+    python -m bapmos.data.preprocess.prostate.create_loco_splits
+    python -m bapmos.data.preprocess.prostate.create_loco_splits --check
 
 In the normal split, neighbouring slices of one volume can be in train and test. Here one clinical
 case is left out completely: all its slices are the test set, and the other cohorts are used for
@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from bapmos.paths import pooled_prostate_dataset_dir
-from bapmos.preprocess.prostate.build_pooled import COHORTS, _read_split_lines
+from bapmos.data.preprocess.prostate.build_pooled import COHORTS, _read_split_lines
 
 LOCO_SUBDIR = "splits_loco"
 HELDOUT_COHORTS = ("case1", "case2")

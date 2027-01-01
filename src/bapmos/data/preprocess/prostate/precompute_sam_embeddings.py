@@ -1,7 +1,7 @@
 """Save the SAM image embeddings of the pooled prostate slices, so training can skip the encoder.
 
-    python -m bapmos.preprocess.prostate.precompute_sam_embeddings --out-dir data/prostate/pooled/sam_vit_b_embeddings --device cuda
-    python -m bapmos.preprocess.prostate.precompute_sam_embeddings --init medsam --sam-checkpoint models/medsam/medsam_vit_b.pth --out-dir data/prostate/pooled/medsam_vit_b_embeddings --device cuda
+    python -m bapmos.data.preprocess.prostate.precompute_sam_embeddings --out-dir data/prostate/pooled/sam_vit_b_embeddings --device cuda
+    python -m bapmos.data.preprocess.prostate.precompute_sam_embeddings --init medsam --sam-checkpoint models/medsam/medsam_vit_b.pth --out-dir data/prostate/pooled/medsam_vit_b_embeddings --device cuda
 
 This works because the encoder is frozen and the images are not augmented. --verify N encodes N slices
 again and fails if they differ by more than --tol. SAM and MedSAM need separate folders; the trainer

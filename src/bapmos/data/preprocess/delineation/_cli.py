@@ -15,7 +15,7 @@ _COMMAND_HELP = {
 def main(argv: list[str] | None = None) -> int:
     """Dispatch a delineation subcommand; unrecognised arguments are forwarded to its `main`."""
     p = argparse.ArgumentParser(
-        prog="python -m bapmos.preprocess.delineation",
+        prog="python -m bapmos.data.preprocess.delineation",
         description="Mask overlays and RTSTRUCT/RTPLAN delineation summaries",
     )
     p.add_argument(
@@ -33,16 +33,16 @@ def main(argv: list[str] | None = None) -> int:
     args, rest = p.parse_known_args(argv)
 
     modules = {
-        "overlays": "bapmos.preprocess.delineation.mask_overlays",
-        "summarize": "bapmos.preprocess.delineation.summarize_rtstruct_rtplan_masks",
-        "organ-presence": "bapmos.preprocess.delineation.report_slice_organ_presence",
+        "overlays": "bapmos.data.preprocess.delineation.mask_overlays",
+        "summarize": "bapmos.data.preprocess.delineation.summarize_rtstruct_rtplan_masks",
+        "organ-presence": "bapmos.data.preprocess.delineation.report_slice_organ_presence",
     }
     if args.command == "help":
         print("Delineation analysis commands:")
         for key, mod in modules.items():
             print(f"  {key:16s}  {_COMMAND_HELP[key]}")
             print(f"  {'':16s}  python -m {mod}")
-        print("Also: python -m bapmos.preprocess.bladder.visualize_samples  (PFUS1 overlays)")
+        print("Also: python -m bapmos.data.preprocess.bladder.visualize_samples  (PFUS1 overlays)")
         return 0
 
     if args.dry_run:
@@ -50,14 +50,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "overlays":
-        from bapmos.preprocess.delineation.mask_overlays import main as run
+        from bapmos.data.preprocess.delineation.mask_overlays import main as run
 
         return int(run(rest))
     if args.command == "summarize":
-        from bapmos.preprocess.delineation.summarize_rtstruct_rtplan_masks import main as run
+        from bapmos.data.preprocess.delineation.summarize_rtstruct_rtplan_masks import main as run
 
         return int(run(rest))
-    from bapmos.preprocess.delineation.report_slice_organ_presence import main as run
+    from bapmos.data.preprocess.delineation.report_slice_organ_presence import main as run
 
     return int(run(rest))
 

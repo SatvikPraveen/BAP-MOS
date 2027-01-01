@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
-from bapmos.train.training_taxonomy import PIXEL_SPACING_CLINICAL_MM, PIXEL_SPACING_SIMULATION_MM
+from bapmos.data.taxonomy import PIXEL_SPACING_CLINICAL_MM, PIXEL_SPACING_SIMULATION_MM
 
 from bapmos.paths import pooled_prostate_dataset_dir
 
@@ -71,7 +71,7 @@ def load_spacing_contract() -> Dict[str, Any]:
     path = spacing_contract_path()
     if not path.is_file():
         raise FileNotFoundError(
-            f"Missing {path}. Rebuild with: python -m bapmos.preprocess.prostate"
+            f"Missing {path}. Rebuild with: python -m bapmos.data.preprocess.prostate"
         )
     return json.loads(path.read_text(encoding="utf-8"))
 

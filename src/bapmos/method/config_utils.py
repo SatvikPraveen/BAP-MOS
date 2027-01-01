@@ -223,7 +223,7 @@ def _dataset_fragment_from_site_common(
     common = {k: v for k, v in raw.items() if k not in ("wandb_project",)}
     common.setdefault("data_root", data_root)
     try:
-        from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+        from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
         organs = list(get_baseline_taxonomy_profile(common["data_root"]).organ_keys)
     except Exception:

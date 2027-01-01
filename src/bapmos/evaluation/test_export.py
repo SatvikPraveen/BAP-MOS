@@ -27,7 +27,7 @@ from bapmos.evaluation.slice_selection import (
 )
 from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.evaluation.evaluation_grid import EVALUATION_GRID, to_reference_grid
-from bapmos.train.training_taxonomy import BaselineTaxonomyProfile
+from bapmos.data.taxonomy import BaselineTaxonomyProfile
 
 
 # `predict_fn(image_rgb, mask_multi, filename)` -> multiclass label map or None. The map may

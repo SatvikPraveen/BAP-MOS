@@ -20,7 +20,7 @@ from bapmos.evaluation.pfus1_defaults import export_viz_kwargs_for_data_root
 from bapmos.evaluation.export_protocol import require_primary_inference_seed_run
 from bapmos.evaluation.site_export import export_stratified_sites, resolve_splits_subdir
 from bapmos.paths import resolve_under_project
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 
 def _image_id_to_case_id(case_mapping_path: Path, split: str = "test") -> Dict[str, str]:

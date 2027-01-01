@@ -31,7 +31,7 @@ from bapmos.evaluation.site_export import (
 from bapmos.method.bap_mos_trainer import BAPMOSTrainer
 from bapmos.method.data_adapter import infer_organ_to_class
 from bapmos.paths import resolve_under_project
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 
 def run_bapmos_test_export(

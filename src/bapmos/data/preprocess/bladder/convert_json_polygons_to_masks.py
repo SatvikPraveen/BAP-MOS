@@ -25,7 +25,7 @@ import numpy as np
 
 from bapmos.paths import project_root
 from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
-from bapmos.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
+from bapmos.data.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
 
 
 def _root() -> Path:

@@ -1,6 +1,6 @@
 """List which organs are in each slice, from the combined masks.
 
-    python -m bapmos.preprocess.delineation.report_slice_organ_presence --all --out data/prostate/slice_organ_presence
+    python -m bapmos.data.preprocess.delineation.report_slice_organ_presence --all --out data/prostate/slice_organ_presence
 
 The masks come from --combined-masks-dir, otherwise masks/combined_masks of the dataset, otherwise
 the folder with the most masks under test_output/ or preprocessing/. The JSON says which one was
@@ -33,7 +33,7 @@ from bapmos.paths import (
     simulation_dataset_dir,
 )
 
-from bapmos.preprocess.prostate.create_stratified_splits import (
+from bapmos.data.preprocess.prostate.create_stratified_splits import (
     REAL_CLINICAL,
     SIMULATION,
     OrganTaxonomy,
@@ -251,7 +251,7 @@ def _warn_no_multiclass_masks(case_id: str, dataset_root: Path, meta: Dict[str, 
         "    CSV organ columns will be all 0; see column 'multiclass_status' "
         f"({NO_MASK_DIR!r} / {MISSING_COMBINED!r}).\n"
         "    Fix: run mask export, e.g.\n"
-        f"      python -m bapmos.preprocess.prostate.run_rtstruct_masks --case {cli_case}\n"
+        f"      python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case {cli_case}\n"
         "    This report also scans test_output/*/…/combined_masks/ and preprocessing/*/…/combined_masks/ "
         "and uses the largest pool.\n"
         "    Override path:  --combined-masks-dir /path/to/combined_masks\n",
@@ -427,7 +427,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     """Write `<case_id>.{csv,json,txt}` per dataset and `index.json` under `--out`."""
     root = _repo_root()
     p = argparse.ArgumentParser(
-        prog="python -m bapmos.preprocess.delineation.report_slice_organ_presence",
+        prog="python -m bapmos.data.preprocess.delineation.report_slice_organ_presence",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

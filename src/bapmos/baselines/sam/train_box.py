@@ -68,7 +68,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.train.training_taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.data.taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from bapmos.method.prompt_geometry import jitter_box as bapmos_jitter_box
 from bapmos.method.prompt_geometry import perturb_box_paired
 from bapmos.data.multi_organ_dataset import (

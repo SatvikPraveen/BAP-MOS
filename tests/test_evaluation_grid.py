@@ -13,7 +13,7 @@ import pytest
 
 from bapmos.data.organ_registry import OrganDefinition
 from bapmos.evaluation.evaluation_grid import to_reference_grid
-from bapmos.train.training_taxonomy import BaselineTaxonomyProfile
+from bapmos.data.taxonomy import BaselineTaxonomyProfile
 
 SPACING_MM = 0.159072
 # Non-square native frame, so a square evaluation grid would distort each axis differently.

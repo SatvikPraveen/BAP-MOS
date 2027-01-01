@@ -41,7 +41,7 @@ from bapmos.data.multi_organ_dataset import (
 )
 from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.paths import project_root, resolve_training_data_root, resolve_under_project
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from bapmos.data.single_organ_dataset import SingleOrganDataset
 
 

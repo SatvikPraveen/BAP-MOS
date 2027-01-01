@@ -1,10 +1,10 @@
 """Convert the DICOM slices to PNG and export the masks, for one case or all.
 
-    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all
-    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case case1 --skip-dicom-png
+    python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case all
+    python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case case1 --skip-dicom-png
 
 Splits are not touched, except that --remove-legacy-splits-dir deletes an old splits/ folder. Next
-steps: create_stratified_splits, then python -m bapmos.preprocess.prostate. See docs/PREPROCESS.md.
+steps: create_stratified_splits, then python -m bapmos.data.preprocess.prostate. See docs/PREPROCESS.md.
 """
 
 from __future__ import annotations
@@ -15,19 +15,19 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 from bapmos.paths import real_case_dataset_dir, simulation_dataset_dir
-from bapmos.preprocess.prostate.convert_dicom_to_png import convert_directory
-from bapmos.preprocess.prostate.rtstruct_dicom_roots import (
+from bapmos.data.preprocess.prostate.convert_dicom_to_png import convert_directory
+from bapmos.data.preprocess.prostate.rtstruct_dicom_roots import (
     candidate_dicom_dirs_for_case,
     resolve_dicom_dir_for_case,
 )
-from bapmos.preprocess.prostate.rtstruct_export_slice_masks import run_export
+from bapmos.data.preprocess.prostate.rtstruct_export_slice_masks import run_export
 
 
 def _resolve_case(case: str) -> Tuple[str, Path, Path, Path, str]:
     """Returns (canonical_key, dataset_root, dicom_dir, png_out_dir, taxonomy).
 
     `dicom_dir` is the first existing path from `candidate_dicom_dirs_for_case`
-    that contains `*.dcm` (see `bapmos.preprocess.prostate.rtstruct_dicom_roots`).
+    that contains `*.dcm` (see `bapmos.data.preprocess.prostate.rtstruct_dicom_roots`).
     """
     k = case.strip().lower().replace("-", "_")
     if k in ("case1", "case_1"):

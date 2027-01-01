@@ -38,7 +38,7 @@ from bapmos.results.layout import (
 )
 from bapmos.evaluation.evaluator import MetricsEvaluator
 from bapmos.evaluation.evaluation_grid import EVALUATION_GRID, to_reference_grid
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 logger = logging.getLogger(__name__)
 

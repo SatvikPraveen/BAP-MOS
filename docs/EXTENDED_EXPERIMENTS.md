@@ -39,7 +39,7 @@ From the repository root, after the data and weights are prepared
 
 ```bash
 # Leave-one-cohort-out split lists (once)
-python -m bapmos.preprocess.prostate.create_loco_splits
+python -m bapmos.data.preprocess.prostate.create_loco_splits
 
 # Train one variant and seed
 python -m bapmos.method.bap_mos_trainer --version bapmos_camera_ready \

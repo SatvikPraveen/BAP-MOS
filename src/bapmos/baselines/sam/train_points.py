@@ -57,7 +57,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.train.training_taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.data.taxonomy import PFUS1_SPLITS_SUBDIR, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from bapmos.baselines.training_protocol import (
     force_external_baseline_ce_dice_loss,
     make_constant_lr_scheduler,

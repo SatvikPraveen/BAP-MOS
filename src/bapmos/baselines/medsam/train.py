@@ -46,7 +46,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
 
 
 def _apply_training_cli_overrides(

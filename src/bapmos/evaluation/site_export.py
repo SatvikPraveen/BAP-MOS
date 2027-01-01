@@ -27,7 +27,7 @@ def resolve_splits_subdir(
     data_root: str | Path,
 ) -> str:
     """Prefer config, then CLI, then taxonomy default. Treat JSON `null` as missing."""
-    from bapmos.train.training_taxonomy import default_splits_subdir
+    from bapmos.data.taxonomy import default_splits_subdir
 
     for candidate in (cfg_splits, cli_splits):
         if candidate is None:

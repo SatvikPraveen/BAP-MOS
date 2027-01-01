@@ -22,7 +22,7 @@ from segment_anything import sam_model_registry
 from segment_anything.utils.transforms import ResizeLongestSide
 
 from bapmos.paths import pfus1_image_root, project_root, resolve_model_checkpoint, resolve_under_project
-from bapmos.preprocess.bladder.dataset import parse_sample_line
+from bapmos.data.preprocess.bladder.dataset import parse_sample_line
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "Images are read from the raw PFUS1 tree (pfus1_image_root); --data_root only\n"
             "needs the split list files under splits_subdir.\n\n"
             "Example (full cache):\n"
-            "  python -m bapmos.preprocess.bladder.precompute_sam_embeddings \\\n"
+            "  python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \\\n"
             "    --data_root data/bladder/pfus1 \\\n"
             "    --splits_subdir splits_patient_70_15_15_seed42 \\\n"
             "    --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \\\n"
@@ -114,7 +114,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "    --output_dir data/bladder/pfus1/sam_embeddings/sam_vit_b \\\n"
             "    --splits train,val,test --device cuda --dtype float16\n\n"
             "Smoke (20 frames from val):\n"
-            "  python -m bapmos.preprocess.bladder.precompute_sam_embeddings \\\n"
+            "  python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \\\n"
             "    --splits val --limit 20 \\\n"
             "    --output_dir data/bladder/pfus1/sam_embeddings/sam_vit_b_smoke \\\n"
             "    --dtype float16\n"

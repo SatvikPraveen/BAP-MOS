@@ -14,7 +14,7 @@ import torch
 from torch.utils.data import Dataset
 
 from bapmos.paths import project_root
-from bapmos.preprocess.bladder.constants import (
+from bapmos.data.preprocess.bladder.constants import (
     ALL_CLASS_IDS,
     JSON_LABEL_TO_CLASS_ID,
     LabelMode,

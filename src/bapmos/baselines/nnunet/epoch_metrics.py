@@ -166,7 +166,7 @@ def _evaluate_split_predictions(
 
     tax_organs = []
     try:
-        from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+        from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
         tax_organs = list(get_baseline_taxonomy_profile(data_root).evaluator_organ_labels)
     except Exception:
@@ -292,7 +292,7 @@ def log_epoch_boundary_wandb(
                     train_metrics = split_metrics
                     if evaluator is not None:
                         try:
-                            from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+                            from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
                             organs = list(
                                 get_baseline_taxonomy_profile(data_root).evaluator_organ_labels
@@ -305,7 +305,7 @@ def log_epoch_boundary_wandb(
                     if evaluator is not None:
                         val_evaluator = evaluator
                         try:
-                            from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+                            from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
                             organs = list(
                                 get_baseline_taxonomy_profile(data_root).evaluator_organ_labels

@@ -23,7 +23,7 @@ from bapmos.evaluation.checkpoint_selection import (
 )
 from bapmos.evaluation.evaluation_grid import to_reference_grid
 from bapmos.evaluation.evaluator import MetricsEvaluator
-from bapmos.train.training_taxonomy import BaselineTaxonomyProfile, get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import BaselineTaxonomyProfile, get_baseline_taxonomy_profile
 
 from bapmos.method.data_adapter import resolve_path
 from bapmos.method.reward import OrganProbeMetrics

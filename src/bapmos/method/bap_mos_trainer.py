@@ -207,7 +207,7 @@ class BAPMOSTrainer:
             data_root = common.get("data_root")
             if data_root:
                 try:
-                    from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+                    from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
                     organs = list(get_baseline_taxonomy_profile(str(data_root)).organ_keys)
                 except ValueError:

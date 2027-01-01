@@ -1,11 +1,11 @@
 """Draw the prostate masks on top of the slices, to look at them.
 
-    python -m bapmos.preprocess.delineation.mask_overlays --dataset case_1 --splits-subdir splits_stratified
-    python -m bapmos.preprocess.delineation.mask_overlays --all --splits-subdir splits_stratified
+    python -m bapmos.data.preprocess.delineation.mask_overlays --dataset case_1 --splits-subdir splits_stratified
+    python -m bapmos.data.preprocess.delineation.mask_overlays --all --splits-subdir splits_stratified
 
 Images go to data/prostate/qa_overlays/ or --out-root. A box in the corner lists the organs and how
 much of the slice they cover; --omit-slice-label-box leaves it out and --include-legend adds a legend.
-For PFUS1 use bapmos.preprocess.bladder.visualize_samples.
+For PFUS1 use bapmos.data.preprocess.bladder.visualize_samples.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from bapmos.paths import (
     find_training_images_dir,
     project_root,
 )
-from bapmos.preprocess.prostate.create_stratified_splits import (
+from bapmos.data.preprocess.prostate.create_stratified_splits import (
     STRATIFICATION_SEED,
     detect_taxonomy,
     resolve_dataset_arg,
@@ -504,7 +504,7 @@ def write_summaries(
 def main(argv: Optional[List[str]] = None) -> int:
     """Render overlays for `--dataset` or `--all`; returns 0 if every dataset passed, 1 otherwise (2 on bad args)."""
     p = argparse.ArgumentParser(
-        prog="python -m bapmos.preprocess.delineation.mask_overlays",
+        prog="python -m bapmos.data.preprocess.delineation.mask_overlays",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

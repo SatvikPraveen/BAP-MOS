@@ -27,8 +27,8 @@ export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 There is no package install. Modules run with `src/` on `PYTHONPATH`. To check the setup:
 
 ```bash
-python -m bapmos.preprocess.prostate --dry-run
-python -m bapmos.preprocess.bladder --dry-run
+python -m bapmos.data.preprocess.prostate --dry-run
+python -m bapmos.data.preprocess.bladder --dry-run
 python -m pytest tests -q
 ```
 
@@ -378,13 +378,13 @@ Build the bundle, the outer-loop search split, and the cached image embeddings
 ([`PREPROCESS.md`](PREPROCESS.md#bladder-pfus1)):
 
 ```bash
-python -m bapmos.preprocess.bladder
-python -m bapmos.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
+python -m bapmos.data.preprocess.bladder
+python -m bapmos.data.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
 
-python -m bapmos.preprocess.bladder.precompute_sam_embeddings \
+python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \
   --init medsam --sam_checkpoint models/medsam/medsam_vit_b.pth \
   --output_dir data/bladder/pfus1/sam_embeddings/medsam_vit_b
-python -m bapmos.preprocess.bladder.precompute_sam_embeddings \
+python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \
   --init meta --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \
   --output_dir data/bladder/pfus1/sam_embeddings/sam_vit_b
 ```

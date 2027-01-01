@@ -17,7 +17,7 @@ from typing import Any, DefaultDict, Dict, List, Literal, Sequence, Tuple
 import numpy as np
 
 from bapmos.paths import project_root
-from bapmos.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
+from bapmos.data.preprocess.bladder.constants import JSON_LABEL_TO_CLASS_ID, PFUS1_ALL_LABELS
 
 
 def _root() -> Path:

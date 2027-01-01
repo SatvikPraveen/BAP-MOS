@@ -43,19 +43,19 @@ data/prostate/pooled/
 
 ```bash
 # 1. DICOM -> PNG slices and RTSTRUCT -> multiclass masks, per site
-python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all
+python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case all
 
 # 2. Stratified train / val / test splits per site (seed 42)
-python -m bapmos.preprocess.prostate.create_stratified_splits --all --seed 42
+python -m bapmos.data.preprocess.prostate.create_stratified_splits --all --seed 42
 
 # 3. Build data/prostate/pooled/ (clinical files are symlinked; use --copy to copy)
-python -m bapmos.preprocess.prostate
+python -m bapmos.data.preprocess.prostate
 ```
 
 `run_rtstruct_masks --case` also takes `case1`, `case2` or `simulation`.
 `create_stratified_splits --dataset` takes `simulation`, `case_1`, `case_2` or a path.
-`python -m bapmos.preprocess.prostate --dry-run` prints the pooling plan without writing.
-The modules live in `src/bapmos/preprocess/prostate/`.
+`python -m bapmos.data.preprocess.prostate --dry-run` prints the pooling plan without writing.
+The modules live in `src/bapmos/data/preprocess/prostate/`.
 
 ## Bladder (PFUS1)
 
@@ -84,16 +84,16 @@ data/bladder/pfus1/
 
 ```bash
 # 1. JSON polygons -> masks, patient-level splits, label check
-python -m bapmos.preprocess.bladder
+python -m bapmos.data.preprocess.bladder
 
 # 2. Outer-loop search split (needed before the bladder outer loop)
-python -m bapmos.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
+python -m bapmos.data.preprocess.bladder.create_hpo_splits --data_root data/bladder/pfus1
 
 # 3. Cached image embeddings (needed by the bladder inner loop)
-python -m bapmos.preprocess.bladder.precompute_sam_embeddings \
+python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \
   --init meta --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \
   --output_dir data/bladder/pfus1/sam_embeddings/sam_vit_b
-python -m bapmos.preprocess.bladder.precompute_sam_embeddings \
+python -m bapmos.data.preprocess.bladder.precompute_sam_embeddings \
   --init medsam --sam_checkpoint models/medsam/medsam_vit_b.pth \
   --output_dir data/bladder/pfus1/sam_embeddings/medsam_vit_b
 ```
@@ -112,15 +112,15 @@ The output folders match `image_embedding_dir` in those files. By default the sc
 `--architecture_checkpoint` (default `models/sam_base/sam_vit_b_01ec64.pth`).
 
 The bladder checkpoint and search objective use the `Bladder` organ
-(`checkpoint_objective.objective_organ`). The modules live in `src/bapmos/preprocess/bladder/`.
+(`checkpoint_objective.objective_organ`). The modules live in `src/bapmos/data/preprocess/bladder/`.
 
 ## Quality checks (optional)
 
 ```bash
-python -m bapmos.preprocess.delineation overlays --dataset case_1 --splits-subdir splits_stratified
-python -m bapmos.preprocess.delineation summarize
-python -m bapmos.preprocess.delineation organ-presence --all
-python -m bapmos.preprocess.bladder.visualize_samples   # PFUS1 overlays
+python -m bapmos.data.preprocess.delineation overlays --dataset case_1 --splits-subdir splits_stratified
+python -m bapmos.data.preprocess.delineation summarize
+python -m bapmos.data.preprocess.delineation organ-presence --all
+python -m bapmos.data.preprocess.bladder.visualize_samples   # PFUS1 overlays
 ```
 
 Outputs go under `data/prostate/` (`qa_overlays/`, `slice_organ_presence/`,

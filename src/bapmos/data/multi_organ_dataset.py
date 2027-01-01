@@ -27,7 +27,7 @@ from bapmos.paths import (
     pfus1_image_root,
     project_root,
 )
-from bapmos.preprocess.bladder.dataset import parse_sample_line
+from bapmos.data.preprocess.bladder.dataset import parse_sample_line
 
 
 def multi_organ_collate_fn(batch: List[Dict[str, Any]]) -> Dict[str, List[Any]]:

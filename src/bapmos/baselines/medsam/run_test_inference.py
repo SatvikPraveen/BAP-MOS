@@ -27,7 +27,7 @@ from bapmos.evaluation.validation_metrics import multiclass_pred_uint8_from_logi
 from bapmos.method.run_test_inference import load_prompt_mask
 from bapmos.baselines.sam.train_box import SAMMultiOrganTrainer
 from bapmos.paths import resolve_model_checkpoint, resolve_under_project
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 
 def run_medsam_test_export(

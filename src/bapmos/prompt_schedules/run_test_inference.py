@@ -19,7 +19,7 @@ from bapmos.prompt_schedules.inference import PromptScheduleInference
 from bapmos.method.data_adapter import iter_test_split_datasets
 from bapmos.data.multi_organ_dataset import multi_organ_collate_fn
 from bapmos.paths import is_pooled_prostate_training_root, resolve_under_project
-from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
 
 
 def run_prompt_schedule_test_export(

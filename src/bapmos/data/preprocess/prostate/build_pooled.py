@@ -27,7 +27,7 @@ from bapmos.paths import (
     real_case_dataset_dir,
     simulation_dataset_dir,
 )
-from bapmos.train.training_taxonomy import (
+from bapmos.data.taxonomy import (
     PIXEL_SPACING_CLINICAL_MM,
     PIXEL_SPACING_SIMULATION_MM,
 )
@@ -38,7 +38,7 @@ SPACING_CLIN_MM = PIXEL_SPACING_CLINICAL_MM[0]
 # physical size while moving simulation slices onto the clinical mm/px grid.
 RESAMPLE_SCALE = SPACING_SIM_MM / SPACING_CLIN_MM
 
-from bapmos.preprocess.prostate.spacing import (
+from bapmos.data.preprocess.prostate.spacing import (
     SPACING_CONTRACT_FILE,
     build_spacing_contract_dict,
 )
@@ -329,9 +329,9 @@ def build_pooled(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI for `build_pooled` (`python -m bapmos.preprocess.prostate`)."""
+    """CLI for `build_pooled` (`python -m bapmos.data.preprocess.prostate`)."""
     p = argparse.ArgumentParser(
-        prog="python -m bapmos.preprocess.prostate",
+        prog="python -m bapmos.data.preprocess.prostate",
         description="Build pooled prostate dataset under data/prostate/pooled/",
     )
     p.add_argument(

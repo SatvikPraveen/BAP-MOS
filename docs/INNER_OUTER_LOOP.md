@@ -94,7 +94,7 @@ For the prostate search-strategy comparison, set `BAPMOS_SELECTED_SUBDIR=selecte
 | PFUS1, MedSAM | `bapmos_bo_medsam` | `experiments/bladder/bapmos/outer_loop/medsam/version.yaml` | `bapmos_medsam` |
 
 The PFUS1 outer loop runs on `splits_hpo_tpe_patient_seed4242_p20`, built by
-`bapmos.preprocess.bladder.create_hpo_splits` ([`PREPROCESS.md`](PREPROCESS.md#bladder-pfus1)).
+`bapmos.data.preprocess.bladder.create_hpo_splits` ([`PREPROCESS.md`](PREPROCESS.md#bladder-pfus1)).
 
 ## Checkpoints and test metrics
 

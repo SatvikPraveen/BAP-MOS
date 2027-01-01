@@ -38,7 +38,7 @@ from bapmos.paths import (
     simulation_cleaned_dataset_dir,
     write_method_evaluation_meta,
 )
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 
 from bapmos.evaluation.prediction_panels import (
     distance_unit_short,
@@ -954,7 +954,7 @@ def main():
 
     splits_subdir = args.splits_subdir
     if splits_subdir == "splits_stratified":
-        from bapmos.train.training_taxonomy import default_splits_subdir
+        from bapmos.data.taxonomy import default_splits_subdir
 
         splits_subdir = default_splits_subdir(data_root)
 

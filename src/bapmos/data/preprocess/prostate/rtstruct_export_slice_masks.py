@@ -7,7 +7,7 @@ combined_masks/combined_mask_preview/   the same in visible grey values, only to
 
 Usually started for all cases with
 
-    python -m bapmos.preprocess.prostate.run_rtstruct_masks --case all
+    python -m bapmos.data.preprocess.prostate.run_rtstruct_masks --case all
 
 If --training-png-dir has PNGs, only those slices are exported. If there is a report from
 report_slice_organ_presence, slices without organs are left out too.
@@ -35,7 +35,7 @@ from bapmos.data.organ_registry import (
 )
 from bapmos.paths import find_combined_masks_dir_with_repo_fallback, project_root
 from bapmos.evaluation.export_protocol import PANEL_EXPORT_DPI
-from bapmos.preprocess.prostate.convert_dicom_to_png import (
+from bapmos.data.preprocess.prostate.convert_dicom_to_png import (
     dicom_slice_is_blank_for_training,
     should_skip_path,
 )
@@ -213,7 +213,7 @@ def resolve_training_png_directory(masks_root: Path, explicit: Optional[Path]) -
 
 def combined_mask_has_any_organ_pixel(mask_u8: np.ndarray, taxonomy: str) -> bool:
     """True if the multiclass combined mask contains any mapped organ label (same class IDs as
-    `bapmos.preprocess.prostate.create_stratified_splits` organ presence /
+    `bapmos.data.preprocess.prostate.create_stratified_splits` organ presence /
     `--exclude-background`).
     """
     for cid in taxonomy_class_order(taxonomy):
@@ -408,7 +408,7 @@ def filter_image_map_to_training_slices(
             "If preprocessing combined masks exist, background-only slices (no organ labels) are removed "
             "to match stratified_splits. "
             "This is not caused by --output-bundle (that only changes the write folder under preprocessing/ or test_output/). "
-            "Typical fix: run `python -m bapmos.preprocess.prostate.run_rtstruct_masks "
+            "Typical fix: run `python -m bapmos.data.preprocess.prostate.run_rtstruct_masks "
             "--case <case>` first so `case*_dicom_png/` exists, then re-run export."
         )
     return out

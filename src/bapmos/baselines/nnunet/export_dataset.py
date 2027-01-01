@@ -23,8 +23,8 @@ from bapmos.paths import (
     is_pfus1_training_root,
     pfus1_image_root,
 )
-from bapmos.preprocess.bladder.dataset import parse_sample_line
-from bapmos.train.training_taxonomy import (
+from bapmos.data.preprocess.bladder.dataset import parse_sample_line
+from bapmos.data.taxonomy import (
     default_splits_subdir,
     get_baseline_taxonomy_profile,
     resolve_training_data_root_path,

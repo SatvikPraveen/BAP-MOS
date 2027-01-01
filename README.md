@@ -98,8 +98,8 @@ These are the commands for prostate. All the others, including PFUS1, are in [`d
 1\. Preprocess (`--dry-run` only prints the steps)
 
 ```bash
-python -m bapmos.preprocess.prostate --dry-run
-python -m bapmos.preprocess.bladder --dry-run
+python -m bapmos.data.preprocess.prostate --dry-run
+python -m bapmos.data.preprocess.bladder --dry-run
 ```
 
 2\. Outer loop: search the hyperparameters with TPE. This can be skipped, since the values we selected are already in `experiments/`.

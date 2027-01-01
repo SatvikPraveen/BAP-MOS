@@ -45,7 +45,7 @@ from bapmos.paths import (
     resolve_under_project,
 )
 from bapmos.evaluation.evaluation_grid import to_reference_grid
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 from bapmos.prompt_schedules.samplers import (
     BoxPointSampler,

@@ -26,7 +26,7 @@ from bapmos.evaluation.site_export import (
     resolve_torch_device,
 )
 from bapmos.paths import resolve_under_project
-from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
+from bapmos.data.taxonomy import get_baseline_taxonomy_profile
 
 
 def run_unet_test_export(

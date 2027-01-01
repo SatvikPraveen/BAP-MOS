@@ -76,7 +76,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.data.taxonomy import default_splits_subdir, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 
 
 def apply_unet_training_cli_overrides(

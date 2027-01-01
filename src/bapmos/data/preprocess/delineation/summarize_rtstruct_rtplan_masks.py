@@ -1,6 +1,6 @@
 """Compare the structures in the RTSTRUCT and RTPLAN files with the masks we have.
 
-    python -m bapmos.preprocess.delineation.summarize_rtstruct_rtplan_masks --out data/prostate/rt_rs_rp_mask_summary
+    python -m bapmos.data.preprocess.delineation.summarize_rtstruct_rtplan_masks --out data/prostate/rt_rs_rp_mask_summary
 
 Cases are called simulation, case_1 and case_2.
 """
@@ -21,7 +21,7 @@ from bapmos.paths import (
     research_tree_root,
     simulation_dataset_dir,
 )
-from bapmos.preprocess.prostate.rtstruct_dicom_roots import resolve_dicom_dir_for_case
+from bapmos.data.preprocess.prostate.rtstruct_dicom_roots import resolve_dicom_dir_for_case
 
 # Public report IDs (underscore form). Folder keys for helpers may still be case1/case2.
 DEFAULT_CASE_IDS: Tuple[str, ...] = ("simulation", "case_1", "case_2")

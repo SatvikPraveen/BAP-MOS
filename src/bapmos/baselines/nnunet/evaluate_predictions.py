@@ -25,8 +25,8 @@ from bapmos.paths import (
     project_root,
     write_method_evaluation_meta,
 )
-from bapmos.preprocess.bladder.dataset import parse_sample_line
-from bapmos.train.training_taxonomy import (
+from bapmos.data.preprocess.bladder.dataset import parse_sample_line
+from bapmos.data.taxonomy import (
     get_baseline_taxonomy_profile,
     resolve_training_data_root_path,
 )
