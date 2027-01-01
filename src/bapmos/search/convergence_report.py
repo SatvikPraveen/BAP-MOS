@@ -157,7 +157,7 @@ def _trial_is_startup_catalog(
     startup_param_keys: set[tuple] | None,
     n_startup: int,
 ) -> bool:
-    """True when a trial belongs to the pre-enqueued startup catalog (or legacy # < n_startup)."""
+    """True when a trial belongs to the pre-enqueued startup catalog (or has a number below n_startup)."""
     flat = _flat_search_params(trial)
     if flat and startup_param_keys is not None:
         return search_params_key(flat) in startup_param_keys
@@ -389,7 +389,7 @@ def analyze_saturation(
 
 
 def default_report_output_dir(hpo_suite: str) -> Path:
-    """Default figure directory: `experiments/<organ>/bapmos/figures/outer_loop/<sam|medsam|method>/`."""
+    """Default figure directory: `experiments/<organ>/search/figures/<sam|medsam|method>/`."""
     paths = HpoPaths.for_suite(hpo_suite)
     if paths.suite in ("bapmos_bo_sam", "bapmos_bo_medsam"):
         backbone = "medsam" if "medsam" in paths.suite else "sam"
@@ -397,9 +397,8 @@ def default_report_output_dir(hpo_suite: str) -> Path:
             repo_root()
             / "experiments"
             / "bladder"
-            / "bapmos"
+            / "search"
             / "figures"
-            / "outer_loop"
             / backbone
         )
     method = paths.spec.get("search_method", paths.suite)
@@ -408,9 +407,8 @@ def default_report_output_dir(hpo_suite: str) -> Path:
             repo_root()
             / "experiments"
             / "prostate"
-            / "bapmos"
+            / "search"
             / "figures"
-            / "outer_loop"
             / method
         )
     return repo_root() / "docs" / "figures" / "hpo_convergence" / paths.hpo_version

@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 def multiclass_dice_from_logits(
     logits: torch.Tensor, gt_multi: torch.Tensor, num_classes: int
 ) -> float:
-    """Mean Dice over foreground classes (matches legacy optimization trainer)."""
+    """Mean Dice over foreground classes (same as prompt_schedules.train)."""
     probs = torch.softmax(logits, dim=1)
     pred_classes = torch.argmax(probs, dim=1, keepdim=True)
     dices: List[float] = []
@@ -302,7 +302,7 @@ def validate_block_per_organ_msd_probe(
     val_dataset,
     probe_indices: np.ndarray,
 ) -> Dict[str, float]:
-    """Block-end MSD per organ key on a fixed val probe (legacy MSD-only bandit signal)."""
+    """Block-end MSD per organ key on a fixed val probe (for the MSD-only reward)."""
     organ_metrics = validate_block_per_organ_probe_metrics(trainer, val_dataset, probe_indices)
     return {
         k: (organ_metrics[k]["msd_mm"] if k in organ_metrics else float("inf"))
@@ -340,7 +340,7 @@ def build_bandit_epoch_wandb_dict(
     *,
     total_blocks: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Epoch-level bandit stats aligned with legacy optimization trainer W&B keys."""
+    """Epoch-level bandit stats with the W&B keys of prompt_schedules.train."""
     log: Dict[str, Any] = {}
     all_stats = policy.get_all_statistics()
     agg = all_stats["aggregated"]

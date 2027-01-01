@@ -51,7 +51,7 @@ def resolve_ring_width(
 ) -> int:
     """Resolve negative-point ring width in pixels.
 
-    - `fixed`: constant `ring_width_fixed` (legacy BAP-MOS, e.g. 20 px).
+    - `fixed`: constant `ring_width_fixed` (20 px in the fixed-ratio runs).
     - `scale_organ`: r_o = max(r_min, ⌊α · √A_o⌋).
     """
     mode = str(ring_mode).lower().replace("-", "_")

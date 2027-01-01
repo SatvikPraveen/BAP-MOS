@@ -1,0 +1,11 @@
+# CE+Dice loss, fixed ring, MSD-only reward - see experiments/prostate/prompt_schedules/README.md.
+# SAM with point prompts only. Reference settings: the trainer takes command-line flags and
+# does not read this file; see docs/RUNNING.md.
+# Prostate - point-only prompt baseline.
+# Train via: python -m bapmos.baselines.sam.train_points
+
+inherits: ../../../configs/prostate/common.yaml
+
+prompt_type: point
+run_root: runs/prostate/baselines/sam_points
+wandb_project: bapmos_prostate_point

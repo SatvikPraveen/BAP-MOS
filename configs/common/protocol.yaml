@@ -6,8 +6,7 @@
 #
 # Loss policy:
 # - BAP-MOS method (SAM or MedSAM init via `bapmos.method`): `loss_mode: kervadec`
-# - External baselines / multiorgan SAM box|points / legacy fixed-ratio prompting
-#   (box, point, box_point, boxpoint_box_point) / legacy policies: regional `ce_dice` only
+# - Baselines, fixed ratios (box_point, boxpoint_box_point) and policies: regional `ce_dice` only
 #
 # Final reproduction path (inner loop / paper method, after outer-loop search):
 # - decoder loss: scheduled CE+Dice + boundary (loss_mode: kervadec)
@@ -19,9 +18,8 @@
 #   run names: pooled_seed42 / pooled_seed43_rep2 / pooled_seed44_rep3
 #   (bladder: pfus1_seed42 / pfus1_seed43_rep2 / pfus1_seed44_rep3). See docs/SEEDS.md.
 #
-# Historical policy/prompt ablations under experiments/*/legacy/ do NOT use this file
-# for reward/ring/loss. Historical comparison runs intended for reporting are intended
-# to use the same three training seeds (see docs/SEEDS.md).
+# The fixed-ratio and policy experiments (experiments/prostate/prompt_schedules/ and policies/)
+# have their own reward, ring and loss. They use the same three seeds.
 
 training:
   loss_mode: kervadec

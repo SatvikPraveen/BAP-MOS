@@ -856,7 +856,7 @@ class BAPMOSTrainer:
             "val_msd": val_msd,
             "best_val_msd_mm": self.best_val_msd,
             "epochs_without_improvement": int(self._epochs_without_improve),
-            # Absent from legacy checkpoints; their presence marks the committed order.
+            # Absent from older checkpoints; their presence marks the committed order.
             "best_epoch_index": self._best_epoch_index,
             "pending_row": self._pending_row,
             "config": self.cfg,
@@ -892,8 +892,8 @@ class BAPMOSTrainer:
             best = ckpt.get("best_val_msd")
         self.best_val_msd = float(best) if best is not None else float("inf")
         self._epochs_without_improve = int(ckpt.get("epochs_without_improvement", 0))
-        legacy = "best_epoch_index" not in ckpt
-        self._best_epoch_index = None if legacy else ckpt["best_epoch_index"]
+        old_format = "best_epoch_index" not in ckpt
+        self._best_epoch_index = None if old_format else ckpt["best_epoch_index"]
         self._pending_row = ckpt.get("pending_row")
         rs = ckpt.get("rng_state")
         if restore_rng and rs:
@@ -924,7 +924,7 @@ class BAPMOSTrainer:
             raise ValueError("Checkpoint missing epoch_index.")
         start = ei + 1
         # train() reconciles the run folder with this checkpoint before the next epoch.
-        self._resume_info = {"epoch_index": ei, "legacy": legacy}
+        self._resume_info = {"epoch_index": ei, "old_format": old_format}
         logger.info(
             "[resume] Loaded checkpoint after epoch index %d; continuing from %d | best_val_msd_mm=%.4f",
             ei,
@@ -956,7 +956,7 @@ class BAPMOSTrainer:
         self.epoch = e
         best_path = run_dir / "best_checkpoint.pth"
         best_meta = _ckpt_meta(best_path)
-        if not info["legacy"]:
+        if not info["old_format"]:
             b = self._best_epoch_index
             redo = b == e and (best_meta is None or best_meta["epoch_index"] != e)
             self._materialize(run_dir, e, improved=redo)
@@ -975,9 +975,9 @@ class BAPMOSTrainer:
             self._epochs_without_improve = e - b
             self._best_epoch_index = b
         if _last_csv_epoch(run_dir / "metrics.csv") < e + 1:
-            logger.warning("[resume] metrics.csv has no row for epoch %d (legacy checkpoint)", e + 1)
+            logger.warning("[resume] metrics.csv has no row for epoch %d (older checkpoint)", e + 1)
         logger.warning(
-            "[resume] legacy checkpoint reconciled from best_checkpoint.pth: best=%.4f (epoch %s) counter=%d/%d",
+            "[resume] older checkpoint reconciled from best_checkpoint.pth: best=%.4f (epoch %s) counter=%d/%d",
             self.best_val_msd,
             None if self._best_epoch_index is None else self._best_epoch_index + 1,
             self._epochs_without_improve,
@@ -1561,7 +1561,7 @@ def main(argv: Optional[List[str]] = None) -> None:
             run_nm = (args.run_name or cfg_in.get("experiment_name") or "").strip()
             if not run_nm:
                 raise ValueError("--resume auto requires --run-name or a named experiment.")
-            # Prefer explicit CLI --run-root, then version.yaml run_root, then legacy layout.
+            # Prefer explicit CLI --run-root, then version.yaml run_root, then the default layout.
             rel_root = (
                 args.run_root
                 or cfg_in.get("run_root")
