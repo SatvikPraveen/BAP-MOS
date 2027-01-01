@@ -229,6 +229,7 @@ nnU-Net v2 runs in its own environment (`requirements_nnunet.txt`) with `src/` o
 flat learning rate, the repository's patient-level train/val split, and validation-MSD
 checkpointing. nnU-Net v2 looks up trainer classes inside its own
 `nnunetv2/training/nnUNetTrainer/` package, so link or copy that file there.
+It needs nnU-Net 2.6 to 2.8 (`requirements_nnunet.txt`).
 
 ```bash
 export nnUNet_raw=/path/to/nnUNet_raw
@@ -474,7 +475,8 @@ python -m bapmos.baselines.sam.run_test_inference \
 The box and point trainers only read the command line. The `config.yaml` files in
 `experiments/bladder/baselines/` only record the intended values.
 
-nnU-Net on PFUS1 uses dataset id 503 and the default (PFUS1) schedule:
+nnU-Net on PFUS1 uses dataset id 503 and the default (PFUS1) schedule. The default batch size of 128
+does not fit on one 95 GB GPU; set `NNUNET_BATCH_SIZE=8` if it runs out of memory:
 
 ```bash
 python -m bapmos.baselines.nnunet.export_dataset \
