@@ -413,30 +413,6 @@ def test_config_yaml_self_sufficient_for_trainer():
         assert common.get("sam_checkpoint"), rel
 
 
-def test_replicate_run_names_seed_true():
-    from bapmos.results.seeds import (
-        all_study_run_names,
-        is_replicate_run_name,
-        replicate_run_name,
-        replicate_training_seed,
-    )
-
-    primary = "pooled_seed42"
-    assert replicate_training_seed(42, 2) == 43
-    assert replicate_training_seed(42, 3) == 44
-    assert replicate_run_name(primary, 2) == "pooled_seed43_rep2"
-    assert replicate_run_name(primary, 3) == "pooled_seed44_rep3"
-    assert all_study_run_names(primary) == (
-        "pooled_seed42",
-        "pooled_seed43_rep2",
-        "pooled_seed44_rep3",
-    )
-    assert is_replicate_run_name("pooled_seed43_rep2", primary)
-    assert not is_replicate_run_name("pooled_seed42", primary)
-    assert replicate_run_name("pfus1_seed42", 2) == "pfus1_seed43_rep2"
-    assert replicate_run_name("pfus1_seed42", 3) == "pfus1_seed44_rep3"
-
-
 def test_project_root_is_bapmos_checkout():
     from bapmos.paths import (
         dataset_bundle_tag,
@@ -879,9 +855,7 @@ def test_should_skip_in_train_global_test_pooled():
     assert should_skip_in_train_global_test("/tmp/bapmos_no_such_root", "splits_stratified") is True
 
 
-def test_inference_output_paths_match_canonical_layout():
-    """Stale discovery helper must agree with paths.inference_output_layout_root."""
-    from bapmos.evaluation.export_paths import inference_output_dir
+def test_inference_output_folders():
     from bapmos.paths import inference_output_layout_root, project_root
 
     root = project_root()
@@ -889,8 +863,6 @@ def test_inference_output_paths_match_canonical_layout():
     pfus1 = inference_output_layout_root("data/bladder/pfus1", repo_root=root)
     assert pooled == root / "inference_output" / "prostate" / "pooled"
     assert pfus1 == root / "inference_output" / "bladder" / "pfus1"
-    assert inference_output_dir("data/prostate/pooled", "unet", repo_root=root) == pooled / "unet"
-    assert inference_output_dir("data/bladder/pfus1", "nnunet", repo_root=root) == pfus1 / "nnunet"
 
 
 def test_resolve_splits_subdir_null_and_taxonomy_defaults():

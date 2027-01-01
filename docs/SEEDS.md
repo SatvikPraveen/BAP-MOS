@@ -13,7 +13,6 @@ the three runs.
 
 Baseline and fixed-schedule runs add a prefix (`unet_pooled_seed42`, `box50_point50_seed42`);
 collation maps the suffix back to these names ([`RESULTS.md`](RESULTS.md#run-names)).
-`bapmos.results.seeds.all_study_run_names("pooled_seed42")` returns the three names.
 
 ## How each trainer takes the seed
 
