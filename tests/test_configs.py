@@ -997,3 +997,26 @@ def test_search_run_needs_init(tmp_path, monkeypatch):
     )
     with pytest.raises(SystemExit, match="study is empty.*init --hpo-suite bapmos_bo --dataset pooled"):
         study_runner.main()
+
+
+def test_strategy_of_every_schedule_config():
+    """The trainer reads the strategy from the folder name."""
+    from bapmos.paths import project_root
+    from bapmos.prompt_schedules.train import load_config, optimization_strategy_folder
+
+    root = project_root() / "experiments" / "prostate"
+    expected = {
+        "prompt_schedules/box_point": ("box10_point90", "box_point", "box_point"),
+        "prompt_schedules/boxpoint_box_point": (None, "three_way", "boxpoint_box_point"),
+        "policies/ucb1_global": ("ucb1_global_seed42", "adaptive", "ucb1_global"),
+        "policies/ucb1_per_organ": (None, "ucb1_per_organ", "ucb1_per_organ"),
+        "policies/epsilon_greedy_per_organ": (None, "epsilon_greedy_per_organ", "epsilon_greedy_per_organ"),
+        "policies/epsilon_decay_per_organ": (None, "epsilon_decay_per_organ", "epsilon_decay_per_organ"),
+    }
+    import yaml
+
+    for folder, (name, strategy, run_folder) in expected.items():
+        path = root / folder / "config.yaml"
+        name = name or yaml.safe_load(path.read_text())["experiments"][0]["name"]
+        assert load_config(path, name)["prompt_strategy"] == strategy, folder
+        assert optimization_strategy_folder(path, strategy) == run_folder, folder

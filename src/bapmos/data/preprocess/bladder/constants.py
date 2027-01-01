@@ -1,7 +1,7 @@
 """PFUS1 label definitions (JSON `label` strings and multiclass IDs).
 
 Rasterization paints structures in ascending `class_id` order so that
-higher IDs overwrite overlaps (reproducible; document in docs/manifests).
+higher IDs overwrite overlaps (so the masks are reproducible).
 """
 
 from __future__ import annotations

@@ -2222,7 +2222,7 @@ def _config_path_key(config_path: Path) -> str:
     """Path key for strategy inference.
 
     Standalone BAPMOS layouts use `…/<strategy>/config.yaml`, so the basename alone
-    is not enough (unlike historical `configs/case_1/ucb1_global.yaml`).
+    is not enough.
     """
     parts = config_path.resolve().parts
     # Keep enough trailing components to disambiguate policies vs ratios.

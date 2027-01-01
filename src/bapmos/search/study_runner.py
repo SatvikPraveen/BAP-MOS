@@ -1852,7 +1852,7 @@ def build_parser() -> argparse.ArgumentParser:
     conv_p.add_argument(
         "--output-dir",
         default=None,
-        help="Override output directory (default: docs/figures/hpo_convergence/<suite> or suite figures path)",
+        help="Override output directory (default: experiments/<site>/search/figures/<method>)",
     )
     conv_p.add_argument(
         "--confirmation-trials",
