@@ -1021,7 +1021,7 @@ def main():
     Single mode writes to `<output_base>/<phase>/<experiment>/` inferred from a
     `.../Optimization/<phase>/<run>/` checkpoint path. Returns a process exit code.
     """
-    parser = argparse.ArgumentParser(description='Generate comprehensive visualizations for optimization models')
+    parser = argparse.ArgumentParser(description='Figures for the fixed-ratio and policy experiments')
     parser.add_argument("--checkpoint", type=str, help="Path to best_checkpoint.pth (single mode)")
     parser.add_argument("--batch", action="store_true", help="Process all checkpoints in runs/Optimization/")
     parser.add_argument("--runs_dir", type=str, default="runs/Optimization")

@@ -1930,7 +1930,7 @@ class OptimizationTrainer:
                 f"  Bandit block threshold: {self.block_size_batches} "
                 f"(each train DataLoader step adds len(batch); YAML key block_size_batches)"
             )
-            self.logger.info(f"  CRITICAL: Bandit validates on VAL dataset only, never TRAIN")
+            self.logger.info("  Bandit rewards use the validation split only")
         
         self.logger.info(f"Starting training: {self.cfg['run_name']}")
         self.logger.info(f"Output directory: {run_dir}")
