@@ -1,8 +1,7 @@
-"""
-Taxonomy-aware SAM decoder-only fine-tuning with per-organ box prompts.
+"""Taxonomy-aware SAM decoder-only fine-tuning with per-organ box prompts.
 
 Supports simulation, real clinical (Case 1/2), and PFUS1 taxonomies via
-``get_baseline_taxonomy_profile``. Checkpoint selection: minimum ``val_msd``.
+`get_baseline_taxonomy_profile`. Checkpoint selection: minimum `val_msd`.
 """
 
 import json
@@ -14,7 +13,6 @@ from datetime import datetime
 import random
 from typing import Optional
 
-# Path setup not needed - using package-relative imports
 
 import numpy as np
 import torch
@@ -79,9 +77,7 @@ from .dataset_multi_organ import (
     multi_organ_collate_fn,
 )
 
-# -----------------------------
 # Utils
-# -----------------------------
 def seed_everything(seed: int, deterministic: bool = False):
     """Seed Python, NumPy and torch (CPU and CUDA); optionally force deterministic cuDNN."""
     random.seed(seed)
@@ -99,10 +95,10 @@ def seed_worker(worker_id):
     random.seed(worker_seed)
 
 def stable_rng_from_id(sample_id: str, base_seed: int):
-    """Return a NumPy generator seeded by an FNV-1a hash of ``sample_id`` + ``base_seed``.
+    """Return a NumPy generator seeded by an FNV-1a hash of `sample_id` + `base_seed`.
 
     Gives prompt sampling that is reproducible per slice, independent of loader order
-    and of ``PYTHONHASHSEED``.
+    and of `PYTHONHASHSEED`.
     """
     # stable hash (FNV-1a)
     h = 2166136261
@@ -118,14 +114,13 @@ def _box_jitter_px(cfg: dict) -> int:
 
 
 def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
-    """
-    Compute mean dice across all classes (except background).
-    
+    """Compute mean dice across all classes (except background).
+
     Args:
         logits: (1, num_classes, 256, 256) - logits for each class
         gt_multi: (1, 1, 256, 256) - multi-class ground truth {0,1,2,3,4}
         num_classes: Number of classes (5)
-    
+
     Returns:
         Mean dice score across foreground classes (1,2,3,4)
     """
@@ -149,13 +144,11 @@ def multi_class_dice_from_logits(logits, gt_multi, num_classes=5):
     
     return np.mean(dices) if dices else 0.0
 
-# -----------------------------
 # Trainer
-# -----------------------------
 
 
 def _ckpt_meta(path: Path) -> Optional[dict]:
-    """``epoch_index`` and the tracked best of a checkpoint file (CPU, no model), or None."""
+    """`epoch_index` and the tracked best of a checkpoint file (CPU, no model), or None."""
     if not path.is_file():
         return None
     try:
@@ -166,7 +159,7 @@ def _ckpt_meta(path: Path) -> Optional[dict]:
 
 
 def _last_csv_epoch(path: Path) -> int:
-    """1-based epoch of the last row of a csv whose first column is ``epoch`` (0 if none)."""
+    """1-based epoch of the last row of a csv whose first column is `epoch` (0 if none)."""
     if not path.is_file():
         return 0
     lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -179,14 +172,13 @@ class SAMMultiOrganTrainer:
 
     The image encoder and prompt encoder are frozen; only the mask decoder is optimised
     with AdamW (weight_decay 1e-4), a flat LR by default (cosine annealing when
-    ``flat_lr`` is False). The best checkpoint minimises the configured validation
+    `flat_lr` is False). The best checkpoint minimises the configured validation
     boundary objective (default organ-balanced MSD).
     """
     def __init__(self, config):
         self.cfg = config
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        # Model
         self.model = sam_model_registry["vit_b"](checkpoint=config["sam_checkpoint"]).to(self.device)
         self.model.train()
 
@@ -496,11 +488,11 @@ class SAMMultiOrganTrainer:
         return logits, gt
 
     def run_epoch(self, loader, train: bool, return_evaluator: bool = False):
-        """Run one pass over ``loader`` (train step per slice, or no-grad evaluation).
+        """Run one pass over `loader` (train step per slice, or no-grad evaluation).
 
         Slices with an empty mask, or with no promptable organ, are skipped. Returns
-        ``(mean_loss, mean_dice, summary)`` where ``summary`` is the organ-balanced validation
-        summary (``None`` when training); with ``return_evaluator`` the ``MetricsEvaluator``
+        `(mean_loss, mean_dice, summary)` where `summary` is the organ-balanced validation
+        summary (`None` when training); with `return_evaluator` the `MetricsEvaluator`
         is appended as a fourth element.
         """
         if train:
@@ -582,11 +574,11 @@ class SAMMultiOrganTrainer:
         return (avg_loss, avg_dice, None, None) if return_evaluator else (avg_loss, avg_dice, None)
 
     def save_checkpoint(self, path: Path, val_msd: Optional[float] = None):
-        """Write a ``format_version=2`` epoch-boundary checkpoint to ``path``.
+        """Write a `format_version=2` epoch-boundary checkpoint to `path`.
 
         Stores the mask-decoder weights, optimizer/scheduler state, best tracked
-        ``val_msd``, patience counter, config and all RNG states (including the train
-        loader generator when set) so ``resume_from`` can continue exactly.
+        `val_msd`, patience counter, config and all RNG states (including the train
+        loader generator when set) so `resume_from` can continue exactly.
         """
         rng_bundle = {
             "torch": torch.get_rng_state(),
@@ -621,8 +613,8 @@ class SAMMultiOrganTrainer:
         tmp.replace(path)
 
     def _materialize(self, run_dir: Path, epoch: int, *, improved: bool, val_msd) -> None:
-        """Write the files derived from the committed state of 0-based ``epoch`` (idempotent:
-        the metrics row is appended only when the csv's last epoch is below ``epoch + 1``)."""
+        """Write the files derived from the committed state of 0-based `epoch` (idempotent:
+        the metrics row is appended only when the csv's last epoch is below `epoch + 1`)."""
         if improved:
             self.save_checkpoint(run_dir / "best_checkpoint.pth", val_msd=val_msd)
         csv_path = run_dir / "metrics.csv"
@@ -636,7 +628,7 @@ class SAMMultiOrganTrainer:
         A checkpoint of the fixed trainer carries the committed selection state: the files of
         its epoch are finished and checked against it. A legacy checkpoint (written before the
         epoch's selection update) is one epoch stale; its best value and patience counter are
-        recomputed from ``best_checkpoint.pth``, whose epoch is the last improving one.
+        recomputed from `best_checkpoint.pth`, whose epoch is the last improving one.
         """
         e = self._resume_start_epoch - 1
         self.current_epoch = e
@@ -669,11 +661,11 @@ class SAMMultiOrganTrainer:
         )
 
     def train_loop(self, train_loader, val_loader):
-        """Train for up to ``max_epochs`` with validation-based checkpointing and early stopping.
+        """Train for up to `max_epochs` with validation-based checkpointing and early stopping.
 
-        Each epoch writes ``last_checkpoint.pth``, updates ``best_checkpoint.pth`` when the
-        validation objective improves by more than ``min_delta``, appends a row to
-        ``run_dir/metrics.csv`` and logs to wandb. Stops after ``patience`` epochs without
+        Each epoch writes `last_checkpoint.pth`, updates `best_checkpoint.pth` when the
+        validation objective improves by more than `min_delta`, appends a row to
+        `run_dir/metrics.csv` and logs to wandb. Stops after `patience` epochs without
         improvement. Optionally also computes full train-split boundary metrics.
         """
         run_dir = Path(self.cfg["run_dir"])
@@ -917,7 +909,7 @@ class SAMMultiOrganTrainer:
         return out
 
     def export_test_split_metrics(self, test_loader, output_dir: Optional[Path] = None) -> dict:
-        """Evaluate test split with best checkpoint; optional CSV export under ``output_dir``."""
+        """Evaluate test split with best checkpoint; optional CSV export under `output_dir`."""
         run_dir = Path(self.cfg["run_dir"])
         best_path = run_dir / "best_checkpoint.pth"
         if not best_path.is_file():
@@ -959,14 +951,12 @@ class SAMMultiOrganTrainer:
             json.dump(out, f, indent=2)
         return out
 
-# -----------------------------
 # Main
-# -----------------------------
 def main():
     """CLI entry point: train (or resume) the multi-organ SAM decoder baseline with per-organ box prompts.
 
-    Writes ``config.json``, checkpoints and ``metrics.csv`` under
-    ``<run_root>/<run_name>/``; runs the test evaluation afterwards unless skipped or the
+    Writes `config.json`, checkpoints and `metrics.csv` under
+    `<run_root>/<run_name>/`; runs the test evaluation afterwards unless skipped or the
     dataset has no global test split.
     """
     root = project_root()
@@ -1149,7 +1139,6 @@ def main():
     if resume_arg:
         run_dir.mkdir(parents=True, exist_ok=True)
 
-    # Save config to run directory
     with open(run_dir / "config.json", "w") as f:
         json.dump(config, f, indent=2)
 
@@ -1175,7 +1164,6 @@ def main():
         print(f"{k}: {v}")
     print("="*60 + "\n")
 
-    # Datasets
     emb_kw = {}
     if args.image_embedding_dir:
         emb_kw = {"image_embedding_dir": args.image_embedding_dir, "cache_embedding_packs": False}
@@ -1236,7 +1224,6 @@ def main():
         collate_fn=multi_organ_collate_fn,
     )
 
-    # Train
     trainer = SAMMultiOrganTrainer(config)
     trainer._train_generator_ref = g
     if ckpt_obj is not None:
@@ -1244,7 +1231,6 @@ def main():
     trainer.train_loop(train_loader, val_loader)
     
     if not skip_test_eval and test_loader is not None:
-        # Evaluate on test set
         print("\n" + "="*60)
         print("Evaluating on test set...")
         print("="*60)

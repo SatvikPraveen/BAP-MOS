@@ -1,22 +1,21 @@
-"""
-Patient-level train / val / test split lists for PFUS1 (no cross-validation folds).
+"""Patient-level train / val / test split lists for PFUS1 (no cross-validation folds).
 
 Rules:
-  * Every line is ``Pxxx/frame_yyy`` (PNG+JSON pairs under ``raw_root``).
-  * **All frames from one patient stay in the same split** (no patient leakage).
-  * **~70 / 15 / 15** patient fractions **globally** (largest remainder on ``n_patients``),
-    applied **within each frame-count bin** so train/val/test each include low/mid/high
-    patients (shuffle **within bin** with **seed 42**, then contiguous bin-internal splits).
-  * **Each non-empty frame-count bin must contain at least 3 patients**; otherwise split
+  * Every line is `Pxxx/frame_yyy` (PNG+JSON pairs under `raw_root`).
+  * All frames from one patient stay in the same split (no patient leakage).
+  * **~70 / 15 / 15** patient fractions globally (largest remainder on `n_patients`),
+    applied within each frame-count bin so train/val/test each include low/mid/high
+    patients (shuffle within bin with seed 42, then contiguous bin-internal splits).
+  * Each non-empty frame-count bin must contain at least 3 patients; otherwise split
     generation fails (strict protocol for representativeness across low/mid/high).
 
 Bins (by number of valid frames per patient):
-  * low:  ≤ 110
+  * low:  <= 110
   * mid:  111–170
   * high: > 170
 
-Label-coverage stats in ``split_summary.*`` are computed from **JSON polygons** at
-``min_polygon_area`` (not from exported combined masks).
+Label-coverage stats in `split_summary.*` are computed from JSON polygons at
+`min_polygon_area` (not from exported combined masks).
 """
 
 from __future__ import annotations
@@ -45,7 +44,7 @@ MID_BIN_MAX_FRAMES = 170
 
 
 def frame_count_bin(n_frames: int) -> BinName:
-    """Frame-count bin of a patient: ``low`` (<= 110), ``mid`` (111-170) or ``high`` (> 170)."""
+    """Frame-count bin of a patient: `low` (<= 110), `mid` (111-170) or `high` (> 170)."""
     if n_frames <= LOW_BIN_MAX_FRAMES:
         return "low"
     if n_frames <= MID_BIN_MAX_FRAMES:
@@ -58,7 +57,7 @@ def list_patients(raw_root: Path) -> List[str]:
 
 
 def list_samples_for_patient(patient_dir: Path) -> List[str]:
-    """Sorted ``Pxxx/frame_yyy`` keys for frames that have both a PNG and a JSON file."""
+    """Sorted `Pxxx/frame_yyy` keys for frames that have both a PNG and a JSON file."""
     keys: List[str] = []
     for png in sorted(patient_dir.glob("frame_*.png")):
         stem = png.stem
@@ -77,7 +76,7 @@ def _polygon_area_xy(poly: List[List[float]]) -> float:
 
 
 def json_label_presence(json_path: Path, min_area: float) -> Dict[str, bool]:
-    """Per-frame polygon presence (same rule as ``analyze_pfus1_dataset``)."""
+    """Per-frame polygon presence (same rule as `analyze_pfus1_dataset`)."""
     with open(json_path, encoding="utf-8") as f:
         ann = json.load(f)
     present: Dict[str, bool] = {name: False for name, _ in PFUS1_ALL_LABELS}
@@ -96,9 +95,8 @@ def json_label_presence(json_path: Path, min_area: float) -> Dict[str, bool]:
 
 
 def _split_patient_counts(n_patients: int) -> Tuple[int, int, int]:
-    """
-    train / val / test patient counts targeting **70% / 15% / 15%** using the
-    largest-remainder method (Hamilton), so counts always sum to ``n_patients``.
+    """train / val / test patient counts targeting **70% / 15% / 15%** using the
+    largest-remainder method (Hamilton), so counts always sum to `n_patients`.
     """
     if n_patients < 3:
         raise ValueError(f"Need at least 3 patients; got {n_patients}")
@@ -123,9 +121,8 @@ def _split_patients_per_bin_stratified(
     bins: Dict[BinName, List[str]],
     rng: np.random.RandomState,
 ) -> Tuple[List[str], List[str], List[str]]:
-    """
-    Shuffle within each frame-count bin, then apply the same ~70/15/15 LR rule
-    **inside that bin**. Intended to match the global LR totals; ``write_patient_splits``
+    """Shuffle within each frame-count bin, then apply the same ~70/15/15 LR rule
+    inside that bin. Intended to match the global LR totals; `write_patient_splits`
     validates equality and raises otherwise. Each non-empty bin must have ≥3 patients.
     """
     train_all: List[str] = []
@@ -154,7 +151,7 @@ def _aggregate_label_hits(
     sample_keys: Sequence[str],
     min_area: float,
 ) -> Tuple[DefaultDict[str, int], int]:
-    """Count frames where each label's polygon meets ``min_area``."""
+    """Count frames where each label's polygon meets `min_area`."""
     hits: DefaultDict[str, int] = defaultdict(int)
     n_ok = 0
     for key in sample_keys:
@@ -176,10 +173,10 @@ def write_patient_splits(
     seed: int,
     min_polygon_area: float,
 ) -> Dict[str, Any]:
-    """Build the patient-level 70/15/15 split and write it to ``out_root``.
+    """Build the patient-level 70/15/15 split and write it to `out_root`.
 
-    Writes ``{train,val,test}.txt`` (frame keys), ``{train,val,test}_patients.txt``,
-    ``split_summary.json`` and ``split_summary.txt``, prints the text summary and
+    Writes `{train,val,test}.txt` (frame keys), `{train,val,test}_patients.txt`,
+    `split_summary.json` and `split_summary.txt`, prints the text summary and
     returns the summary dict. Raises if a patient has no valid frames or the
     per-bin allocation does not add up to the global largest-remainder counts.
     """
@@ -209,7 +206,7 @@ def write_patient_splits(
         )
 
     def expand(patient_list: List[str]) -> List[str]:
-        """Frame keys of ``patient_list``, grouped by patient in sorted patient order."""
+        """Frame keys of `patient_list`, grouped by patient in sorted patient order."""
         keys: List[str] = []
         for p in sorted(patient_list):
             keys.extend(patient_to_samples[p])
@@ -354,7 +351,7 @@ def write_patient_splits(
 
 
 def main(argv: List[str] | None = None) -> int:
-    """CLI wrapper around :func:`write_patient_splits`; returns 1 if ``--raw_root`` is missing."""
+    """CLI wrapper around `write_patient_splits`; returns 1 if `--raw_root` is missing."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--raw_root",

@@ -1,5 +1,4 @@
-"""
-Single source of truth for organ definitions (keys, class IDs, evaluator labels, colors).
+"""Single source of truth for organ definitions (keys, class IDs, evaluator labels, colors).
 
 Add a new clinical organ by appending one OrganDefinition to REAL_CLINICAL_ORGANS
 and updating training heads / num_classes if needed.

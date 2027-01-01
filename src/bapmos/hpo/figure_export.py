@@ -23,10 +23,9 @@ def save_matplotlib_figure(
     bbox_inches: str = "tight",
     **kwargs: Any,
 ) -> SavedFigure:
-    """
-    Write the same figure to ``.png`` and ``.pdf`` via matplotlib ``savefig``.
+    """Write the same figure to `.png` and `.pdf` via matplotlib `savefig`.
 
-    *output_path* may end in ``.png`` or ``.pdf``; the sibling extension is derived
+    *output_path* may end in `.png` or `.pdf`; the sibling extension is derived
     automatically.
     """
     path = Path(output_path)

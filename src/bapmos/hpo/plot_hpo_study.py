@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""
-Plot outer-loop study diagnostics: objective convergence and hyperparameter trends.
+"""Plot outer-loop study diagnostics: objective convergence and hyperparameter trends.
 
-Figures go to the suite's report folder (see ``convergence_report.default_report_output_dir``).
-The usual entry point is ``python -m bapmos.hpo.study_runner plot-report``.
+Figures go to the suite's report folder (see `convergence_report.default_report_output_dir`).
+The usual entry point is `python -m bapmos.hpo.study_runner plot-report`.
 
 Usage (repository root)::
 
@@ -120,7 +119,7 @@ def _require_optuna():
 
 
 def datasets_for_suite(hpo_suite: str) -> Tuple[str, ...]:
-    """Datasets plotted for a suite (bladder → ``pfus1``, prostate → ``pooled``)."""
+    """Datasets plotted for a suite (bladder -> `pfus1`, prostate -> `pooled`)."""
     if hpo_suite in PFUS1_HPO_SUITES:
         return PFUS1_DATASETS
     if hpo_suite in PROSTATE_HPO_SUITES:
@@ -169,7 +168,7 @@ def _param_keys_for_suite(hpo_suite: str) -> Tuple[str, ...]:
 def load_completed_trials(hpo_suite: str, dataset: str) -> List[CompletedTrial]:
     """All successful COMPLETE trials (startup catalog + post-startup through saturation).
 
-    Saturation (K, ε) does not filter this list — every successful trial in the
+    Saturation (K, ε) does not filter this list - every successful trial in the
     study is included for plotting.
     """
     optuna = _require_optuna()
@@ -449,7 +448,7 @@ def plot_optimization_history_from_completed(
 ) -> plt.Figure:
     """Best-so-far optimization history using dense completed-trial indices.
 
-    Used when Optuna's ``plot_optimization_history`` fails on sparse parallel
+    Used when Optuna's `plot_optimization_history` fails on sparse parallel
     Slurm trial numbers. Includes every trial in *trials* (startup + post-startup).
     """
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -551,7 +550,7 @@ def plot_optuna_matplotlib_diagnostics(
 
 
 def discover_hpo_suites_with_studies() -> List[str]:
-    """Suite keys whose study folder (``optuna_studies/<studies_subdir>/``) contains a ``.db``."""
+    """Suite keys whose study folder (`optuna_studies/<studies_subdir>/`) contains a `.db`."""
     root = repo_root() / "optuna_studies"
     if not root.is_dir():
         return []
@@ -624,7 +623,7 @@ def plot_suite(
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """CLI: write suite and per-dataset study figures (see :func:`plot_suite`)."""
+    """CLI: write suite and per-dataset study figures (see `plot_suite`)."""
     parser = argparse.ArgumentParser(description="Plot Optuna TPE convergence and parameter trends.")
     parser.add_argument(
         "--hpo-suite",

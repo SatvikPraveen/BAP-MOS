@@ -1,20 +1,20 @@
-"""Stratified test-split inference export for ``bapmos.method`` checkpoints.
+"""Stratified test-split inference export for `bapmos.method` checkpoints.
 
-Decoder outputs are at 256×256; ``export_stratified_test_bundle`` brings them to the
-native GT grid, where every method is scored (``bapmos.metrics.evaluation_grid``).
+Decoder outputs are at 256×256; `export_stratified_test_bundle` brings them to the
+native GT grid, where every method is scored (`bapmos.metrics.evaluation_grid`).
 
-Pooled prostate uses ``site_tests/<site>/test.txt`` (no global ``test.txt``).
-Each site is exported under ``<output_dir>/<site>/``.
+Pooled prostate uses `site_tests/<site>/test.txt` (no global `test.txt`).
+Each site is exported under `<output_dir>/<site>/`.
 
 Prompt-source options (robustness / fully automatic evaluation):
 
-- ``--prompt-noise-px n``: perturb every box edge and point by U{-n..n} px
-  (``prompt_geometry.perturb_slice_prompts``; same offsets for every method).
-- ``--prompt-noise-mode loose``: instead move every box edge outward by U{0..n} px
+- `--prompt-noise-px n`: perturb every box edge and point by U{-n..n} px
+  (`prompt_geometry.perturb_slice_prompts`; same offsets for every method).
+- `--prompt-noise-mode loose`: instead move every box edge outward by U{0..n} px
   (a box drawn larger than the organ; points unchanged).
-- ``--prompt-mask-dir DIR``: build prompts from another model's predicted label maps
-  (``DIR/<stem>_pred_ids.png`` on the native grid, e.g. a U-Net export's
-  ``predictions/multiclass/``) instead of the GT mask. Scoring still uses the GT.
+- `--prompt-mask-dir DIR`: build prompts from another model's predicted label maps
+  (`DIR/<stem>_pred_ids.png` on the native grid, e.g. a U-Net export's
+  `predictions/multiclass/`) instead of the GT mask. Scoring still uses the GT.
 """
 
 from __future__ import annotations
@@ -60,8 +60,8 @@ def run_bapmos_test_export(
 
     Rebuilds the trainer from the run's saved config, loads the checkpoint's decoder and
     bandit state, prompts each organ with its highest-Q arm, and writes the export bundle
-    under ``output_dir`` (one subfolder per site for pooled prostate). Refuses
-    non-primary-seed runs unless ``force_inference_output`` is set.
+    under `output_dir` (one subfolder per site for pooled prostate). Refuses
+    non-primary-seed runs unless `force_inference_output` is set.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent
@@ -205,10 +205,10 @@ def run_bapmos_test_export(
 
 
 def load_prompt_mask(mask_dir: Path, filename: str, shape: tuple) -> np.ndarray:
-    """Predicted label map ``<stem>_pred_ids.png`` used as the prompt source for one slice.
+    """Predicted label map `<stem>_pred_ids.png` used as the prompt source for one slice.
 
-    ``mask_dir`` is either a ``predictions/multiclass`` folder or an export root whose
-    sites hold ``<site>/predictions/multiclass/``. Raises when the file is missing, found
+    `mask_dir` is either a `predictions/multiclass` folder or an export root whose
+    sites hold `<site>/predictions/multiclass/`. Raises when the file is missing, found
     more than once, or its shape differs from the GT grid, so a missing prediction is
     never silently replaced by the GT mask.
     """
@@ -236,7 +236,7 @@ def load_prompt_mask(mask_dir: Path, filename: str, shape: tuple) -> np.ndarray:
 
 
 def main() -> None:
-    """CLI wrapper around :func:`run_bapmos_test_export`."""
+    """CLI wrapper around `run_bapmos_test_export`."""
     p = argparse.ArgumentParser(
         description=(
             "Export bapmos.method test split under inference_output/ "

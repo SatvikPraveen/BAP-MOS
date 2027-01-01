@@ -1,7 +1,7 @@
-# Legacy CE+Dice, fixed-ring, MSD-only protocol — see experiments/prostate/legacy/README.md.
+# Legacy CE+Dice, fixed-ring, MSD-only protocol - see experiments/prostate/legacy/README.md.
 # SAM baseline with box prompts (the "SAM" row of the paper's main table). Reference settings:
 # the trainer takes command-line flags and does not read this file; see docs/RUNNING.md.
-# Prostate — box-only prompt baseline.
+# Prostate - box-only prompt baseline.
 # Train via: python -m bapmos.multiorgan.train_sam_multiorgan_decoder_box
 
 inherits: ../../../configs/prostate/common.yaml

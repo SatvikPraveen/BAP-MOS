@@ -23,7 +23,7 @@ def seed_everything(seed: int, deterministic: bool = False) -> None:
 
 
 def seed_worker(worker_id: int) -> None:
-    """DataLoader ``worker_init_fn``: reseed NumPy/``random`` from the worker's torch seed."""
+    """DataLoader `worker_init_fn`: reseed NumPy/`random` from the worker's torch seed."""
     worker_seed = torch.initial_seed() % 2**32
     np.random.seed(worker_seed)
     random.seed(worker_seed)
@@ -34,8 +34,7 @@ def resize_for_baseline(
     mask_multi: np.ndarray,
     size: int = 256,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    """
-    image_rgb: (H, W, 3) uint8
+    """image_rgb: (H, W, 3) uint8
     mask_multi: (H, W) uint8 class ids
     Returns:
         x: (1, 3, size, size) float32 in [0, 1] (apply ImageNet mean/std on device in trainer)
@@ -74,9 +73,9 @@ def multiclass_ce_dice_loss(
 ) -> torch.Tensor:
     """Regional CE + mean foreground Dice for external baselines.
 
-    Kervadec is **not** used on the external-baseline path (UNet / MedSAM-box /
+    Kervadec is not used on the external-baseline path (UNet / MedSAM-box /
     nnU-Net). Extra keyword args are accepted for call-site compatibility and
-    ignored. Passing ``loss_mode='kervadec'`` raises.
+    ignored. Passing `loss_mode='kervadec'` raises.
     """
     del epoch, max_epochs, kervadec_alpha_start, kervadec_alpha_end
     del kervadec_alpha_schedule, dist_maps
@@ -101,7 +100,7 @@ def ce_dice_regional_loss(
 
 
 def mean_fg_dice_from_logits(logits: torch.Tensor, gt_long: torch.Tensor, num_classes: int) -> float:
-    """Mean argmax Dice over foreground classes ``1..num_classes-1`` for a batch.
+    """Mean argmax Dice over foreground classes `1..num_classes-1` for a batch.
 
     Classes absent from both prediction and ground truth are skipped; returns 0.0
     when every class is absent.
@@ -125,11 +124,10 @@ def external_run_dir(
     *,
     external_baselines_parent: Optional[Union[str, Path]] = None,
 ) -> Path:
-    """
-    ``<parent>/<subpackage>/<run_name>/`` under project root by default.
+    """`<parent>/<subpackage>/<run_name>/` under project root by default.
 
-    Default parent: ``runs/ExternalBaselines``. For PFUS1 layout parity with
-    internal baselines, pass e.g. ``runs/pfus1/ExternalBaselines``.
+    Default parent: `runs/ExternalBaselines`. For PFUS1 layout parity with
+    internal baselines, pass e.g. `runs/pfus1/ExternalBaselines`.
     """
     from bapmos.paths import project_root
 

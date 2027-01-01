@@ -1,5 +1,4 @@
-"""
-Train a multiclass U-Net (``segmentation_models_pytorch``) on ``MultiOrganDataset``.
+"""Train a multiclass U-Net (`segmentation_models_pytorch`) on `MultiOrganDataset`.
 
 Example:
 
@@ -7,15 +6,15 @@ Example:
         --data_root data/prostate/pooled \\
         --encoder resnet34
 
-Checkpoints: ``runs/ExternalBaselines/unet/<run_name>/`` by default, or under
-``--run_root`` (e.g. ``runs/pfus1/ExternalBaselines/unet/``).
+Checkpoints: `runs/ExternalBaselines/unet/<run_name>/` by default, or under
+`--run_root` (e.g. `runs/pfus1/ExternalBaselines/unet/`).
 
-Resume with ``--resume path/to/last_checkpoint.pth`` or ``--resume auto`` (requires
-``--run_name``). Optional ``--max_epochs`` / ``--patience`` override values stored in the
-checkpoint (useful when extending a run that already hit the original ``max_epochs``).
+Resume with `--resume path/to/last_checkpoint.pth` or `--resume auto` (requires
+`--run_name`). Optional `--max_epochs` / `--patience` override values stored in the
+checkpoint (useful when extending a run that already hit the original `max_epochs`).
 
 Optional test figures (same layout as multi-organ SAM baselines): pass
-``--save-test-visualizations`` (and ``--test-viz-*`` to subsample).
+`--save-test-visualizations` (and `--test-viz-*` to subsample).
 """
 
 from __future__ import annotations
@@ -36,12 +35,12 @@ import torch.optim as optim
 import wandb
 from torch.utils.data import DataLoader
 
-from bapmos.baseline_validation_metrics import (
+from bapmos.metrics.baseline_validation_metrics import (
     append_multiclass_validation_slice,
     multiclass_pred_uint8_from_logits,
     organ_balanced_validation_summary,
 )
-from bapmos.checkpoint_selection import (
+from bapmos.metrics.checkpoint_selection import (
     add_checkpoint_objective_cli,
     apply_checkpoint_objective_cli,
     is_better_checkpoint,
@@ -87,7 +86,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 
 
 def apply_unet_training_cli_overrides(
@@ -96,7 +95,7 @@ def apply_unet_training_cli_overrides(
     max_epochs: Optional[int],
     patience: Optional[int],
 ) -> None:
-    """Mutate ``config`` when CLI explicitly sets training length (fresh or resume)."""
+    """Mutate `config` when CLI explicitly sets training length (fresh or resume)."""
     if max_epochs is not None:
         config["max_epochs"] = int(max_epochs)
     if patience is not None:
@@ -104,7 +103,7 @@ def apply_unet_training_cli_overrides(
 
 
 def _ckpt_meta(path: Path) -> Optional[dict]:
-    """Last completed ``epoch`` index and ``best_val_msd`` of a checkpoint file (CPU, no model), or None."""
+    """Last completed `epoch` index and `best_val_msd` of a checkpoint file (CPU, no model), or None."""
     if not path.is_file():
         return None
     try:
@@ -115,7 +114,7 @@ def _ckpt_meta(path: Path) -> Optional[dict]:
 
 
 def _last_csv_epoch(path: Path) -> int:
-    """1-based epoch of the last row of a csv whose first column is ``epoch`` (0 if none)."""
+    """1-based epoch of the last row of a csv whose first column is `epoch` (0 if none)."""
     if not path.is_file():
         return 0
     lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -125,9 +124,9 @@ def _last_csv_epoch(path: Path) -> int:
 
 
 class UNetMultiOrganTrainer:
-    """Multiclass ``smp.Unet`` (ImageNet encoder) trainer on 256x256 resized slices.
+    """Multiclass `smp.Unet` (ImageNet encoder) trainer on 256x256 resized slices.
 
-    Adam at a flat LR (cosine annealing if ``flat_lr`` is false), regional CE+Dice loss,
+    Adam at a flat LR (cosine annealing if `flat_lr` is false), regional CE+Dice loss,
     gradient clipping at 1.0, and best-checkpoint selection / early stopping on the
     configured validation MSD objective. Boundary metrics are computed on native-resolution
     masks.
@@ -175,7 +174,7 @@ class UNetMultiOrganTrainer:
         force_external_baseline_ce_dice_loss(self.cfg)
 
     def _forward_one(self, image_rgb, mask_multi, filename, is_train: bool):
-        """Same interface as ``SAMMultiOrganTrainer._forward_one`` for shared test viz."""
+        """Same interface as `SAMMultiOrganTrainer._forward_one` for shared test viz."""
         del filename
         if mask_multi.max() == 0:
             return None
@@ -240,10 +239,10 @@ class UNetMultiOrganTrainer:
         return (summary if summary is not None else {}), evaluator
 
     def run_epoch(self, loader, train: bool):
-        """One pass over ``loader``; slices with empty masks are skipped.
+        """One pass over `loader`; slices with empty masks are skipped.
 
-        Returns ``(avg_loss, avg_fg_dice, val_summary, val_evaluator)``; the last two are
-        ``None`` for training passes.
+        Returns `(avg_loss, avg_fg_dice, val_summary, val_evaluator)`; the last two are
+        `None` for training passes.
         """
         if train:
             self.model.train()
@@ -338,7 +337,7 @@ class UNetMultiOrganTrainer:
         return avg_loss, avg_dice, None, None
 
     def save_checkpoint(self, path: Path, val_msd: Optional[float] = None) -> None:
-        """Atomically write model/optimizer/scheduler state, best MSD and patience counter to ``path``."""
+        """Atomically write model/optimizer/scheduler state, best MSD and patience counter to `path`."""
         ckpt = {
             "format_version": 1,
             "epoch": self.current_epoch,
@@ -360,7 +359,7 @@ class UNetMultiOrganTrainer:
         tmp.replace(path)
 
     def apply_checkpoint(self, ckpt: dict) -> int:
-        """Restore trainable state. Returns 0-based **next** epoch index to run."""
+        """Restore trainable state. Returns 0-based next epoch index to run."""
         fv = ckpt.get("format_version")
         if fv is not None and int(fv) != 1:
             raise ValueError(
@@ -397,8 +396,8 @@ class UNetMultiOrganTrainer:
         return start
 
     def _materialize(self, run_dir: Path, epoch: int, *, improved: bool, val_msd) -> None:
-        """Write the files derived from the committed state of 0-based ``epoch`` (idempotent:
-        the metrics row is appended only when the csv's last epoch is below ``epoch + 1``)."""
+        """Write the files derived from the committed state of 0-based `epoch` (idempotent:
+        the metrics row is appended only when the csv's last epoch is below `epoch + 1`)."""
         if improved:
             self.save_checkpoint(run_dir / "best_checkpoint.pth", val_msd=val_msd)
         csv_path = run_dir / "metrics.csv"
@@ -412,7 +411,7 @@ class UNetMultiOrganTrainer:
         A checkpoint of the fixed trainer carries the committed selection state: the files of
         its epoch are finished and checked against it. A legacy checkpoint (written before the
         epoch's selection update) is one epoch stale; its best value and patience counter are
-        recomputed from ``best_checkpoint.pth``, whose epoch is the last improving one.
+        recomputed from `best_checkpoint.pth`, whose epoch is the last improving one.
         """
         e = start_epoch - 1
         self.current_epoch = e
@@ -445,11 +444,11 @@ class UNetMultiOrganTrainer:
         )
 
     def train_loop(self, train_loader, val_loader, *, start_epoch: int = 0) -> None:
-        """Train from ``start_epoch`` to ``max_epochs`` with early stopping.
+        """Train from `start_epoch` to `max_epochs` with early stopping.
 
-        Each epoch decides its selection state, commits it in ``last_checkpoint.pth``, then
-        updates ``best_checkpoint.pth`` when the validation objective improved by at least
-        ``min_delta``, appends a row to ``metrics.csv`` and logs to W&B.
+        Each epoch decides its selection state, commits it in `last_checkpoint.pth`, then
+        updates `best_checkpoint.pth` when the validation objective improved by at least
+        `min_delta`, appends a row to `metrics.csv` and logs to W&B.
         """
         run_dir = Path(self.cfg["run_dir"])
         run_dir.mkdir(parents=True, exist_ok=True)
@@ -593,7 +592,7 @@ class UNetMultiOrganTrainer:
                 break
 
     def export_test_split_metrics(self, test_loader, output_dir: Optional[Path] = None) -> dict:
-        """Run test split, optional CSV export under ``output_dir`` (e.g. ``output/pfus1/.../test``)."""
+        """Run test split, optional CSV export under `output_dir` (e.g. `output/pfus1/.../test`)."""
         run_dir = Path(self.cfg["run_dir"])
         best_path = run_dir / "best_checkpoint.pth"
         if not best_path.is_file():
@@ -734,9 +733,9 @@ def init_unet_wandb(
 def main() -> None:
     """Train (or resume / test-only evaluate) the multiclass U-Net external baseline.
 
-    Writes ``config.json``, checkpoints and ``metrics.csv`` under
-    ``<run_root>/unet/<run_name>/``; after training, exports test metrics for
-    ``best_checkpoint.pth`` unless the dataset has only per-site test splits.
+    Writes `config.json`, checkpoints and `metrics.csv` under
+    `<run_root>/unet/<run_name>/`; after training, exports test metrics for
+    `best_checkpoint.pth` unless the dataset has only per-site test splits.
     """
     p = argparse.ArgumentParser(description="SMP U-Net multiclass baseline")
     p.add_argument("--data_root", type=str, default=None)
@@ -965,7 +964,7 @@ def main() -> None:
     from bapmos.paths import should_skip_in_train_global_test
 
     # Pooled / missing global test.txt: never build MultiOrganDataset(split="test").
-    # --test-only still needs a loader → use site-aware build_test_dataloader.
+    # --test-only still needs a loader -> use site-aware build_test_dataloader.
     auto_skip = should_skip_in_train_global_test(
         config["data_root"],
         config["splits_subdir"],

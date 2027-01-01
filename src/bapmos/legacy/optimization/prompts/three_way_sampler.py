@@ -1,16 +1,4 @@
-"""
-Phase 2: Three-way Prompt Sampler (Box + Point + Both)
-
-Categorical sampling with three modes:
-- Box-only: Only box prompts
-- Point-only: Only point prompts  
-- Both: Box AND point prompts simultaneously
-
-Weights control relative frequency of each mode.
-
-Example: box_weight=1, point_weight=1, both_weight=1
-    → 33.3% box-only, 33.3% point-only, 33.3% both
-"""
+"""Fixed-ratio box / point / both prompts."""
 
 import hashlib
 import numpy as np
@@ -18,52 +6,31 @@ from typing import Dict
 
 
 class ThreeWaySampler:
-    """
-    Samples prompt mode (box, point, or both) for each training sample.
-    
-    Args:
-        box_weight (float): Relative weight for box-only prompts
-        point_weight (float): Relative weight for point-only prompts
-        both_weight (float): Relative weight for both prompts simultaneously
-        seed (int): Random seed for reproducibility
-    """
+    """Pick box, point or both for each training sample, in proportion to the three weights."""
     
     def __init__(self, box_weight: float, point_weight: float, both_weight: float, seed: int = 0):
-        # Validate weights
         assert box_weight > 0, "box_weight must be positive"
         assert point_weight > 0, "point_weight must be positive"
         assert both_weight > 0, "both_weight must be positive"
         
-        # Normalize weights to probabilities
         total = box_weight + point_weight + both_weight
         self.box_prob = box_weight / total
         self.point_prob = point_weight / total
         self.both_prob = both_weight / total
         
-        # Store original weights for logging
         self.box_weight = box_weight
         self.point_weight = point_weight
         self.both_weight = both_weight
         self.seed = seed
         
-        # Create RNG for deterministic sampling
         self.rng = np.random.default_rng(seed)
         
-        # Statistics tracking
         self.counts = {"box": 0, "point": 0, "both": 0}
         self.total_samples = 0
     
     def sample_prompt_mode(self, sample_id: str, epoch: int = 0) -> str:
-        """
-        Sample prompt mode for a given sample.
-        
-        Args:
-            sample_id (str): Unique identifier for the sample (e.g., filename)
-            epoch (int): Current epoch (for deterministic epoch-specific randomness)
-        
-        Returns:
-            str: One of "box", "point", or "both"
-        """
+        """"box", "point" or "both" for one sample.
+        The draw depends only on (sample_id, epoch, seed), not on call order."""
         # The draw depends only on (sample_id, epoch, seed), not on call order or
         # worker; self.rng is not consumed here.
         # Create deterministic seed based on sample_id and epoch
@@ -72,7 +39,6 @@ class ThreeWaySampler:
         hash_val = int(hashlib.md5(seed_str.encode()).hexdigest()[:8], 16)
         local_rng = np.random.default_rng(hash_val)
         
-        # Sample prompt mode using categorical distribution
         rand_val = local_rng.random()
         
         if rand_val < self.box_prob:
@@ -82,27 +48,13 @@ class ThreeWaySampler:
         else:
             mode = "both"
         
-        # Update statistics
         self.counts[mode] += 1
         self.total_samples += 1
         
         return mode
     
     def get_statistics(self) -> Dict[str, float]:
-        """
-        Get statistics about prompt sampling.
-        
-        Returns:
-            dict: {
-                "box_count": int,
-                "point_count": int,
-                "both_count": int,
-                "total": int,
-                "box_ratio_actual": float,
-                "point_ratio_actual": float,
-                "both_ratio_actual": float
-            }
-        """
+        """Counts and actual ratios so far."""
         if self.total_samples == 0:
             return {
                 "box_count": 0,
@@ -125,7 +77,6 @@ class ThreeWaySampler:
         }
     
     def reset_statistics(self):
-        """Reset statistics counters."""
         self.counts = {"box": 0, "point": 0, "both": 0}
         self.total_samples = 0
     

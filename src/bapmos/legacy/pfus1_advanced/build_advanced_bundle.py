@@ -1,14 +1,13 @@
-"""
-Build ``data/bladder/pfus1_advanced`` from raw PFUS1 + existing pfus1 masks.
+"""Build `data/bladder/pfus1_advanced` from raw PFUS1 + existing pfus1 masks.
 
-Does **not** modify ``data/bladder/pfus1``.
+Does not modify `data/bladder/pfus1`.
 
 Outputs:
-  - ``images/Pxxx/frame_yyy.png`` — letterboxed grayscale ultrasound
-  - ``masks/combined_masks/Pxxx_frame_yyy_combined_mask.png`` — warped labels
-  - ``splits_patient_70_15_15_seed42/`` — copied from pfus1 (same patient protocol)
-  - ``preprocess_manifest.jsonl`` — per-frame crop/letterbox metadata
-  - ``reports/preprocess_stats.json`` — size / crop summary
+  - `images/Pxxx/frame_yyy.png` - letterboxed grayscale ultrasound
+  - `masks/combined_masks/Pxxx_frame_yyy_combined_mask.png` - warped labels
+  - `splits_patient_70_15_15_seed42/` - copied from pfus1 (same patient protocol)
+  - `preprocess_manifest.jsonl` - per-frame crop/letterbox metadata
+  - `reports/preprocess_stats.json` - size / crop summary
 """
 
 from __future__ import annotations
@@ -28,7 +27,7 @@ from bapmos.paths import (
     pfus1_image_root,
     project_root,
 )
-from bapmos.pfus1.dataset_pfus1 import parse_sample_line
+from bapmos.preprocess.bladder.dataset import parse_sample_line
 from bapmos.legacy.pfus1_advanced.ultrasound_preprocess import (
     preprocess_ultrasound_frame,
     warp_mask_with_params,
@@ -63,12 +62,12 @@ def build_bundle(
     overwrite: bool,
     max_frames: int | None,
 ) -> Dict[str, Any]:
-    """Crop/letterbox every raw frame and warp its mask onto the same canvas, writing the bundle under ``out_root``.
+    """Crop/letterbox every raw frame and warp its mask onto the same canvas, writing the bundle under `out_root`.
 
-    Frames whose outputs already exist are skipped unless ``overwrite``; the
-    rewritten ``preprocess_manifest.jsonl`` lists only frames processed in this
+    Frames whose outputs already exist are skipped unless `overwrite`; the
+    rewritten `preprocess_manifest.jsonl` lists only frames processed in this
     call. Also replaces the copied split folder and writes
-    ``reports/preprocess_stats.json``. Returns the stats dict.
+    `reports/preprocess_stats.json`. Returns the stats dict.
     """
     images_out = out_root / "images"
     masks_out = out_root / "masks" / "combined_masks"
@@ -156,7 +155,7 @@ def build_bundle(
 
 
 def main(argv: List[str] | None = None) -> int:
-    """CLI wrapper around :func:`build_bundle`; returns 1 if raw images, masks or splits are missing."""
+    """CLI wrapper around `build_bundle`; returns 1 if raw images, masks or splits are missing."""
     parser = argparse.ArgumentParser(description="Build data/bladder/pfus1_advanced bundle.")
     parser.add_argument(
         "--out_root",

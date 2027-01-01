@@ -1,4 +1,4 @@
-"""Stratified test-split export bundle under ``inference_output/``."""
+"""Stratified test-split export bundle under `inference_output/`."""
 
 from bapmos.inference_output.export_bundle import export_stratified_test_bundle
 from bapmos.inference_output.pfus1_defaults import export_viz_kwargs_for_data_root

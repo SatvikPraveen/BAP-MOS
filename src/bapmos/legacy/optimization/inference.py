@@ -1,5 +1,4 @@
-"""
-Shared Inference Script for Optimization Experiments
+"""Shared Inference Script for Optimization Experiments
 
 Evaluates trained models on test set using boundary-aware metrics.
 Generates:
@@ -7,7 +6,7 @@ Generates:
 - summary_metrics.csv
 - failure_analysis.csv
 - Prediction masks (--save_predictions)
-- Optional PNG+PDF panels + ``visualization_index.csv`` (--save_visualizations)
+- Optional PNG+PDF panels + `visualization_index.csv` (--save_visualizations)
 """
 
 import argparse
@@ -17,7 +16,6 @@ from typing import Dict, Optional
 
 import yaml
 
-# Path setup not needed - using package-relative imports
 
 import numpy as np
 import math
@@ -46,7 +44,7 @@ from bapmos.paths import (
     simulation_cleaned_dataset_dir,
     write_method_evaluation_meta,
 )
-from bapmos.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 
 from bapmos.evaluation.test_panels import (
     distance_unit_short,
@@ -87,9 +85,8 @@ def jitter_box(box, noise_pixels, rng):
 
 
 class OptimizationInference:
-    """
-    Inference engine for optimization experiments.
-    
+    """Inference engine for optimization experiments.
+
     Args:
         checkpoint_path (Path): Path to best_checkpoint.pth
         device (str): Device to run inference on
@@ -105,7 +102,6 @@ class OptimizationInference:
     ):
         self.device = torch.device(device if torch.cuda.is_available() else "cpu")
         
-        # Load checkpoint
         print(f"Loading checkpoint: {checkpoint_path}")
         try:
             ckpt = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
@@ -150,7 +146,6 @@ class OptimizationInference:
         self.num_classes = self._taxonomy.num_classes
         self._multiclass_eval_mapping = dict(self._taxonomy.multiclass_eval_mapping)
         
-        # Load model
         sam_checkpoint = self.config.get("sam_checkpoint", "models/sam_base/sam_vit_b_01ec64.pth")
         ckpt_path = resolve_model_checkpoint(sam_checkpoint)
         if not ckpt_path.is_file():
@@ -215,7 +210,7 @@ class OptimizationInference:
             print(f"Inference mode: {self.inference_mode}")
 
     def apply_prompt_config(self, prompt_config_path: Path) -> None:
-        """Merge ``common:`` from a training YAML into checkpoint config (infer-only geometry)."""
+        """Merge `common:` from a training YAML into checkpoint config (infer-only geometry)."""
         path = resolve_under_project(str(prompt_config_path))
         if not path.is_file():
             raise FileNotFoundError(f"Prompt config not found: {prompt_config_path}")
@@ -453,7 +448,7 @@ class OptimizationInference:
         return pred_resized.astype(np.uint8)
 
     def predict_one(self, image_rgb, mask_multi, filename):
-        """Predict segmentation for one sample with robust fallback logic."""
+        """Predict one sample. Falls back to the other prompt type when one cannot be built."""
         from bapmos.multiorgan.dataset_multi_organ import has_any_organ
         
         # Guard: Check if any organ present
@@ -462,7 +457,6 @@ class OptimizationInference:
         
         x, original_size = self._prepare_image(image_rgb)
         
-        # Image encoder
         with torch.no_grad():
             img_emb = self.model.image_encoder(x)
 
@@ -505,10 +499,8 @@ class OptimizationInference:
                 use_points = True
                 use_boxes = False
             elif point_result is None or box_result is None:
-                # Both failed
                 return None
             else:
-                # Both succeeded
                 prompt_result = (point_result, box_result)
                 use_points = True
                 use_boxes = True
@@ -519,7 +511,6 @@ class OptimizationInference:
         if prompt_result is None:
             return None
         
-        # Process each organ
         organ_masks = []
         
         if self.inference_mode == "both":
@@ -610,13 +601,11 @@ class OptimizationInference:
             class_id = self._organ_to_class[organ_name]
             logits[0, class_id, :, :] = organ_masks_stacked[idx, :, :]
         
-        # Background channel
         organ_probs = torch.sigmoid(logits[:, 1:, :, :])
         organ_union_prob = organ_probs.max(dim=1, keepdim=True)[0]
         background_prob = 1.0 - organ_union_prob
         logits[:, 0:1, :, :] = torch.logit(background_prob, eps=1e-7)
         
-        # Get final prediction
         pred_classes = torch.argmax(torch.softmax(logits, dim=1), dim=1).cpu().numpy()[0]
         
         # Resize to original size: label map argmaxed at 256x256, nearest-neighbour upsampled
@@ -854,7 +843,7 @@ def main():
     """CLI entry point: evaluate one optimization checkpoint on the test split.
 
     Writes evaluation metadata plus the CSVs (and optional masks/panels) listed
-    in the module docstring to ``--output_dir`` or the default method output folder.
+    in the module docstring to `--output_dir` or the default method output folder.
     """
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=str, required=True, help="Path to best_checkpoint.pth")
@@ -994,7 +983,7 @@ def main():
 
     splits_subdir = args.splits_subdir
     if splits_subdir == "splits_stratified":
-        from bapmos.training_taxonomy import default_splits_subdir
+        from bapmos.train.training_taxonomy import default_splits_subdir
 
         splits_subdir = default_splits_subdir(data_root)
 

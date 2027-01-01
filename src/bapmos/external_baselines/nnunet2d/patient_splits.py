@@ -1,8 +1,8 @@
 """Patient-level train/val splits for nnU-Net (BAP-MOS / U-Net parity).
 
-nnU-Net reads ``splits_final.json`` under the preprocessed dataset folder. By default it
-builds a random 5-fold CV. This module writes a single fold from ``case_mapping.json`` +
-``data/.../splits_*`` (or explicit ``train``/``val`` sections in the mapping).
+nnU-Net reads `splits_final.json` under the preprocessed dataset folder. By default it
+builds a random 5-fold CV. This module writes a single fold from `case_mapping.json` +
+`data/.../splits_*` (or explicit `train`/`val` sections in the mapping).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from bapmos.external_baselines.nnunet2d.export_nnunet_dataset import dataset_fol
 
 
 def read_split_sample_keys(data_root: Path, splits_subdir: str, split: str) -> List[str]:
-    """Ordered sample keys from ``{data_root}/{splits_subdir}/{split}.txt``."""
+    """Ordered sample keys from `{data_root}/{splits_subdir}/{split}.txt`."""
     fp = Path(data_root) / splits_subdir / f"{split}.txt"
     if not fp.is_file():
         raise FileNotFoundError(f"Missing split file: {fp}")
@@ -33,7 +33,7 @@ def partition_case_ids_from_mapping(
     *,
     data_root: Path | None = None,
 ) -> Tuple[List[str], List[str]]:
-    """Return (train_case_ids, val_case_ids) in nnU-Net ``case*****`` form."""
+    """Return (train_case_ids, val_case_ids) in nnU-Net `case*****` form."""
     train_entries = list(mapping_doc.get("train") or [])
     val_entries = list(mapping_doc.get("val") or [])
 
@@ -88,7 +88,7 @@ def build_patient_splits_final(
     data_root: Path | None = None,
     num_folds: int = 1,
 ) -> List[Dict[str, List[str]]]:
-    """nnU-Net ``splits_final.json`` payload (one patient-level fold, replicated if needed)."""
+    """nnU-Net `splits_final.json` payload (one patient-level fold, replicated if needed)."""
     tr_ids, val_ids = partition_case_ids_from_mapping(mapping_doc, data_root=data_root)
     fold = {"train": tr_ids, "val": val_ids}
     n = max(1, int(num_folds))
@@ -99,7 +99,7 @@ def write_splits_final(
     preprocessed_dataset_folder_base: Path,
     splits: Sequence[Dict[str, List[str]]],
 ) -> Path:
-    """Write ``splits_final.json`` next to ``nnUNetPlans_2d``.
+    """Write `splits_final.json` next to `nnUNetPlans_2d`.
 
     Leaves an identical existing file untouched and otherwise replaces it atomically, so
     replicate runs sharing one preprocessed folder never read a partly written file.
@@ -124,9 +124,9 @@ def resolve_case_mapping_path(
     dataset_id: int,
     dataset_name: str,
 ) -> Path | None:
-    """Locate ``case_mapping.json``: ``BAPMOS_NNUNET_CASE_MAPPING`` if set, else under ``$nnUNet_raw``.
+    """Locate `case_mapping.json`: `BAPMOS_NNUNET_CASE_MAPPING` if set, else under `$nnUNet_raw`.
 
-    Returns ``None`` when the file does not exist.
+    Returns `None` when the file does not exist.
     """
     env = os.environ.get("BAPMOS_NNUNET_CASE_MAPPING", "").strip()
     if env:
@@ -148,7 +148,7 @@ def ensure_patient_splits_final(
     data_root: Path | None = None,
     backfill_mapping: bool = True,
 ) -> Path:
-    """Install patient-level ``splits_final.json`` (overwrites nnU-Net default 5-fold CV)."""
+    """Install patient-level `splits_final.json` (overwrites nnU-Net default 5-fold CV)."""
     with open(case_mapping_path, encoding="utf-8") as f:
         mapping_doc = json.load(f)
 
@@ -175,7 +175,7 @@ def backfill_case_mapping_train_val(
     *,
     data_root: Path | None = None,
 ) -> Tuple[int, int]:
-    """Add ``train``/``val`` sections to an existing export (no image re-copy)."""
+    """Add `train`/`val` sections to an existing export (no image re-copy)."""
     with open(case_mapping_path, encoding="utf-8") as f:
         doc = json.load(f)
     if doc.get("train") and doc.get("val"):

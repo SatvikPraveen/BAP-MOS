@@ -1,7 +1,6 @@
-# Experiment ladder
+# Experiments
 
-Experiment definitions live under `experiments/<corpus>/`. Every reported method is trained with
-three seeds (42, 43, 44). Commands: [`RUNNING.md`](RUNNING.md).
+What each folder under `experiments/` is for. Commands are in [`RUNNING.md`](RUNNING.md).
 
 ## Prostate (`experiments/prostate/`)
 
@@ -30,6 +29,7 @@ The `legacy/` experiments use an earlier protocol (CE + Dice loss, negated-MSD r
 | `baselines/{unet,nnunet,sam_box,medsam}/` | Baselines | Additional experiments, not reported in the paper |
 | `legacy/box/`, `legacy/point/` | Box-only (also the `sam_box` baseline) and point-only prompts | Additional experiments, not reported in the paper |
 
+The FPN row of the PFUS1 table is quoted from García et al. (2024) and is not reproduced here.
 Bladder has no search-strategy comparison and no policy experiments.
 
 Protocol details and the two loops: [`INNER_OUTER_LOOP.md`](INNER_OUTER_LOOP.md). Search

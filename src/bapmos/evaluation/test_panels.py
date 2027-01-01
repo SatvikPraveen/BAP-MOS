@@ -1,9 +1,8 @@
-"""
-Multiclass test-split figure panels (taxonomy-aware).
+"""Multiclass test-split figure panels (taxonomy-aware).
 
-PNG previews and publication PDFs are separate ``matplotlib.figure.Figure.savefig``
-calls from the same in-memory figure (numpy RGB arrays via ``ax.imshow``).
-PDFs are **never** produced by reading or embedding an on-disk PNG.
+PNG previews and publication PDFs are separate `matplotlib.figure.Figure.savefig`
+calls from the same in-memory figure (numpy RGB arrays via `ax.imshow`).
+PDFs are never produced by reading or embedding an on-disk PNG.
 """
 
 from __future__ import annotations
@@ -29,12 +28,12 @@ def distance_unit_short(taxonomy_name: str) -> str:
 
 
 def _matplotlib_save_panel_png(fig: Any, path: Path, *, pad_inches: float) -> None:
-    """PNG via matplotlib at ``PNG_PANEL_DPI`` (= 350)."""
+    """PNG via matplotlib at `PNG_PANEL_DPI` (= 350)."""
     fig.savefig(str(path), dpi=PNG_PANEL_DPI, bbox_inches="tight", pad_inches=pad_inches)
 
 
 def _matplotlib_save_panel_pdf(fig: Any, path: Path, *, pad_inches: float, dpi: int) -> None:
-    """PDF via matplotlib ``savefig(..., format='pdf')`` — not from PNG."""
+    """PDF via matplotlib `savefig(..., format='pdf')` - not from PNG."""
     fig.savefig(
         str(path),
         dpi=int(dpi),
@@ -48,7 +47,7 @@ def multiclass_mask_to_bgr(
     mask: np.ndarray,
     organ_definitions: Sequence[OrganDefinition],
 ) -> np.ndarray:
-    """Render class-index mask (0=background) as a BGR image for ``cv2.imwrite``."""
+    """Render class-index mask (0=background) as a BGR image for `cv2.imwrite`."""
     m = np.asarray(mask)
     out = np.zeros((*m.shape[:2], 3), dtype=np.uint8)
     for o in organ_definitions:
@@ -107,9 +106,9 @@ def difference_blend_rgb(
 ) -> np.ndarray:
     """Legacy ultrasound-underlay TP/FP/FN blend (RGB).
 
-    **Prefer** :func:`bapmos.evaluation.difference_v1.build_difference_v1_rgb` /
-    :func:`save_difference_v1_panel` for public inference_output exports.
-    Kept for historical ``legacy.optimization.inference`` callers.
+    Prefer `bapmos.evaluation.difference_v1.build_difference_v1_rgb` /
+    `save_difference_v1_panel` for public inference_output exports.
+    Kept for historical `legacy.optimization.inference` callers.
     """
     img = _ensure_rgb_u8(image_rgb).astype(np.float32)
     gt = np.asarray(gt_mask)
@@ -151,13 +150,12 @@ def save_pred_gt_difference_map(
     save_png: bool = True,
     pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
 ) -> tuple[Path, Optional[Path]]:
-    """
-    Legacy ultrasound-underlay difference panel.
+    """Legacy ultrasound-underlay difference panel.
 
-    **Public exports use** :func:`bapmos.evaluation.difference_v1.save_difference_v1_panel`.
-    This helper remains for ``legacy.optimization.inference`` only.
+    Public exports use `bapmos.evaluation.difference_v1.save_difference_v1_panel`.
+    This helper remains for `legacy.optimization.inference` only.
 
-    Writes ``difference/{stem}_diff.png`` and/or ``{stem}_diff.pdf`` at ``pdf_dpi``.
+    Writes `difference/{stem}_diff.png` and/or `{stem}_diff.pdf` at `pdf_dpi`.
     """
     import matplotlib
 
@@ -219,10 +217,9 @@ def save_overlay_pred_pair_png_pdf(
     save_png: bool = True,
     pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
 ) -> tuple[Path, Optional[Path]]:
-    """
-    Side-by-side figure: left = ultrasound + prediction overlay, right = colored mask.
+    """Side-by-side figure: left = ultrasound + prediction overlay, right = colored mask.
 
-    PNG preview and PDF are separate matplotlib ``savefig`` calls (PDF at ``pdf_dpi``).
+    PNG preview and PDF are separate matplotlib `savefig` calls (PDF at `pdf_dpi`).
     """
     import matplotlib
 
@@ -277,10 +274,9 @@ def save_multiclass_test_panel_png_pdf(
     taxonomy_name: str,
     pdf_dpi: int = INFERENCE_PANEL_PDF_DPI,
 ) -> tuple[Path, Path]:
-    """
-    Save ``{sample_stem}_panel.png`` and ``{sample_stem}_panel.pdf`` under output_dir.
+    """Save `{sample_stem}_panel.png` and `{sample_stem}_panel.pdf` under output_dir.
 
-    PDF is matplotlib-native at ``pdf_dpi`` (default 1000), not converted from PNG.
+    PDF is matplotlib-native at `pdf_dpi` (default 1000), not converted from PNG.
     """
     import matplotlib
 

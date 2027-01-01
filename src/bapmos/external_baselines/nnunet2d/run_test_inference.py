@@ -1,8 +1,8 @@
 """Re-export nnU-Net test predictions into the inference_output bundle (metrics + viz).
 
-Pooled prostate: one folder per ``site_tests/<site>/`` under ``output_dir`` (same
-layout as other methods). Pass ``--splits-subdir site_tests/<site>`` to export a
-single site after a per-site ``nnUNetv2_predict``.
+Pooled prostate: one folder per `site_tests/<site>/` under `output_dir` (same
+layout as other methods). Pass `--splits-subdir site_tests/<site>` to export a
+single site after a per-site `nnUNetv2_predict`.
 """
 
 from __future__ import annotations
@@ -50,11 +50,11 @@ def run_nnunet_test_export(
     experiment_seed: Optional[int] = None,
     run_name: Optional[str] = None,
 ) -> None:
-    """Package existing ``nnUNetv2_predict`` PNGs into the stratified ``inference_output`` layout.
+    """Package existing `nnUNetv2_predict` PNGs into the stratified `inference_output` layout.
 
-    No model is run: each test filename is mapped to its nnU-Net ``case_id`` via
-    ``case_mapping.json`` and the matching prediction PNG is read and scored against the
-    bundle's ground truth. Metrics and first-N panels are written under ``output_dir``.
+    No model is run: each test filename is mapped to its nnU-Net `case_id` via
+    `case_mapping.json` and the matching prediction PNG is read and scored against the
+    bundle's ground truth. Metrics and first-N panels are written under `output_dir`.
     """
     data_root = Path(resolve_under_project(data_root))
     predictions_dir = Path(resolve_under_project(predictions_dir))
@@ -119,7 +119,7 @@ def run_nnunet_test_export(
 
 
 def main() -> None:
-    """CLI entry point for :func:`run_nnunet_test_export`."""
+    """CLI entry point for `run_nnunet_test_export`."""
     p = argparse.ArgumentParser(
         description=(
             "Export nnU-Net test split to inference_output/ "

@@ -1,7 +1,6 @@
-"""
-Shared validation metrics for baseline SAM trainers (multi-organ / single-organ).
+"""Shared validation metrics for baseline SAM trainers (multi-organ / single-organ).
 
-Checkpoint selection and early stopping use **organ-balanced validation MSD**
+Checkpoint selection and early stopping use organ-balanced validation MSD
 (mean of per-organ MSD means), matching the optimization trainer philosophy.
 """
 
@@ -17,8 +16,7 @@ from bapmos.metrics.evaluation_grid import to_reference_grid
 
 
 def organ_balanced_validation_summary(evaluator: MetricsEvaluator) -> Dict[str, Optional[float]]:
-    """
-    Organ-balanced means: for each evaluator organ, take ``aggregate_metrics(organ)``
+    """Organ-balanced means: for each evaluator organ, take `aggregate_metrics(organ)`
     MSD/HD95 (slice-aggregated within that organ), then average those organ-level means
     with equal weight. Dice uses the same organ-balanced average of per-organ dice means.
     """
@@ -49,14 +47,14 @@ def organ_balanced_validation_summary(evaluator: MetricsEvaluator) -> Dict[str, 
 
 
 def multiclass_pred_uint8_from_logits(logits: torch.Tensor) -> np.ndarray:
-    """Argmax over class dimension → (H, W) uint8 numpy."""
+    """Argmax over class dimension -> (H, W) uint8 numpy."""
     probs = torch.softmax(logits, dim=1)
     pred = torch.argmax(probs, dim=1).squeeze(0).detach().cpu().numpy().astype(np.uint8)
     return pred
 
 
 def gt_uint8_from_tensor(gt_multi: torch.Tensor) -> np.ndarray:
-    """(1,1,H,W) float tensor → (H,W) uint8."""
+    """(1,1,H,W) float tensor -> (H,W) uint8."""
     return gt_multi.squeeze().detach().cpu().numpy().astype(np.uint8)
 
 
@@ -69,10 +67,10 @@ def append_multiclass_validation_slice(
     class_mapping: Dict[int, str],
     slice_idx: int = 0,
 ) -> None:
-    """Score one slice; ``gt_classes`` is the reference on its native grid.
+    """Score one slice; `gt_classes` is the reference on its native grid.
 
-    ``pred_classes`` may be on a coarser model grid; it is nearest-neighbour
-    upsampled to the reference grid (:mod:`bapmos.metrics.evaluation_grid`).
+    `pred_classes` may be on a coarser model grid; it is nearest-neighbour
+    upsampled to the reference grid (`bapmos.metrics.evaluation_grid`).
     """
     gt_u8 = np.asarray(gt_classes).astype(np.uint8)
     evaluator.evaluate_multiclass_slice(
@@ -95,8 +93,8 @@ def append_single_organ_validation_slice(
 ) -> None:
     """Binary slice: argmax on two-class logits, compare to the native GT mask.
 
-    ``gt_binary`` is the reference on its native grid; the prediction is
-    upsampled to it (:mod:`bapmos.metrics.evaluation_grid`).
+    `gt_binary` is the reference on its native grid; the prediction is
+    upsampled to it (`bapmos.metrics.evaluation_grid`).
     """
     probs = torch.softmax(pred_logits, dim=1)
     pred_c = torch.argmax(probs, dim=1).squeeze(0).detach().cpu().numpy().astype(np.uint8)

@@ -1,30 +1,29 @@
-"""
-Per-slice organ presence from combined multiclass masks.
+"""Per-slice organ presence from combined multiclass masks.
 
-For **every** slice PNG under ``images/`` or ``case*_dicom_png/`` (same enumeration as
-``find_training_images_dir``), reads the matching ``<stem>_combined_mask.png`` and records
+For every slice PNG under `images/` or `case*_dicom_png/` (same enumeration as
+`find_training_images_dir`), reads the matching `<stem>_combined_mask.png` and records
 which foreground organs appear (same class ids as stratified splits).
 
-**Where masks are found (in order)**
+Where masks are found (in order)
 
-1. ``--combined-masks-dir`` if you pass it (must contain ``*_combined_mask.png``).
-   Affects **only this report** — not dataset configuration or split generation.
-2. ``<dataset_root>/masks/...`` via ``bapmos.paths.find_combined_masks_dir`` and a shallow search.
-3. **Fallback:** ``test_output/<any_bundle>/<case>/masks/combined_masks/`` and the same under
-   optional parent-layout ``preprocessing/<any_bundle>/…`` (whichever folder has the most
-   ``*_combined_mask.png`` files). This covers RTSTRUCT exports when canonical ``masks/`` is empty.
+1. `--combined-masks-dir` if you pass it (must contain `*_combined_mask.png`).
+   Affects only this report - not dataset configuration or split generation.
+2. `<dataset_root>/masks/...` via `bapmos.paths.find_combined_masks_dir` and a shallow search.
+3. Fallback: `test_output/<any_bundle>/<case>/masks/combined_masks/` and the same under
+   optional parent-layout `preprocessing/<any_bundle>/…` (whichever folder has the most
+   `*_combined_mask.png` files). This covers RTSTRUCT exports when canonical `masks/` is empty.
 
-The chosen directory is written into the JSON report — use this for **audit**, not as the
+The chosen directory is written into the JSON report - use this for audit, not as the
 silent source of truth for training. Training and final splits require canonical
-``<dataset_root>/masks/combined_masks/``.
+`<dataset_root>/masks/combined_masks/`.
 
-CSV column ``multiclass_status`` is ``read`` | ``missing_file`` | ``no_mask_dir``.
-Organ indicator columns are always present in the CSV but are **meaningful only** when
-``multiclass_status == "read"`` (otherwise they are all zero).
+CSV column `multiclass_status` is `read` | `missing_file` | `no_mask_dir`.
+Organ indicator columns are always present in the CSV but are meaningful only when
+`multiclass_status == "read"` (otherwise they are all zero).
 
-Report case IDs use the package underscore form (``simulation``, ``case_1``, ``case_2``).
-On-disk fallback folders under ``test_output`` / ``preprocessing`` still use ``case1`` /
-``case2`` directory names.
+Report case IDs use the package underscore form (`simulation`, `case_1`, `case_2`).
+On-disk fallback folders under `test_output` / `preprocessing` still use `case1` /
+`case2` directory names.
 
 Usage (from BAPMOS checkout root)::
 
@@ -89,7 +88,7 @@ def _default_dataset_jobs() -> List[Tuple[str, Path]]:
 
 
 def _infer_taxonomy_when_no_mask_dir(dataset_root: Path) -> OrganTaxonomy:
-    """Clinical vs simulation when ``find_combined_masks_dir`` cannot run yet."""
+    """Clinical vs simulation when `find_combined_masks_dir` cannot run yet."""
     tag = dataset_bundle_tag(dataset_root)
     if tag == "simulation":
         return SIMULATION
@@ -100,7 +99,7 @@ def _infer_taxonomy_when_no_mask_dir(dataset_root: Path) -> OrganTaxonomy:
 
 
 def _case_key_for_test_output_fallback(dataset_root: Path) -> Optional[str]:
-    """Map dataset root to folder name under ``test_output/<bundle>/`` (case1/case2)."""
+    """Map dataset root to folder name under `test_output/<bundle>/` (case1/case2)."""
     tag = dataset_bundle_tag(dataset_root)
     if tag == "simulation":
         return "simulation"
@@ -136,12 +135,12 @@ def _public_case_id(dataset_root: Path, fallback_name: Optional[str] = None) -> 
 
 
 def _rtstruct_case_cli(case_id: str) -> str:
-    """``run_rtstruct_masks --case`` still expects case1/case2 (no underscore)."""
+    """`run_rtstruct_masks --case` still expects case1/case2 (no underscore)."""
     return {"case_1": "case1", "case_2": "case2"}.get(case_id, case_id)
 
 
 def _collect_candidate_combined_dirs(dataset_root: Path, repo_root: Path) -> List[Path]:
-    """All plausible directories that might contain ``*_combined_mask.png``."""
+    """All plausible directories that might contain `*_combined_mask.png`."""
     found: List[Path] = []
     try:
         found.append(find_combined_masks_dir_core(dataset_root))
@@ -205,7 +204,7 @@ def _count_combined_masks(directory: Path) -> int:
 
 
 def _pick_combined_masks_dir(candidates: List[Path]) -> Optional[Path]:
-    """Prefer the directory with the most ``*_combined_mask.png`` files."""
+    """Prefer the directory with the most `*_combined_mask.png` files."""
     best: Optional[Path] = None
     best_n = 0
     for c in candidates:
@@ -222,18 +221,17 @@ def discover_combined_masks_dir(
     *,
     override: Optional[Path] = None,
 ) -> Tuple[Optional[Path], str, List[str]]:
-    """
-    Resolve folder containing training ``*_combined_mask.png``.
+    """Resolve folder containing training `*_combined_mask.png`.
 
-    Returns ``(chosen_dir_or_None, selection_source, candidate_paths)``.
+    Returns `(chosen_dir_or_None, selection_source, candidate_paths)`.
 
-    ``selection_source`` is ``override`` | ``canonical`` | ``fallback`` | ``none``.
+    `selection_source` is `override` | `canonical` | `fallback` | `none`.
 
-    Prefer the canonical ``find_combined_masks_dir(dataset_root)`` result whenever it
-    exists (including when that path is a symlink whose ``.resolve()`` target lies
+    Prefer the canonical `find_combined_masks_dir(dataset_root)` result whenever it
+    exists (including when that path is a symlink whose `.resolve()` target lies
     outside the dataset root). Only if canonical lookup fails do we fall back to the
-    largest candidate pool under dataset ``masks/**``, ``test_output``, and
-    ``preprocessing`` (not recency). Override affects **only this report**.
+    largest candidate pool under dataset `masks/**`, `test_output`, and
+    `preprocessing` (not recency). Override affects only this report.
     """
     if override is not None:
         p = override.expanduser().resolve()
@@ -259,13 +257,13 @@ def discover_combined_masks_dir(
 
 
 def load_combined_label_array(path: Path) -> np.ndarray:
-    """2D integer class map; coerce to grayscale ``L`` for predictable modes."""
+    """2D integer class map; coerce to grayscale `L` for predictable modes."""
     arr = np.asarray(Image.open(path).convert("L"), dtype=np.int64)
     return arr
 
 
 def _path_for_index(path: Path, root: Path) -> str:
-    """Prefer path relative to ``root``; fall back to absolute when outside."""
+    """Prefer path relative to `root`; fall back to absolute when outside."""
     try:
         return str(path.resolve().relative_to(root.resolve()))
     except ValueError:
@@ -298,10 +296,10 @@ def analyze_dataset(
     repo_root: Path,
     combined_masks_override: Optional[Path] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """Organ presence for every slice PNG of ``dataset_root``.
+    """Organ presence for every slice PNG of `dataset_root`.
 
-    Returns ``(rows, meta)``: one row per slice (``slice``, ``multiclass_status``,
-    ``pattern``, ``organs_present``) and a metadata dict recording which
+    Returns `(rows, meta)`: one row per slice (`slice`, `multiclass_status`,
+    `pattern`, `organs_present`) and a metadata dict recording which
     combined-mask directory was used and how it was chosen.
     """
     images = list_images(dataset_root)
@@ -342,7 +340,7 @@ def analyze_dataset(
             continue
         mask = load_combined_label_array(mp)
         pat = organ_presence(mask, taxonomy)
-        # ``pat`` aligns 1:1 with ``taxonomy.display_names`` by OrganTaxonomy contract.
+        # `pat` aligns 1:1 with `taxonomy.display_names` by OrganTaxonomy contract.
         present = [taxonomy.display_names[i] for i, ok in enumerate(pat) if ok]
         rows.append(
             {
@@ -386,7 +384,7 @@ def write_csv(
     rows: List[Dict[str, Any]],
     organ_columns: List[str],
 ) -> None:
-    """Write one CSV row per slice with a 0/1 column per organ in ``organ_columns``."""
+    """Write one CSV row per slice with a 0/1 column per organ in `organ_columns`."""
     fieldnames = ["slice", "multiclass_status", "pattern"] + organ_columns
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -459,7 +457,7 @@ def write_text_summary(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Write ``<case_id>.{csv,json,txt}`` per dataset and ``index.json`` under ``--out``."""
+    """Write `<case_id>.{csv,json,txt}` per dataset and `index.json` under `--out`."""
     root = _repo_root()
     p = argparse.ArgumentParser(
         prog="python -m bapmos.preprocess.delineation.report_slice_organ_presence",

@@ -45,11 +45,10 @@ def startup_saturation_gate_open(
     hpo_suite: str,
     dataset: str,
 ) -> bool:
-    """
-    True when K/ε saturation and convergence finalize may apply.
+    """True when K/ε saturation and convergence finalize may apply.
 
     For TPE suites with a pre-enqueued startup catalog, saturation is deferred
-    until all ``n_startup`` catalog configs have a successful COMPLETE trial.
+    until all `n_startup` catalog configs have a successful COMPLETE trial.
   """
     from bapmos.hpo.startup_catalog import (
         load_or_create_startup_catalog,
@@ -77,7 +76,7 @@ def saturation_flag_path(paths: HpoPaths, dataset: str) -> Path:
 
 
 def load_saturation_flag(path: Path) -> Optional[Dict[str, Any]]:
-    """Parsed ``<study>.saturated.json`` payload, or None if missing or unreadable."""
+    """Parsed `<study>.saturated.json` payload, or None if missing or unreadable."""
     if not path.is_file():
         return None
     try:
@@ -96,7 +95,7 @@ def saturation_report_for_study(
     eps_rel: Optional[float] = None,
     n_startup: Optional[int] = None,
 ) -> SaturationReport:
-    """Run :func:`analyze_saturation` on ``study`` with suite defaults for any unset K / ε / n_startup."""
+    """Run `analyze_saturation` on `study` with suite defaults for any unset K / ε / n_startup."""
     paths = HpoPaths.for_suite(hpo_suite)
     defaults = convergence_defaults_for_suite(hpo_suite)
     return analyze_saturation(

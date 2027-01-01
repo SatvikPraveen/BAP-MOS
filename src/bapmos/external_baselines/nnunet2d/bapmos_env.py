@@ -24,8 +24,8 @@ def resolve_boundary_tmpdir() -> str:
         $NNUNET_BOUNDARY_TMPDIR/<run_or_seed>/   # set per seed by the job launcher
         or $BAP_MOS_EXPORTS_ROOT/../tmp/nnunet_boundary/<run_or_seed>/
 
-    When ``NNUNET_BOUNDARY_TMPDIR`` already points at a seed-specific directory,
-    that path is used as-is. Otherwise we append ``RUN_NAME`` / ``SEED`` so
+    When `NNUNET_BOUNDARY_TMPDIR` already points at a seed-specific directory,
+    that path is used as-is. Otherwise we append `RUN_NAME` / `SEED` so
     concurrent seeds never share the same scratch folder.
     """
     from pathlib import Path
@@ -64,7 +64,7 @@ def resolve_evaluator_organ_labels(data_root: Optional[str] = None) -> List[str]
     if not root:
         return []
     try:
-        from bapmos.training_taxonomy import get_baseline_taxonomy_profile
+        from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile
 
         return list(get_baseline_taxonomy_profile(root).evaluator_organ_labels)
     except Exception:
@@ -72,9 +72,9 @@ def resolve_evaluator_organ_labels(data_root: Optional[str] = None) -> List[str]
 
 
 def checkpoint_objective_metric() -> str:
-    """Checkpoint-selection objective from ``NNUNET_CHECKPOINT_OBJECTIVE`` (default ``ptv_kfold_msd``).
+    """Checkpoint-selection objective from `NNUNET_CHECKPOINT_OBJECTIVE` (default `ptv_kfold_msd`).
 
-    The legacy value ``ema_fg_dice`` is mapped to ``organ_balanced_msd``.
+    The legacy value `ema_fg_dice` is mapped to `organ_balanced_msd`.
     """
     raw = os.environ.get("NNUNET_CHECKPOINT_OBJECTIVE", "ptv_kfold_msd").strip()
     if raw == "ema_fg_dice":
@@ -83,10 +83,9 @@ def checkpoint_objective_metric() -> str:
 
 
 def require_checkpoint_train_env(*, exit_on_error: bool = True) -> bool:
-    """
-    Preflight before ``nnUNetv2_train`` when using PTV/organ k-fold checkpointing.
+    """Preflight before `nnUNetv2_train` when using PTV/organ k-fold checkpointing.
 
-    Ensures a resolvable data root and (when set) a valid ``NNUNET_CHECKPOINT_OBJECTIVE_ORGAN``.
+    Ensures a resolvable data root and (when set) a valid `NNUNET_CHECKPOINT_OBJECTIVE_ORGAN`.
     """
     metric = checkpoint_objective_metric()
     if metric != "ptv_kfold_msd":
@@ -122,7 +121,7 @@ def require_checkpoint_train_env(*, exit_on_error: bool = True) -> bool:
         print(msg)
         return False
 
-    from bapmos.checkpoint_selection import resolve_ptv_evaluator_organ
+    from bapmos.metrics.checkpoint_selection import resolve_ptv_evaluator_organ
 
     target = organ or resolve_ptv_evaluator_organ(organs) or organs[0]
     print(

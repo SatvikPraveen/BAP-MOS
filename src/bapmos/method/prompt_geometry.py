@@ -1,27 +1,18 @@
-"""
-Organ-scale prompt geometry for BAP-MOS.
+"""Box and point prompts from the ground-truth masks.
 
-Deterministic prompt generation from ground-truth multi-class masks.
+Negative points come from a ring around the organ whose width grows with the organ area A_o:
 
-Scale-aware negative ring width (organ area A_o in pixels)::
+    r_o = max(r_min, floor(alpha * sqrt(A_o)))
 
-    r_o = max(r_min, ⌊α · √A_o⌋)
+alpha and r_min are searched in the outer loop (0.05-0.15 and 2-20). The defaults here, 0.1 and 6,
+are the baseline trial of that search. A point prompt has one positive inside the organ and three
+negatives from the ring.
 
-α and r_min are searched by the outer TPE loop (α ∈ [0.05, 0.15],
-r_min ∈ [2, 20]); the defaults here (α = 0.1, r_min = 6) are the search baseline.
+Prompts depend only on (sample_id, epoch). If points cannot be sampled (very small organ), the
+organ falls back to its box.
 
-Point prompts: one positive inside M_o; three negatives from the exclusive ring
-dilate(M_o, r_o) \\ M_o.
-
-Randomness is deterministic per (sample_id, epoch) via ``stable_rng_from_id``.
-
-Asymmetric fallback: if point sampling fails (tiny or distorted organ), silently
-set ``effective_mode='box'`` so training never crashes on empty rings.
-
-Test-time robustness (:func:`perturb_organ_prompt`): every box edge and every point
-coordinate moves by an integer offset drawn uniformly from [-n, n] px. Offsets are
-seeded per (sample_id, n), so every method sees the same perturbed prompts.
-"""
+The perturb_* functions move prompts at test time for the robustness experiments. Their offsets
+depend on the slice and not on the model, so every method sees the same perturbed prompts."""
 
 from __future__ import annotations
 
@@ -35,7 +26,7 @@ from bapmos.method.types import Action, EffectiveMode, OrganPrompts
 
 
 def stable_rng_from_id(sample_id: str, base_seed: int) -> np.random.Generator:
-    """FNV-1a-style 32-bit hash → deterministic NumPy Generator (not a stdlib hash)."""
+    """FNV-1a-style 32-bit hash -> deterministic NumPy Generator (not a stdlib hash)."""
     h = 2166136261
     for c in sample_id + str(base_seed):
         h ^= ord(c)
@@ -58,11 +49,10 @@ def resolve_ring_width(
     r_min: int = 6,
     alpha: float = 0.1,
 ) -> int:
-    """
-    Resolve negative-point ring width in pixels.
+    """Resolve negative-point ring width in pixels.
 
-    - ``fixed``: constant ``ring_width_fixed`` (legacy BAP-MOS, e.g. 20 px).
-    - ``scale_organ``: r_o = max(r_min, ⌊α · √A_o⌋).
+    - `fixed`: constant `ring_width_fixed` (legacy BAP-MOS, e.g. 20 px).
+    - `scale_organ`: r_o = max(r_min, ⌊α · √A_o⌋).
     """
     mode = str(ring_mode).lower().replace("-", "_")
     if mode == "fixed":
@@ -151,9 +141,7 @@ def sample_point_prompts(
     alpha: float = 0.1,
     rng: np.random.Generator,
 ) -> Optional[Dict[str, np.ndarray]]:
-    """
-    Return dict with 'points' (P, 2) and 'labels' (P,) or None on failure.
-    """
+    """Return dict with 'points' (P, 2) and 'labels' (P,) or None on failure."""
     area = int(organ_mask.sum())
     if area == 0:
         return None
@@ -193,9 +181,7 @@ def build_organ_prompt(
     r_min: int = 6,
     alpha: float = 0.1,
 ) -> Optional[OrganPrompts]:
-    """
-    Build prompts for one organ; downgrade to box silently when points fail.
-    """
+    """Build prompts for one organ; downgrade to box silently when points fail."""
     box = compute_bounding_box(organ_mask)
     if box is None:
         return None
@@ -260,10 +246,9 @@ def build_prompts_for_slice(
     r_min: int = 6,
     alpha: float = 0.1,
 ) -> Dict[str, OrganPrompts]:
-    """
-    Generate per-organ prompts for all organs listed in ``modes`` that are present.
+    """Generate per-organ prompts for all organs listed in `modes` that are present.
 
-    One shared RNG is advanced in ``modes`` iteration order, so callers must pass
+    One shared RNG is advanced in `modes` iteration order, so callers must pass
     a deterministically ordered mapping (insertion-ordered dict is fine in Py3.7+).
     """
     h, w = multi_class_mask.shape[:2]
@@ -307,8 +292,8 @@ def perturb_organ_prompt(
 ) -> OrganPrompts:
     """Perturb one organ's prompt at test time, clipped to the image.
 
-    ``uniform``: shift each box edge and point coordinate by U{-n..n} px.
-    ``loose``: move each box edge outward by U{0..n} px (a box drawn larger than the
+    `uniform`: shift each box edge and point coordinate by U{-n..n} px.
+    `loose`: move each box edge outward by U{0..n} px (a box drawn larger than the
     organ); points are left unchanged.
     """
     if noise_px <= 0:
@@ -387,9 +372,9 @@ def perturb_slice_prompts(
     base_seed: int,
     mode: str = "uniform",
 ) -> Dict[str, OrganPrompts]:
-    """Apply :func:`perturb_organ_prompt` to every organ with a per-(slice, n, mode) RNG.
+    """Apply `perturb_organ_prompt` to every organ with a per-(slice, n, mode) RNG.
 
-    The ``uniform`` stream keeps its original key, so its offsets are unchanged.
+    The `uniform` stream keeps its original key, so its offsets are unchanged.
     """
     if noise_px <= 0:
         return dict(prompts)
@@ -417,7 +402,7 @@ def perturb_box_paired(
 
     Offsets come from a stream keyed by (slice, mask class id, mode, n) alone, so they do not
     depend on the prompt type, on which other organs are present, or on the pipeline.
-    ``shift_paired``: each edge moves by U{-n..n} px; ``loose_paired``: each edge moves
+    `shift_paired`: each edge moves by U{-n..n} px; `loose_paired`: each edge moves
     outward by U{0..n} px. Clipped to the image; a shifted box keeps a 2 px minimum size.
     """
     if box is None or noise_px <= 0:
@@ -455,9 +440,9 @@ def perturb_points_paired(
     class_id: int,
     base_seed: int,
 ) -> Optional[np.ndarray]:
-    """Point counterpart of :func:`perturb_box_paired` on its own stream.
+    """Point counterpart of `perturb_box_paired` on its own stream.
 
-    ``shift_paired`` shifts each coordinate by U{-n..n} px; ``loose_paired`` leaves points
+    `shift_paired` shifts each coordinate by U{-n..n} px; `loose_paired` leaves points
     unchanged. Box offsets never depend on whether points are drawn.
     """
     if points is None or noise_px <= 0 or mode == "loose_paired":

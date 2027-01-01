@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Results collation helpers (inference_output → results/by_seed + combined/).
+# Results collation helpers (inference_output -> results/by_seed + combined/).
 # Scheduler-agnostic; sourced by scripts/populate_results_*.sh.
 set -euo pipefail
 
@@ -124,7 +124,7 @@ populate_prostate_main_ingest() {
         simulation|case1|case2|metrics|predictions|visualizations) continue ;;
       esac
       collate_name="${run_name}"
-      # Training folder prefixes → canonical collate run names (docs/SEEDS.md).
+      # Training folder prefixes -> canonical collate run names (docs/SEEDS.md).
       case "${run_name}" in
         *_seed42) collate_name="pooled_seed42" ;;
         *_seed43_rep2) collate_name="pooled_seed43_rep2" ;;

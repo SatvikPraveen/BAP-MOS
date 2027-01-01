@@ -1,11 +1,10 @@
-"""
-Save overlay visualizations (image + colored multiclass mask contours / fill).
+"""Save overlay visualizations (image + colored multiclass mask contours / fill).
 
-Reads raw PNGs and masks produced by ``convert_json_polygons_to_masks``.
+Reads raw PNGs and masks produced by `convert_json_polygons_to_masks`.
 
-Optional **350 dpi PDF** (``bapmos.pdf_export.PDF_EXPORT_DPI``) next to each PNG via
-``--write_pdf``, or PDF-only export from existing ``sample_*.png`` files via
-``--export_pdf_only``.
+Optional **350 dpi PDF** (`bapmos.pdf_export.PDF_EXPORT_DPI`) next to each PNG via
+`--write_pdf`, or PDF-only export from existing `sample_*.png` files via
+`--export_pdf_only`.
 """
 
 from __future__ import annotations
@@ -46,7 +45,7 @@ def overlay_mask_bgr(image_gray: np.ndarray, mask: np.ndarray, alpha: float) -> 
     """Alpha-blend a class-coloured layer over a greyscale image; returns uint8 BGR.
 
     The blend is applied to every pixel, so background (class 0) is also
-    darkened by ``1 - alpha``.
+    darkened by `1 - alpha`.
     """
     base = cv2.cvtColor(image_gray, cv2.COLOR_GRAY2BGR).astype(np.float32)
     pal = _palette_bgr()
@@ -67,9 +66,8 @@ def append_legend_column(
     swatch: int = 16,
     line_gap: int = 4,
 ) -> np.ndarray:
-    """
-    Append a white column on the right with color swatches and structure names
-    (matches ``_palette_bgr`` / ``PFUS1_ALL_LABELS``).
+    """Append a white column on the right with color swatches and structure names
+    (matches `_palette_bgr` / `PFUS1_ALL_LABELS`).
     """
     h, w = vis_bgr.shape[:2]
     pal = _palette_bgr()
@@ -142,7 +140,7 @@ def append_legend_column(
 
 
 def bgr_image_to_pdf(bgr: np.ndarray, pdf_path: Path, *, dpi: int) -> None:
-    """One-page PDF embedding the BGR raster (e.g. overlay + legend) at ``dpi``."""
+    """One-page PDF embedding the BGR raster (e.g. overlay + legend) at `dpi`."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -162,7 +160,7 @@ def bgr_image_to_pdf(bgr: np.ndarray, pdf_path: Path, *, dpi: int) -> None:
 
 
 def export_pdfs_for_existing_sample_pngs(directory: Path, *, dpi: int, overwrite: bool) -> int:
-    """Write ``sample_*.pdf`` next to each ``sample_*.png`` under ``directory``."""
+    """Write `sample_*.pdf` next to each `sample_*.png` under `directory`."""
     if not directory.is_dir():
         return -1
     n = 0
@@ -184,10 +182,10 @@ def export_pdfs_for_existing_sample_pngs(directory: Path, *, dpi: int, overwrite
 
 
 def main(argv: List[str] | None = None) -> int:
-    """Render up to ``--n`` overlays from ``--split_file`` into ``--out_dir``.
+    """Render up to `--n` overlays from `--split_file` into `--out_dir`.
 
-    Writes ``sample_{i}_{patient}_{stem}.png`` (plus ``.pdf`` with ``--write_pdf``)
-    and ``legend_classes.txt``. With ``--export_pdf_only DIR`` only PDFs are
+    Writes `sample_{i}_{patient}_{stem}.png` (plus `.pdf` with `--write_pdf`)
+    and `legend_classes.txt`. With `--export_pdf_only DIR` only PDFs are
     written for existing PNGs.
     """
     parser = argparse.ArgumentParser(description=__doc__)

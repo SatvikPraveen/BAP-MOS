@@ -1,7 +1,7 @@
 """Stratified test inference export for SMP U-Net multiclass baselines.
 
-Pooled prostate: one folder per ``site_tests/<site>/`` under ``output_dir``.
-Primary seed-42 only unless ``--force-inference-output``.
+Pooled prostate: one folder per `site_tests/<site>/` under `output_dir`.
+Primary seed-42 only unless `--force-inference-output`.
 """
 
 from __future__ import annotations
@@ -42,9 +42,9 @@ def run_unet_test_export(
 ) -> None:
     """Export stratified test-split predictions and panels for a U-Net checkpoint.
 
-    Rebuilds ``UNetMultiOrganTrainer`` from the run config, loads ``model_state`` and writes
-    per-site results under ``output_dir``. Refuses non-primary-seed runs unless
-    ``force_inference_output``.
+    Rebuilds `UNetMultiOrganTrainer` from the run config, loads `model_state` and writes
+    per-site results under `output_dir`. Refuses non-primary-seed runs unless
+    `force_inference_output`.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent
@@ -118,7 +118,7 @@ def run_unet_test_export(
 
 
 def main() -> None:
-    """CLI entry point for :func:`run_unet_test_export`."""
+    """CLI entry point for `run_unet_test_export`."""
     p = argparse.ArgumentParser(
         description=(
             "Export U-Net test split to inference_output/ "

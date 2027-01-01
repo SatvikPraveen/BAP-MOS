@@ -1,4 +1,4 @@
-# BAP-MOS inner loop on PFUS1 bladder — Meta SAM backbone.
+# BAP-MOS inner loop on PFUS1 bladder - Meta SAM backbone.
 # See sibling medsam/ for MedSAM. Docs: docs/INNER_OUTER_LOOP.md
 #
 # Required (merges selected/pfus1.yaml):

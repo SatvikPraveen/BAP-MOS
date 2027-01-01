@@ -27,11 +27,11 @@ from bapmos.evaluation.viz_selection import (
 )
 from bapmos.legacy.optimization.metrics import MetricsEvaluator
 from bapmos.metrics.evaluation_grid import EVALUATION_GRID, to_reference_grid
-from bapmos.training_taxonomy import BaselineTaxonomyProfile
+from bapmos.train.training_taxonomy import BaselineTaxonomyProfile
 
 
-# ``predict_fn(image_rgb, mask_multi, filename)`` → multiclass label map or None. The map may
-# be on the model's own grid; the bundle upsamples it to the GT grid. ``mask_multi`` is passed
+# `predict_fn(image_rgb, mask_multi, filename)` -> multiclass label map or None. The map may
+# be on the model's own grid; the bundle upsamples it to the GT grid. `mask_multi` is passed
 # only so prompt-based methods can build prompts -- never as a label for the prediction.
 PredictFn = Callable[[Any, Any, str], Optional[np.ndarray]]
 
@@ -39,9 +39,9 @@ PredictFn = Callable[[Any, Any, str], Optional[np.ndarray]]
 def _batch_filename_stem(filename: str) -> str:
     """Filesystem-safe stem for prediction / visualization artifact names.
 
-    ``batch['filename']`` is typically a PNG basename (prostate) or an
-    extensionless sample id (PFUS1 ``Pxxx_frame_yyy``). Path separators are
-    collapsed so outputs never nest under ``predictions/``.
+    `batch['filename']` is typically a PNG basename (prostate) or an
+    extensionless sample id (PFUS1 `Pxxx_frame_yyy`). Path separators are
+    collapsed so outputs never nest under `predictions/`.
     """
     s = str(filename).strip().replace("\\", "/")
     if "/" in s:
@@ -84,8 +84,7 @@ def export_stratified_test_bundle(
     method_slug: Optional[str] = None,
     record_e2e_timing: Optional[bool] = None,
 ) -> MetricsEvaluator:
-    """
-    Run test split inference and write the standard inference_output bundle::
+    """Run test split inference and write the standard inference_output bundle::
 
         predictions/multiclass/*_pred_ids.png   # sibling of visualizations/
         predictions/*_pred.png
@@ -96,30 +95,30 @@ def export_stratified_test_bundle(
 
     Only slices with at least one foreground GT pixel are evaluated and
     considered for image export (pure-background masks are skipped). Artifact
-    basenames use :func:`_batch_filename_stem` so ``.png`` is not duplicated
-    and path separators cannot nest under ``predictions/``.
+    basenames use `_batch_filename_stem` so `.png` is not duplicated
+    and path separators cannot nest under `predictions/`.
 
-    ``predict_fn(image_rgb, mask_multi, filename)`` must return a multiclass
-    label map on any grid (or ``None`` to skip). The GT ``mask_multi`` is
+    `predict_fn(image_rgb, mask_multi, filename)` must return a multiclass
+    label map on any grid (or `None` to skip). The GT `mask_multi` is
     provided only for prompt construction, not as a supervision signal.
 
     Every method is scored on the native GT grid with the taxonomy's physical
-    pixel spacing (:mod:`bapmos.metrics.evaluation_grid`): a coarser prediction is
+    pixel spacing (`bapmos.metrics.evaluation_grid`): a coarser prediction is
     nearest-neighbour upsampled to the GT shape, and the GT is never resampled.
 
-    Difference panels use ``difference_v1`` (neutral grey canvas), not the older
+    Difference panels use `difference_v1` (neutral grey canvas), not the older
     ultrasound-underlay difference blend. Overlay / difference PNG and PDF are
-    separate matplotlib ``savefig`` calls from in-memory RGB at ``viz_pdf_dpi``
+    separate matplotlib `savefig` calls from in-memory RGB at `viz_pdf_dpi`
     (default 350).
 
-    When ``viz_pdf_max`` is set (default protocol: 10), only the first N
-    evaluated slices in loader order receive panel PNG **and** PDF. When
-    ``save_prediction_images_max`` is set, colored / id prediction PNGs are
+    When `viz_pdf_max` is set (default protocol: 10), only the first N
+    evaluated slices in loader order receive panel PNG and PDF. When
+    `save_prediction_images_max` is set, colored / id prediction PNGs are
     limited to that same first-N budget. Metrics still cover every evaluated
     slice.
 
-    Non-``simple_viz`` selection modes iterate the loader twice (metrics pass,
-    then selected-slice visualization) and re-run ``predict_fn``; acceptable when
+    Non-`simple_viz` selection modes iterate the loader twice (metrics pass,
+    then selected-slice visualization) and re-run `predict_fn`; acceptable when
     inference is cheap relative to I/O.
     """
     from bapmos.paths import write_method_evaluation_meta

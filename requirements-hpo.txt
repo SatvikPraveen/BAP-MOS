@@ -1,11 +1,11 @@
 # BAP-MOS: optional dependencies for the outer-loop (TPE) search
 #
-# Install into the training env after core requirements::
+# Install into the training env after core requirements:
 #
 #   pip install -r requirements-hpo.txt
 #   export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 #
-# Outer-loop study entrypoint::
+# Outer-loop study entrypoint:
 #
 #   python -m bapmos.hpo.study_runner --help
 

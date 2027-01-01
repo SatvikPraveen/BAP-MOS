@@ -28,7 +28,7 @@ from bapmos.multiorgan.finetune_scope import (
     load_sam_model_state,
     sam_model_state,
 )
-from bapmos.baseline_validation_metrics import (
+from bapmos.metrics.baseline_validation_metrics import (
     append_single_organ_validation_slice,
     organ_balanced_validation_summary,
 )
@@ -36,7 +36,7 @@ from bapmos.method.prompt_geometry import jitter_box as bapmos_jitter_box
 from bapmos.multiorgan.dataset_multi_organ import compute_bounding_box
 from bapmos.legacy.optimization.metrics import MetricsEvaluator
 from bapmos.paths import project_root, resolve_training_data_root, resolve_under_project
-from bapmos.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
+from bapmos.train.training_taxonomy import get_baseline_taxonomy_profile, log_baseline_taxonomy_startup
 from .dataset_single_organ import SingleOrganDataset
 
 
@@ -52,14 +52,14 @@ def seed_everything(seed: int, deterministic: bool = False):
 
 
 def seed_worker(worker_id):
-    """DataLoader ``worker_init_fn``: derive NumPy/``random`` seeds from the worker's torch seed."""
+    """DataLoader `worker_init_fn`: derive NumPy/`random` seeds from the worker's torch seed."""
     worker_seed = torch.initial_seed() % 2**32
     np.random.seed(worker_seed)
     random.seed(worker_seed)
 
 
 def stable_rng_from_id(sample_id: str, base_seed: int):
-    """Return a NumPy generator seeded by an FNV-1a hash of ``sample_id`` + ``base_seed``."""
+    """Return a NumPy generator seeded by an FNV-1a hash of `sample_id` + `base_seed`."""
     h = 2166136261
     for c in (sample_id + str(base_seed)):
         h ^= ord(c)
@@ -96,7 +96,7 @@ class SAMSingleOrganBoxTrainer:
 
     Each slice is prompted with the organ's GT bounding box (jittered at train time).
     Image and prompt encoders are frozen; the mask decoder is trained with AdamW
-    (weight_decay 1e-4) and cosine annealing to ``max_epochs``. The best checkpoint minimises validation MSD for that organ.
+    (weight_decay 1e-4) and cosine annealing to `max_epochs`. The best checkpoint minimises validation MSD for that organ.
     """
     def __init__(self, config):
         self.cfg = config
@@ -252,10 +252,10 @@ class SAMSingleOrganBoxTrainer:
         return logits, gt
 
     def run_epoch(self, loader, train: bool):
-        """Run one train or no-grad evaluation pass over ``loader``.
+        """Run one train or no-grad evaluation pass over `loader`.
 
-        Slices without the organ are skipped. Returns ``(mean_loss, mean_dice, summary)``,
-        where ``summary`` is the validation boundary summary (``None`` when training).
+        Slices without the organ are skipped. Returns `(mean_loss, mean_dice, summary)`,
+        where `summary` is the validation boundary summary (`None` when training).
         """
         if train:
             self.model.train()
@@ -313,7 +313,7 @@ class SAMSingleOrganBoxTrainer:
         return avg_loss, avg_dice, None
 
     def save_checkpoint(self, path: Path, val_msd: Optional[float] = None):
-        """Write a ``format_version=2`` epoch-boundary checkpoint to ``path``.
+        """Write a `format_version=2` epoch-boundary checkpoint to `path`.
 
         Includes decoder weights, optimizer/scheduler and RNG state, organ name and
         source class id, so the run can be resumed or evaluated as a single-organ model.
@@ -351,9 +351,9 @@ class SAMSingleOrganBoxTrainer:
     def train_loop(self, train_loader, val_loader):
         """Train with per-epoch validation, MSD-based checkpointing and early stopping.
 
-        Writes ``last_checkpoint.pth`` every epoch and ``best_checkpoint.pth`` when
-        validation MSD improves by more than ``val_msd_min_delta``; appends to
-        ``run_dir/metrics.csv`` and logs to wandb.
+        Writes `last_checkpoint.pth` every epoch and `best_checkpoint.pth` when
+        validation MSD improves by more than `val_msd_min_delta`; appends to
+        `run_dir/metrics.csv` and logs to wandb.
         """
         run_dir = Path(self.cfg["run_dir"])
         run_dir.mkdir(parents=True, exist_ok=True)
@@ -435,7 +435,7 @@ class SAMSingleOrganBoxTrainer:
             self.scheduler.step()
 
     def evaluate_test_once(self, test_loader):
-        """Load ``best_checkpoint.pth``, evaluate the test loader and write ``run_dir/test_results.json``.
+        """Load `best_checkpoint.pth`, evaluate the test loader and write `run_dir/test_results.json`.
 
         Optionally renders qualitative test panels; returns the metrics dict.
         """
@@ -488,7 +488,7 @@ class SAMSingleOrganBoxTrainer:
 def main():
     """CLI entry point: train (or resume) a single-organ SAM decoder with box prompts.
 
-    Writes ``config.json``, checkpoints and ``metrics.csv`` under ``<run_root>/<run_name>/``
+    Writes `config.json`, checkpoints and `metrics.csv` under `<run_root>/<run_name>/`
     and evaluates the test split afterwards unless skipped.
     """
     root = project_root()

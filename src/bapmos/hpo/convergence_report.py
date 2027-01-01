@@ -17,7 +17,7 @@ from bapmos.hpo.trial_utils import search_params_key, trial_flat_params
 DEFAULT_CONFIRMATION_TRIALS = 15
 DEFAULT_EPS_REL = 0.005
 # Absolute plateau tolerance in mm. The objective is already in mm, so this is used
-# as ``eps_abs`` unchanged unless the suite spec sets ``eps_abs`` explicitly.
+# as `eps_abs` unchanged unless the suite spec sets `eps_abs` explicitly.
 DEFAULT_EPS_ABS_PHYSICAL_MM = 0.001
 
 
@@ -37,7 +37,7 @@ class ConvergenceDefaults:
 
 @dataclass(frozen=True)
 class SaturationReport:
-    """Saturation status and GPU-hour accounting for one study (see :func:`analyze_saturation`)."""
+    """Saturation status and GPU-hour accounting for one study (see `analyze_saturation`)."""
 
     dataset: str
     hpo_suite: str
@@ -71,7 +71,7 @@ def convergence_defaults_for_suite(hpo_suite: str) -> ConvergenceDefaults:
     eps_abs_physical_mm = float(
         spec.get("eps_abs_physical_mm", DEFAULT_EPS_ABS_PHYSICAL_MM)
     )
-    # Optuna objectives are read from metrics.csv ``best_val_msd_mm`` (mm at dataset spacing).
+    # Optuna objectives are read from metrics.csv `best_val_msd_mm` (mm at dataset spacing).
     if "eps_abs" in spec:
         eps_abs = float(spec["eps_abs"])
     else:
@@ -170,7 +170,7 @@ def _startup_catalog_phase_complete(
     startup_param_keys: set[tuple] | None,
     n_startup: int,
 ) -> bool:
-    """All ``n_startup`` catalog configs have at least one successful COMPLETE trial."""
+    """All `n_startup` catalog configs have at least one successful COMPLETE trial."""
     if startup_param_keys is None:
         return True
     seen: set[tuple] = set()
@@ -197,8 +197,7 @@ def _saturation_counts_post_startup(
     eps_abs: float,
     eps_rel: float,
 ) -> tuple[int, int, int, bool, Optional[int], float]:
-    """
-    Saturation stats for TPE: K applies only after startup catalog is complete and
+    """Saturation stats for TPE: K applies only after startup catalog is complete and
     only to post-startup (TPE-sampled) trials.
 
     Returns (q, n_improvements, t_last, saturated, n_eff, best).
@@ -260,12 +259,12 @@ def analyze_saturation(
 ) -> SaturationReport:
     """Apply the (K, ε) saturation rule to completed trials, in trial-number order.
 
-    A trial improves when ``value < best - max(eps_abs, eps_rel * best)``. ``t_last``
-    is the last improving trial and ``q`` the number of completed trials after it;
-    the study is saturated when ``q >= confirmation_trials`` (K). With
-    ``startup_param_keys`` (TPE catalog) nothing saturates until every catalog config
-    has completed, and ``t_last`` / ``q`` count only post-startup (TPE-sampled) trials.
-    ``n_eff`` is the K-th trial after ``t_last`` (or ``t_last + K`` if not yet run).
+    A trial improves when `value < best - max(eps_abs, eps_rel * best)`. `t_last`
+    is the last improving trial and `q` the number of completed trials after it;
+    the study is saturated when `q >= confirmation_trials` (K). With
+    `startup_param_keys` (TPE catalog) nothing saturates until every catalog config
+    has completed, and `t_last` / `q` count only post-startup (TPE-sampled) trials.
+    `n_eff` is the K-th trial after `t_last` (or `t_last + K` if not yet run).
     """
     completed = sorted(
         [t for t in trials if t.state.name == "COMPLETE" and t.value is not None],
@@ -392,7 +391,7 @@ def analyze_saturation(
 
 
 def default_report_output_dir(hpo_suite: str) -> Path:
-    """Default figure directory: ``experiments/<organ>/bapmos/figures/outer_loop/<sam|medsam|method>/``."""
+    """Default figure directory: `experiments/<organ>/bapmos/figures/outer_loop/<sam|medsam|method>/`."""
     paths = HpoPaths.for_suite(hpo_suite)
     if paths.suite in ("bapmos_bo_sam", "bapmos_bo_medsam"):
         backbone = "medsam" if "medsam" in paths.suite else "sam"
@@ -420,7 +419,7 @@ def default_report_output_dir(hpo_suite: str) -> Path:
 
 
 def write_saturation_csv(reports: Sequence[SaturationReport], path: Path) -> Path:
-    """Write one CSV row per report (columns = :class:`SaturationReport` fields)."""
+    """Write one CSV row per report (columns = `SaturationReport` fields)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = list(asdict(reports[0]).keys()) if reports else []
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -591,7 +590,7 @@ def render_compute_convergence_figure(
 ) -> Path:
     """Plot best-so-far (ε-improvements only) vs cumulative GPU-hours, with the N_eff cutoff.
 
-    Saves PNG and PDF next to ``output_path``; returns the PNG path.
+    Saves PNG and PDF next to `output_path`; returns the PNG path.
     """
     import matplotlib.pyplot as plt
 
@@ -668,9 +667,9 @@ def run_convergence_report(
 ) -> Dict[str, Path]:
     """Saturation report for one dataset study.
 
-    Writes ``<dataset>_convergence.{csv,json}``, ``<dataset>_trial_costs.csv``,
-    ``<dataset>_convergence_by_gpu_h.{png,pdf}`` and ``<dataset>_time_cost_summary.md``
-    under ``output_dir`` (default :func:`default_report_output_dir`); returns their paths.
+    Writes `<dataset>_convergence.{csv,json}`, `<dataset>_trial_costs.csv`,
+    `<dataset>_convergence_by_gpu_h.{png,pdf}` and `<dataset>_time_cost_summary.md`
+    under `output_dir` (default `default_report_output_dir`); returns their paths.
     """
     from bapmos.hpo.study_runner import create_study
 
@@ -745,7 +744,7 @@ def run_convergence_report_all(
     output_dir: Optional[Path] = None,
     **kwargs,
 ) -> Tuple[List[SaturationReport], Dict[str, Path]]:
-    """Per-dataset trial costs, figures and summaries plus ``convergence_summary.{csv,json}`` across datasets."""
+    """Per-dataset trial costs, figures and summaries plus `convergence_summary.{csv,json}` across datasets."""
     from bapmos.hpo.study_runner import create_study
 
     paths = HpoPaths.for_suite(hpo_suite)

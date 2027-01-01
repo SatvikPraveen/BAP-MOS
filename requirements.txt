@@ -1,35 +1,35 @@
 # BAP-MOS: core training, preprocessing, inference and tests
 #
-# From the repository root (no pyproject / editable install)::
+# From the repository root (no pyproject / editable install):
 #
 #   pip install -r requirements.txt
 #   export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"
 #   python -m bapmos.method.bap_mos_trainer --help
 #
-# Or use ``./scripts/bapmos.sh …`` (sets PYTHONPATH for you).
+# Or use `./scripts/bapmos.sh …` (sets PYTHONPATH for you).
 #
-# Python 3.10 or 3.11 (torch 2.13 and Pillow 12 require >= 3.10; 3.13 may lag for some wheels).
+# Python 3.10 or 3.11 (torch 2.13 and Pillow 13 require >= 3.10; 3.13 may lag for some wheels).
 #
 # PyTorch / CUDA:
 #   Default PyPI wheels are often CPU-only. On GPU clusters, install torch +
 #   torchvision first for YOUR CUDA version, then install the rest, e.g.:
 #   https://pytorch.org/get-started/locally/
-#   Example (replace cuXXX with your cluster)::
+#   Example (replace cuXXX with your cluster):
 #     pip install torch==2.13.0 torchvision==0.28.0 \
 #       --index-url https://download.pytorch.org/whl/cu126
 #     pip install -r requirements.txt
 #
-# Optional stacks (install after this file)::
+# Optional stacks (install after this file):
 #   pip install -r requirements_dev.txt       # pytest (+ notebook extras)
 #   pip install -r requirements-hpo.txt       # Optuna outer-loop search
 #   See requirements_nnunet.txt               # nnU-Net v2 (separate env recommended)
 #   CPU-only workstation: requirements_cpu.txt
 #
 # Pins keep training/inference environments reproducible across installs.
-# This file lists packages the BAPMOS tree actually imports — not a full
+# This file lists packages the BAPMOS tree actually imports - not a full
 # transitive freeze of unused Jupyter/Plotly stacks.
 
-# --- deep learning / SAM ---
+# deep learning / SAM
 torch==2.13.0
 torchvision==0.28.0
 segment-anything==1.0
@@ -37,7 +37,7 @@ segmentation_models_pytorch==0.5.0
 timm==1.0.22
 safetensors==0.7.0
 
-# --- numerics / images ---
+# numerics / images
 numpy==2.0.2
 scipy==1.13.1
 opencv-python-headless==4.12.0.88
@@ -47,14 +47,14 @@ matplotlib==3.9.4
 imageio==2.37.2
 tifffile==2024.8.30
 
-# --- data / configs / logging ---
+# data / configs / logging
 PyYAML==6.0.3
 pandas==2.3.3
 pydicom==2.4.5
 tqdm==4.67.1
 wandb==0.23.1
 
-# --- common transitive pins ---
+# common transitive pins
 filelock==4.3.0
 fsspec==2026.6.0
 networkx==3.2.1

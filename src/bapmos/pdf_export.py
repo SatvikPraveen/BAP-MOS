@@ -1,8 +1,6 @@
-"""Shared defaults for rasterized PDF / panel output across the project."""
+"""DPI of the PNG and PDF panels."""
 
-# Uniform publication DPI for matplotlib PNG + PDF panels (inference + QA).
-# Matplotlib ``fig.savefig`` from in-memory RGB — never PNG→PDF wrap / upscale.
+# panels are saved straight from the arrays, not converted from PNG
 PDF_EXPORT_DPI = 350
 
-# Alias kept for callers; must stay equal to ``PDF_EXPORT_DPI``.
 INFERENCE_PANEL_PDF_DPI = PDF_EXPORT_DPI

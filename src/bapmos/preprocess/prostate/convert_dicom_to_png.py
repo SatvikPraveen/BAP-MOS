@@ -1,13 +1,12 @@
-"""
-Convert DICOM slice files to 8-bit PNG using 1st–99th percentile windowing.
+"""Convert DICOM slice files to 8-bit PNG using 1st–99th percentile windowing.
 
 Project-specific preprocessing for BAP-MOS Varian-exported TRUS volumes
-(DICOM filenames often look like MR.*.dcm) — not a general-purpose DICOM
+(DICOM filenames often look like MR.*.dcm) - not a general-purpose DICOM
 converter. RTSTRUCT / RTPLAN objects (RS.* / RP.*) are skipped.
 
-Side effects are limited to: writing ``*.png`` under the chosen output directory
+Side effects are limited to: writing `*.png` under the chosen output directory
 (creating that directory if needed), optionally removing a stale PNG when a slice
-is reclassified as blank, and appending to ``logs/dicom_conversion.log`` under the
+is reclassified as blank, and appending to `logs/dicom_conversion.log` under the
 BAPMOS checkout when a batch conversion runs. Importing this module does not create
 directories or configure global logging.
 """
@@ -37,11 +36,10 @@ def _dicom_conversion_log_path() -> Path:
 
 
 def _ensure_dicom_conversion_file_logging() -> None:
-    """
-    Append to ``logs/dicom_conversion.log`` when conversion runs.
+    """Append to `logs/dicom_conversion.log` when conversion runs.
 
     No logging configuration runs at import time (avoids touching the root logger or
-    creating ``logs/`` until a conversion actually runs).
+    creating `logs/` until a conversion actually runs).
     """
     global _FILE_LOG_ATTACHED
     if _FILE_LOG_ATTACHED:
@@ -63,10 +61,9 @@ BLANK_SLICE_MIN_FRACTION_ABOVE = 1e-4
 
 
 def is_blank_training_slice_uint8(img_u8: np.ndarray) -> bool:
-    """
-    True if this slice is effectively empty after ``dicom_to_uint8`` (black / no signal).
+    """True if this slice is effectively empty after `dicom_to_uint8` (black / no signal).
 
-    Used by PNG export and by ``filter_image_map_to_training_slices`` so masks and
+    Used by PNG export and by `filter_image_map_to_training_slices` so masks and
     previews are not generated for useless slices.
     """
     if img_u8.size == 0:
@@ -79,9 +76,7 @@ def is_blank_training_slice_uint8(img_u8: np.ndarray) -> bool:
 
 
 def dicom_to_uint8(img: np.ndarray) -> np.ndarray:
-    """
-    Percentile-based window to uint8 (matches project preprocessing description).
-    """
+    """Percentile-based window to uint8 (matches project preprocessing description)."""
     img = img.astype(np.float32, copy=False)
     finite = np.isfinite(img)
     if not finite.any():
@@ -103,14 +98,14 @@ def _to_2d_grayscale(arr: np.ndarray, ds: pydicom.dataset.FileDataset) -> np.nda
     if arr.ndim == 2:
         plane = arr
     elif arr.ndim == 3:
-        # (H, W, C) with small C — color or label stack
+        # (H, W, C) with small C - color or label stack
         if arr.shape[-1] in (3, 4):
             rgb = arr[..., :3].astype(np.float32)
             plane = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
         elif arr.shape[-1] == 1:
             plane = arr[..., 0].astype(np.float32)
         else:
-            # (frames, rows, cols) — take first frame
+            # (frames, rows, cols) - take first frame
             plane = arr[0].astype(np.float32)
     elif arr.ndim == 4:
         plane = arr[0, 0].astype(np.float32)
@@ -128,7 +123,7 @@ def _to_2d_grayscale(arr: np.ndarray, ds: pydicom.dataset.FileDataset) -> np.nda
 
 
 def mr_dicom_to_uint8(ds: pydicom.dataset.FileDataset) -> np.ndarray:
-    """MR pixel data → uint8 slice (same path as ``convert_one_dicom``)."""
+    """MR pixel data -> uint8 slice (same path as `convert_one_dicom`)."""
     arr = ds.pixel_array
     plane = _to_2d_grayscale(np.asarray(arr), ds)
     return dicom_to_uint8(plane)
@@ -150,7 +145,7 @@ def dicom_slice_is_blank_for_training(dcm_path: Path) -> bool:
 
 
 def should_skip_path(path: Path) -> bool:
-    """True for non-``.dcm`` files and RTSTRUCT / RTPLAN files (``RS.*`` / ``RP.*``)."""
+    """True for non-`.dcm` files and RTSTRUCT / RTPLAN files (`RS.*` / `RP.*`)."""
     name = path.name.upper()
     if not name.endswith(".DCM"):
         return True
@@ -164,8 +159,7 @@ def convert_one_dicom(
     out_dir: Path,
     overwrite: bool = False,
 ) -> Tuple[bool, Optional[str]]:
-    """
-    Read one DICOM and write ``{stem}.png`` into out_dir.
+    """Read one DICOM and write `{stem}.png` into out_dir.
 
     Returns (success, error_message).
     """
@@ -210,11 +204,10 @@ def convert_directory(
     output_dir: Path,
     overwrite: bool = False,
 ) -> Tuple[int, int, int, List[str]]:
-    """
-    Convert all eligible ``*.dcm`` under input_dir (non-recursive).
+    """Convert all eligible `*.dcm` under input_dir (non-recursive).
 
-    Writes only ``*.png`` under ``output_dir`` (and creates that directory). Optional
-    append-only lines to ``logs/dicom_conversion.log``. Does not read or modify DICOM files.
+    Writes only `*.png` under `output_dir` (and creates that directory). Optional
+    append-only lines to `logs/dicom_conversion.log`. Does not read or modify DICOM files.
 
     Returns (n_written, n_skipped_blank, n_fail, list of failure lines).
     """
@@ -272,7 +265,7 @@ def _parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Convert ``--input`` DICOMs to PNGs in ``--output``; returns 1 if any file failed."""
+    """Convert `--input` DICOMs to PNGs in `--output`; returns 1 if any file failed."""
     args = _parse_args(argv)
     if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
         sh = logging.StreamHandler()

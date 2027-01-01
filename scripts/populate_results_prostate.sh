@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ingest prostate pooled inference exports → results/by_seed + combined/ paper tables.
+# Ingest prostate pooled inference exports -> results/by_seed + combined/ paper tables.
 #
 # Scheduler-agnostic (no Slurm). Run from anywhere:
 #   bash scripts/populate_results_prostate.sh

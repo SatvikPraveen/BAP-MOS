@@ -1,5 +1,4 @@
-"""
-Generate Additional Visualizations for Real Data (Matching Simulation Structure)
+"""Generate Additional Visualizations for Real Data (Matching Simulation Structure)
 
 Takes existing predictions and generates:
 - simple_overlays (colored masks without annotations)
@@ -35,15 +34,13 @@ _REAL_FG_CLASS_IDS = [o.class_id for o in REAL_CLINICAL_ORGANS]
 
 
 def create_simple_overlay(image, pred_mask, with_text=True):
-    """
-    Create simple colored overlay showing predicted masks.
-    
+    """Create simple colored overlay showing predicted masks.
+
     Args:
         image: (H, W) or (H, W, 3) grayscale or RGB image
         pred_mask: (H, W) multiclass prediction
         with_text: Add text annotations (False for cleaned version)
     """
-    # Convert to RGB
     if len(image.shape) == 2:
         image = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
     else:
@@ -78,10 +75,9 @@ def create_simple_overlay(image, pred_mask, with_text=True):
 
 
 def create_difference_map(gt_mask, pred_mask, with_legend=True):
-    """
-    Create error/difference map.
+    """Create error/difference map.
     Green = Correct, Red = False Positive, Blue = Missed
-    
+
     Args:
         gt_mask: (H, W) ground truth multiclass
         pred_mask: (H, W) prediction multiclass
@@ -117,7 +113,6 @@ def create_difference_map(gt_mask, pred_mask, with_legend=True):
     diff_map[all_fn] = [255, 0, 0]   # Blue
     
     if with_legend:
-        # Add legend
         legend_height = 120
         legend_width = 250
         legend_x = 10
@@ -130,16 +125,13 @@ def create_difference_map(gt_mask, pred_mask, with_legend=True):
             legend_bg, 0.3, overlay, 0.7, 0
         )
         
-        # Border
         cv2.rectangle(diff_map, (legend_x, legend_y), 
                      (legend_x + legend_width, legend_y + legend_height), 
                      (0, 0, 0), 2)
         
-        # Legend items
         item_height = 30
         box_size = 20
         
-        # Title
         cv2.putText(diff_map, "Legend:", 
                    (legend_x + 10, legend_y + 25),
                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
@@ -175,16 +167,14 @@ def create_difference_map(gt_mask, pred_mask, with_legend=True):
 
 
 def create_difference_v3(image, gt_mask, pred_mask, with_legend=True):
-    """
-    Create difference overlaid on original image (semi-transparent).
-    
+    """Create difference overlaid on original image (semi-transparent).
+
     Args:
         image: (H, W) or (H, W, 3) original image
         gt_mask: (H, W) ground truth
         pred_mask: (H, W) prediction
         with_legend: Add legend
     """
-    # Convert to RGB
     if len(image.shape) == 2:
         image = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
     else:
@@ -193,7 +183,6 @@ def create_difference_v3(image, gt_mask, pred_mask, with_legend=True):
     diff_map = image.copy()
     overlay = image.copy()
     
-    # Collect pixels
     all_tp = np.zeros(gt_mask.shape, dtype=bool)
     all_fp = np.zeros(gt_mask.shape, dtype=bool)
     all_fn = np.zeros(gt_mask.shape, dtype=bool)
@@ -261,25 +250,21 @@ def create_difference_v3(image, gt_mask, pred_mask, with_legend=True):
 
 
 def create_gt_vs_pred_overlay(image, gt_mask, pred_mask):
-    """
-    Create side-by-side GT (left) vs Prediction (right).
-    
+    """Create side-by-side GT (left) vs Prediction (right).
+
     Args:
         image: (H, W) or (H, W, 3) original
         gt_mask: (H, W) ground truth
         pred_mask: (H, W) prediction
-    
+
     Returns:
         combined: (H, W*2, 3) side-by-side image
     """
-    # Create overlays
     gt_overlay = create_simple_overlay(image, gt_mask, with_text=False)
     pred_overlay = create_simple_overlay(image, pred_mask, with_text=False)
     
-    # Concatenate horizontally
     combined = np.concatenate([gt_overlay, pred_overlay], axis=1)
     
-    # Add labels
     cv2.putText(combined, "Ground Truth", (10, 30),
                cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
     cv2.putText(combined, "Prediction", (gt_overlay.shape[1] + 10, 30),
@@ -292,7 +277,6 @@ def save_difference_as_pdf(gt_mask, pred_mask, output_path):
     """Save difference map as PDF for publication."""
     H, W = gt_mask.shape
     
-    # Collect pixels
     all_tp = np.zeros((H, W), dtype=bool)
     all_fp = np.zeros((H, W), dtype=bool)
     all_fn = np.zeros((H, W), dtype=bool)
@@ -325,9 +309,8 @@ save_difference_as_eps = save_difference_as_pdf
 
 
 def process_model_visualizations(model_dir, data_root):
-    """
-    Process all test images for one model directory.
-    
+    """Process all test images for one model directory.
+
     Args:
         model_dir: Path to model output (e.g., outputs/visualizations/Baseline/case1_multiorgan_box_realdata)
         data_root: Path to data directory for loading original images/masks
@@ -349,7 +332,6 @@ def process_model_visualizations(model_dir, data_root):
         print(f"  Skipping {model_dir.name} ({exc})")
         return
     
-    # Create output directories
     simple_overlays_dir = test_dir / "simple_overlays"
     difference_dir = test_dir / "difference"
     difference_v2_dir = test_dir / "difference_v2"
@@ -374,7 +356,6 @@ def process_model_visualizations(model_dir, data_root):
               cleaned_diff_5_dir, cleaned_gt_vs_pred_dir]:
         d.mkdir(parents=True, exist_ok=True)
     
-    # Process each prediction
     pred_files = list(predictions_dir.glob("*.png"))
     
     for pred_file in tqdm(pred_files, desc=f"  {model_dir.parent.name}/{model_dir.name}"):
@@ -396,7 +377,6 @@ def process_model_visualizations(model_dir, data_root):
             print(f"    Warning: Failed to load {case_id}")
             continue
         
-        # Generate visualizations
         
         # 1. Simple overlays
         simple_overlay = create_simple_overlay(image, pred_mask, with_text=True)
@@ -463,7 +443,6 @@ def main():
     print(f"Data root: {data_root}")
     print(f"{'='*80}\n")
     
-    # Find all model directories
     model_dirs = []
     for model_type in ["Baseline", "Optimization"]:
         type_dir = viz_dir / model_type
@@ -472,7 +451,6 @@ def main():
     
     print(f"Found {len(model_dirs)} models to process\n")
     
-    # Process each model
     for model_dir in model_dirs:
         process_model_visualizations(model_dir, data_root)
     

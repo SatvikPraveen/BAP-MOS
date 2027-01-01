@@ -1,7 +1,7 @@
-"""Shared stratified site-loop export for method / baseline ``run_test_inference`` CLIs.
+"""Shared stratified site-loop export for method / baseline `run_test_inference` CLIs.
 
-Pooled prostate: one folder per ``site_tests/<site>/`` under ``output_dir`` plus
-``sites.json``. Non-pooled: single bundle under ``output_dir``.
+Pooled prostate: one folder per `site_tests/<site>/` under `output_dir` plus
+`sites.json`. Non-pooled: single bundle under `output_dir`.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def resolve_splits_subdir(
     cli_splits: Optional[str],
     data_root: str | Path,
 ) -> str:
-    """Prefer config, then CLI, then taxonomy default. Treat JSON ``null`` as missing."""
+    """Prefer config, then CLI, then taxonomy default. Treat JSON `null` as missing."""
     from bapmos.train.training_taxonomy import default_splits_subdir
 
     for candidate in (cfg_splits, cli_splits):
@@ -39,7 +39,7 @@ def resolve_splits_subdir(
 
 
 def resolve_torch_device(requested: str = "cuda"):
-    """Map ``cuda`` / ``cuda:N`` to CPU when CUDA is unavailable."""
+    """Map `cuda` / `cuda:N` to CPU when CUDA is unavailable."""
     import torch
 
     req = (requested or "cuda").strip()
@@ -49,7 +49,7 @@ def resolve_torch_device(requested: str = "cuda"):
 
 
 def load_run_config(run_dir: Path, checkpoint: Path) -> dict:
-    """Load ``config.json`` beside the checkpoint, else the checkpoint ``config`` blob."""
+    """Load `config.json` beside the checkpoint, else the checkpoint `config` blob."""
     import torch
 
     cfg_path = run_dir / "config.json"
@@ -71,7 +71,7 @@ def write_sites_json(
     *,
     run_name: Optional[str] = None,
 ) -> None:
-    """Write ``<output_dir>/sites.json`` listing the exported site subfolders (and ``run_name``)."""
+    """Write `<output_dir>/sites.json` listing the exported site subfolders (and `run_name`)."""
     payload: dict[str, Any] = {"sites": list(site_labels)}
     if run_name is not None:
         payload["run_name"] = run_name
@@ -95,10 +95,10 @@ def export_stratified_sites(
     evaluation_meta_extra: Optional[MetaExtraFn] = None,
     run_name: Optional[str] = None,
 ) -> list[str]:
-    """Run ``export_stratified_test_bundle`` once per test site; return site labels.
+    """Run `export_stratified_test_bundle` once per test site; return site labels.
 
-    For pooled prostate, ``splits_subdir`` of the form ``site_tests/<site>`` exports
-    only that site (needed after a per-site ``nnUNetv2_predict``).
+    For pooled prostate, `splits_subdir` of the form `site_tests/<site>` exports
+    only that site (needed after a per-site `nnUNetv2_predict`).
     """
     from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
 
@@ -126,7 +126,7 @@ def export_stratified_sites(
         site_iter = list(iter_test_split_datasets(data_root, splits_subdir=splits_subdir))
 
     # Sites are exported (and scored) independently: pooled prostate gets one bundle
-    # per site under ``<output_dir>/<site>/``; other datasets write a single bundle.
+    # per site under `<output_dir>/<site>/`; other datasets write a single bundle.
     for label, test_ds in site_iter:
         site_labels.append(label)
         site_out = output_dir / label if pooled else output_dir

@@ -1,11 +1,10 @@
-"""
-Scale-aware prompt *geometry* for PFUS1-advanced experiments.
+"""Scale-aware prompt *geometry* for PFUS1-advanced experiments.
 
-The RNG (``stable_rng_from_id(sample_id, seed + epoch)``) is unchanged — only the
+The RNG (`stable_rng_from_id(sample_id, seed + epoch)`) is unchanged - only the
 sampling *rules* (ring width, box margin) adapt to image or organ scale.
 
-Canonical ``configs/pfus1`` uses fixed ``ring_width: 20`` and is not affected unless
-``ring_width_mode`` / ``box_margin_mode`` are set explicitly in that config.
+Canonical `configs/pfus1` uses fixed `ring_width: 20` and is not affected unless
+`ring_width_mode` / `box_margin_mode` are set explicitly in that config.
 """
 
 from __future__ import annotations
@@ -35,13 +34,12 @@ def resolve_ring_width(
     image_hw: Optional[Tuple[int, int]] = None,
     organ_area_px: Optional[int] = None,
 ) -> int:
-    """
-    Resolve a single ring width (image-level or organ-level modes).
+    """Resolve a single ring width (image-level or organ-level modes).
 
-    Modes (``ring_width_mode``):
-      - ``fixed``: ``ring_width`` pixels
-      - ``scale_image``: ``max(ring_width_min, round(ring_width_image_frac * min(H, W)))``
-      - ``scale_organ``: ``max(ring_width_min, round(ring_width_organ_frac * sqrt(area)))``
+    Modes (`ring_width_mode`):
+      - `fixed`: `ring_width` pixels
+      - `scale_image`: `max(ring_width_min, round(ring_width_image_frac * min(H, W)))`
+      - `scale_organ`: `max(ring_width_min, round(ring_width_organ_frac * sqrt(area)))`
     """
     mode = str(cfg.get("ring_width_mode", "fixed")).lower()
     if mode == "fixed":
@@ -86,10 +84,9 @@ def expand_box_proportional(
     image_hw: Optional[Tuple[int, int]] = None,
     margin_min_px: int = 1,
 ) -> np.ndarray:
-    """
-    Expand box by ``margin_frac`` of its width/height (scale-aware box context).
+    """Expand box by `margin_frac` of its width/height (scale-aware box context).
 
-    ``box``: [x_min, y_min, x_max, y_max] (list or ndarray from ``compute_bounding_box``)
+    `box`: [x_min, y_min, x_max, y_max] (list or ndarray from `compute_bounding_box`)
     """
     box_arr = np.asarray(box, dtype=np.int64)
     x_min, y_min, x_max, y_max = (int(v) for v in box_arr.tolist())
@@ -147,10 +144,9 @@ def sample_per_organ_points_with_scale_aware_geometry(
     rng=None,
     organ_to_class: Optional[Dict[str, int]] = None,
 ) -> Dict[str, Optional[Dict[str, np.ndarray]]]:
-    """
-    Per-organ positive/negative points with scale-aware ring width per organ.
+    """Per-organ positive/negative points with scale-aware ring width per organ.
 
-    Uses the same ``rng`` as fixed-geometry sampling — only ``ring_width`` varies.
+    Uses the same `rng` as fixed-geometry sampling - only `ring_width` varies.
     """
     if organ_to_class is None:
         organ_to_class = REAL_CLINICAL_ORGAN_TO_CLASS

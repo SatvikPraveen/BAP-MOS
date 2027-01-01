@@ -1,6 +1,6 @@
 # BAP-MOS: CPU-only machine (analysis, preprocessing, tests)
 #
-# From the repository root, in a fresh virtual environment (Python 3.10 or 3.11)::
+# From the repository root, in a fresh virtual environment (Python 3.10 or 3.11):
 #
 #   python3.10 -m venv .venv
 #   source .venv/bin/activate          # Windows: .venv\Scripts\activate

@@ -1,12 +1,11 @@
-"""
-MedSAM-**initialized** SAM ViT-B decoder fine-tuning with box prompts.
+"""MedSAM-initialized SAM ViT-B decoder fine-tuning with box prompts.
 
-This is **not** frozen MedSAM fixed-box inference: it builds SAM ViT-B, loads
+This is not frozen MedSAM fixed-box inference: it builds SAM ViT-B, loads
 MedSAM-compatible weights, then trains the mask decoder only (same protocol as
-``bapmos.multiorgan.train_sam_multiorgan_decoder_box``). Paper label:
-**MedSAM-init + box decoder fine-tuning**.
+`bapmos.multiorgan.train_sam_multiorgan_decoder_box`). Paper label:
+MedSAM-init + box decoder fine-tuning.
 
-Requires Meta ViT-B architecture file for ``sam_model_registry`` init, then loads
+Requires Meta ViT-B architecture file for `sam_model_registry` init, then loads
 MedSAM (or other compatible) weights on top.
 
 Example:
@@ -16,10 +15,10 @@ Example:
         --sam_checkpoint models/sam_base/sam_vit_b_01ec64.pth \\
         --medsam_checkpoint models/medsam/medsam_vit_b.pth
 
-Checkpoints default: ``runs/ExternalBaselines/medsam_init/<run_name>/``; optional
-``--run_root runs/pfus1/ExternalBaselines`` for cohort-specific layouts.
+Checkpoints default: `runs/ExternalBaselines/medsam_init/<run_name>/`; optional
+`--run_root runs/pfus1/ExternalBaselines` for cohort-specific layouts.
 
-Resume with ``--resume auto`` and a fixed ``--run_name``.
+Resume with `--resume auto` and a fixed `--run_name`.
 """
 
 from __future__ import annotations
@@ -45,7 +44,7 @@ from bapmos.external_baselines.baseline_training_protocol import (
     PFUS1_PATIENCE,
     force_external_baseline_ce_dice_loss,
 )
-from bapmos.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
+from bapmos.metrics.checkpoint_selection import add_checkpoint_objective_cli, apply_checkpoint_objective_cli
 from bapmos.evaluation.baseline_epoch_monitoring import init_external_baseline_wandb
 from bapmos.external_baselines.medsam_init.weight_loader import apply_medsam_encoder_init
 from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
@@ -61,7 +60,7 @@ from bapmos.paths import (
     resolve_training_data_root,
     resolve_under_project,
 )
-from bapmos.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
+from bapmos.train.training_taxonomy import default_splits_subdir, get_baseline_taxonomy_profile
 
 
 def _apply_training_cli_overrides(
@@ -79,9 +78,9 @@ def _apply_training_cli_overrides(
 def main() -> None:
     """Train (or resume / test-only evaluate) the MedSAM-init box-prompt decoder baseline.
 
-    Builds SAM ViT-B via ``SAMMultiOrganTrainer`` (decoder-only, AdamW with
-    weight_decay 1e-4, flat LR), overlays MedSAM weights, and writes ``config.json``
-    and checkpoints under ``<run_root>/medsam_init/<run_name>/``. Epoch, patience and
+    Builds SAM ViT-B via `SAMMultiOrganTrainer` (decoder-only, AdamW with
+    weight_decay 1e-4, flat LR), overlays MedSAM weights, and writes `config.json`
+    and checkpoints under `<run_root>/medsam_init/<run_name>/`. Epoch, patience and
     batch defaults follow the PFUS1 vs. clinical production protocol.
     """
     root = project_root()

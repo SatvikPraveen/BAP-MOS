@@ -1,4 +1,4 @@
-# Legacy CE+Dice, fixed-ring, MSD-only protocol — see experiments/prostate/legacy/README.md.
+# Legacy CE+Dice, fixed-ring, MSD-only protocol - see experiments/prostate/legacy/README.md.
 # Adaptive prompt-policy variant compared in the paper. Run with
 # python -m bapmos.legacy.optimization.trainer; see docs/RUNNING.md.
 # Train via: python -m bapmos.legacy.optimization.trainer --config <this> --experiment <name>

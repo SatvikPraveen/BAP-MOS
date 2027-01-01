@@ -1,24 +1,11 @@
-"""
-Variance-bounded UCB-Tuned bandit for per-organ prompt selection.
+"""Per-organ UCB-Tuned bandit over the prompt types box, point and both.
 
-Action space A = {'box', 'point', 'both'}. Each organ maintains an independent
-bandit with a FIFO sliding window of block rewards in [0, 1] (default W=50).
+For arm a after t committed blocks, with the rewards of the last W blocks:
 
-For arm a after t block updates (t incremented only in ``commit_block_reward``)::
+    V_a   = var_a + sqrt(2 ln(t) / N_a)
+    UCB_a = Q_a + sqrt(ln(t) / N_a * min(0.25, V_a))
 
-    σ²_a = Var(rewards in window)   (sample variance, ddof=1)
-    V_a  = σ²_a + sqrt(2 ln(max(1,t)) / N_a)
-    Ṽ_a  = min(0.25, V_a)
-    Bonus_a = sqrt(ln(max(1,t)) / N_a · Ṽ_a)
-    UCB_a = Q_a + Bonus_a
-
-Arms with N_a = 0 score +inf. Selection is round-robin for the first
-``warmup_blocks_per_arm * len(arms)`` blocks, then uniform-random among arms with
-fewer than ``min_pulls_per_arm`` commits, then argmax UCB (random tie-break).
-
-**Critical:** ``select_arm()`` does NOT increment t or N_a. Only ``commit_block_reward``
-increments them when validation rewards are committed at block end.
-"""
+t and N_a only change in commit_block_reward, at the end of a block, never in select_arm."""
 
 from __future__ import annotations
 
@@ -33,12 +20,10 @@ from bapmos.method.types import Action, BlockState, DEFAULT_ARMS
 
 
 class VarianceBoundedUCBTuned:
-    """
-    Single-organ variance-bounded UCB-Tuned bandit.
+    """UCB-Tuned bandit for one organ.
 
-    ``memory='sliding'`` (default): Q and σ² over the last ``window_size`` rewards.
-    ``memory='cumulative'``: Q and σ² over all N committed rewards (legacy core/).
-    """
+    memory="sliding" computes Q and the variance over the last window_size rewards,
+    memory="cumulative" over all of them."""
 
     def __init__(
         self,
@@ -79,7 +64,7 @@ class VarianceBoundedUCBTuned:
         return list(self._rewards[arm])
 
     def _t_eff(self) -> int:
-        """Use max(1, t) inside log terms before the first commit."""
+        """At least 1, so that the log is defined before the first commit."""
         return max(1, self.t)
 
     def _empirical_variance(self, arm: Action) -> float:
@@ -89,9 +74,7 @@ class VarianceBoundedUCBTuned:
         return float(np.var(data, ddof=1))
 
     def _variance_bound(self, arm: Action) -> float:
-        """
-        V_a = σ²_a + sqrt(2 ln(t) / N_a),  Ṽ_a = min(0.25, V_a).
-        """
+        """min(0.25, V_a)"""
         n_a = self.N_a[arm]
         if n_a == 0:
             return 0.25
@@ -111,9 +94,10 @@ class VarianceBoundedUCBTuned:
         return self.Q_a[arm] + bonus
 
     def select_arm(self) -> Action:
-        """
-        Select arm for the next block. Does NOT increment t or N_a.
-        """
+        """Arm for the next block.
+
+        Round-robin for the first warmup_blocks_per_arm * len(arms) blocks, then a random arm among
+        those below min_pulls_per_arm, then the highest UCB with random tie-breaking."""
         total_warmup = self.warmup_blocks_per_arm * len(self.arms)
         if self.t < total_warmup:
             idx = self.t % len(self.arms)
@@ -133,9 +117,7 @@ class VarianceBoundedUCBTuned:
         return selected
 
     def commit_block_reward(self, arm: Action, reward: float) -> None:
-        """
-        Commit reward (clipped to [0, 1]) at block end: update the window, Q_a, N_a, and t.
-        """
+        """Store the reward (clipped to [0, 1]) and update Q_a, N_a and t."""
         if arm not in self.arms:
             raise ValueError(f"Unknown arm: {arm}")
         r = float(np.clip(reward, 0.0, 1.0))
@@ -148,7 +130,7 @@ class VarianceBoundedUCBTuned:
         self.t += 1
 
     def get_statistics(self) -> Dict[str, Any]:
-        """Statistics aligned with legacy ``bapmos.legacy.optimization`` bandit W&B keys."""
+        """Numbers for W&B, with the same keys as the legacy bandits."""
         total = max(self.t, 1)
         return {
             "t": self.t,
@@ -166,7 +148,7 @@ class VarianceBoundedUCBTuned:
 
 
 class PerOrganBanditPolicy:
-    """Independent VarianceBoundedUCBTuned per organ."""
+    """One independent bandit per organ."""
 
     def __init__(
         self,
@@ -196,15 +178,13 @@ class PerOrganBanditPolicy:
         }
 
     def select_arm(self, organ: str) -> Action:
-        """Select the next arm for ``organ`` (does not advance t or N_a)."""
         return self.bandits[organ].select_arm()
 
     def commit_block_reward(self, organ: str, arm: Action, reward: float) -> None:
-        """Commit one block reward for ``organ``'s ``arm`` (advances that organ's t and N_a)."""
         self.bandits[organ].commit_block_reward(arm, reward)
 
     def select_block_arms(self, organs: List[str]) -> Dict[str, Action]:
-        """Arms for one block: an independent draw per organ (``organs`` order)."""
+        """{organ: arm} for one block."""
         return {organ: self.select_arm(organ) for organ in organs if organ in self.bandits}
 
     def commit_block_rewards(
@@ -212,7 +192,6 @@ class PerOrganBanditPolicy:
         arms_by_organ: Mapping[str, Action],
         rewards: Mapping[str, float],
     ) -> None:
-        """Commit each organ's block reward to that organ's bandit."""
         for organ, arm in arms_by_organ.items():
             if organ in rewards:
                 self.commit_block_reward(organ, arm, float(rewards[organ]))
@@ -221,7 +200,7 @@ class PerOrganBanditPolicy:
         return self.bandits[organ].get_statistics()
 
     def get_all_statistics(self) -> Dict[str, Any]:
-        """Comprehensive stats for W&B (mirrors legacy per-organ UCB bandit layout)."""
+        """Numbers for W&B, same layout as the legacy per-organ UCB bandit."""
         per_organ_stats = {
             organ: self.get_statistics_for_organ(organ) for organ in self.organs
         }
@@ -259,7 +238,7 @@ class PerOrganBanditPolicy:
         }
 
     def load_state(self, state: Dict[str, Any]) -> None:
-        """Restore bandit state from :meth:`export_state`."""
+        """Restore bandit state from `export_state`."""
         if list(state.get("organs_list", [])) != list(self.organs):
             raise ValueError("Checkpoint organ list does not match current policy.")
         if list(state.get("arms", [])) != list(self.arms):
@@ -292,8 +271,7 @@ class PerOrganBanditPolicy:
 
 
 class GlobalBanditPolicy(PerOrganBanditPolicy):
-    """
-    One UCB-Tuned bandit shared by every organ (global-selector ablation).
+    """One UCB-Tuned bandit shared by every organ (global-selector ablation).
 
     Each block selects a single arm for all organs, and the committed reward is the
     mean of the per-organ block rewards. Every organ key maps to the same bandit
@@ -365,10 +343,9 @@ class GlobalBanditPolicy(PerOrganBanditPolicy):
 
 
 class FixedSchedulePolicy:
-    """
-    Fixed prompt-mix schedule with no learning (fixed-ratio control).
+    """Fixed prompt-mix schedule with no learning (fixed-ratio control).
 
-    Each block draws one arm per organ with probabilities proportional to ``weights``
+    Each block draws one arm per organ with probabilities proportional to `weights`
     (e.g. Box:Point:Both = 2:3:5). Rewards are ignored. Test-time prompting uses the
     highest-weight arm, the convention of the legacy fixed-ratio runs.
     """
@@ -486,7 +463,7 @@ def build_prompt_policy(
     memory: RewardMemory = "sliding",
     fixed_weights: Optional[Mapping[str, float]] = None,
 ) -> PromptPolicy:
-    """Policy for ``bandit.scope``: ``per_organ`` (BAP-MOS), ``global`` or ``fixed``."""
+    """Policy for `bandit.scope`: `per_organ` (BAP-MOS), `global` or `fixed`."""
     if scope == "fixed":
         if not fixed_weights:
             raise ValueError("bandit.scope=fixed requires bandit.fixed_weights")
@@ -506,10 +483,9 @@ def build_prompt_policy(
 
 
 class BlockScheduler:
-    """
-    Hold bandit arms fixed for K training batches; commit rewards only at block end.
+    """Hold bandit arms fixed for K training batches; commit rewards only at block end.
 
-    ``begin_block`` selects arms (no t/N_a increment). ``end_block`` commits block
+    `begin_block` selects arms (no t/N_a increment). `end_block` commits block
     rewards and advances bandit time steps.
     """
 
@@ -535,20 +511,17 @@ class BlockScheduler:
         return dict(arms)
 
     def register_batch(self, n_batches: int = 1) -> bool:
-        """
-        Increment the in-block **dataloader-step** counter by ``n_batches``.
+        """Increment the in-block dataloader-step counter by `n_batches`.
 
-        Counts loader iterations, not samples. Passing ``len(batch)`` would treat
-        ``block_size_batches`` as a sample budget (wrong for ``batch_size > 1``).
+        Counts loader iterations, not samples. Passing `len(batch)` would treat
+        `block_size_batches` as a sample budget (wrong for `batch_size > 1`).
         Returns True if the block just completed.
         """
         self.state.batches_in_block += int(n_batches)
         return self.state.batches_in_block >= self.block_size_batches
 
     def end_block(self, rewards: Mapping[str, float]) -> None:
-        """
-        Commit rewards for organs in the current block; reset block state.
-        """
+        """Commit rewards for organs in the current block; reset block state."""
         self.policy.commit_block_rewards(self.state.arms_by_organ, rewards)
         self.state = BlockState(arms_by_organ={}, batches_in_block=0)
 

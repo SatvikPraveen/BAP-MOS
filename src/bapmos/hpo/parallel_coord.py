@@ -20,8 +20,8 @@ from bapmos.hpo.trial_utils import (
 def count_sibling_tpe_workers(*, exclude_job_id: str | None = None) -> int:
     """Count other outer-loop TPE Slurm jobs (RUNNING+PENDING) for this user.
 
-    Matches job names set by workers, or ``HPO_SIBLING_JOB_NAME_RE`` if set.
-    Default pattern: ``pi-bapmos-*-tpe-t<digits>`` (covers legacy ``s1`` names).
+    Matches job names set by workers, or `HPO_SIBLING_JOB_NAME_RE` if set.
+    Default pattern: `pi-bapmos-*-tpe-t<digits>` (covers legacy `s1` names).
     """
     pattern = os.environ.get(
         "HPO_SIBLING_JOB_NAME_RE",
@@ -57,8 +57,7 @@ def wait_parallel_running_registration(
     poll_seconds: float | None = None,
     max_wait_seconds: float | None = None,
 ) -> None:
-    """
-  Before suggesting params, wait until parallel sibling workers have registered
+    """Before suggesting params, wait until parallel sibling workers have registered
   RUNNING trials in Optuna (2–5 min poll by default).
 
   Skipped when HPO_WAIT_PARALLEL_RUNNING=0 or no sibling TPE workers are queued.
@@ -142,8 +141,7 @@ def run_one_trial_ask_tell(
     max_attempts: int | None = None,
     startup_missing_keys_fn: Callable | None = None,
 ) -> bool:
-    """
-  Suggest one trial via study.ask(), pruning duplicates on CPU before training.
+    """Suggest one trial via study.ask(), pruning duplicates on CPU before training.
 
   Returns True when a trial completes with a new COMPLETE result.
   """

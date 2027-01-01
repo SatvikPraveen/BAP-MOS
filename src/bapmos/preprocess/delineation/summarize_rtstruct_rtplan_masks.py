@@ -1,13 +1,12 @@
-"""
-Summarize RTSTRUCT (RS.*.dcm) and RTPLAN (RP.*.dcm) metadata and relate it to
+"""Summarize RTSTRUCT (RS.*.dcm) and RTPLAN (RP.*.dcm) metadata and relate it to
 segmentation masks on disk (combined_masks + per-organ PNG counts).
 
-**Path contract.** Case IDs use the package underscore form (``simulation``,
-``case_1``, ``case_2``). DICOM folders are resolved via
-``bapmos.preprocess.prostate.rtstruct_dicom_roots``. Mask roots use
-``simulation_dataset_dir`` / ``real_case_dataset_dir`` (BAPMOS ``data/prostate/...``,
+Path contract. Case IDs use the package underscore form (`simulation`,
+`case_1`, `case_2`). DICOM folders are resolved via
+`bapmos.preprocess.prostate.rtstruct_dicom_roots`. Mask roots use
+`simulation_dataset_dir` / `real_case_dataset_dir` (BAPMOS `data/prostate/...`,
 with optional parent-layout fallbacks). Outputs always write under the BAPMOS
-checkout (``project_root()``).
+checkout (`project_root()`).
 
 Run from BAPMOS checkout root::
 
@@ -40,7 +39,7 @@ DEFAULT_CASE_IDS: Tuple[str, ...] = ("simulation", "case_1", "case_2")
 def _repo_root() -> Path:
     """Optional parent layout for DICOM/mask corpora; else BAPMOS checkout.
 
-    Outputs still go under ``project_root()`` so reports land in the package tree
+    Outputs still go under `project_root()` so reports land in the package tree
     even when this command reads DICOM/masks from outside the checkout.
     """
     return research_tree_root() or project_root()
@@ -57,7 +56,7 @@ def _masks_root_for_case(case_id: str) -> Path:
 
 
 def find_rs_rp(dicom_dir: Path) -> Tuple[Optional[Path], Optional[Path]]:
-    """First (sorted) ``RS.*.dcm`` and ``RP.*.dcm`` in ``dicom_dir``, or ``None`` for each missing."""
+    """First (sorted) `RS.*.dcm` and `RP.*.dcm` in `dicom_dir`, or `None` for each missing."""
     rs = sorted(dicom_dir.glob("RS.*.dcm"))
     rp = sorted(dicom_dir.glob("RP.*.dcm"))
     return (rs[0] if rs else None, rp[0] if rp else None)
@@ -81,9 +80,9 @@ def referenced_series_uids_from_rtstruct(ds: pydicom.dataset.FileDataset) -> Lis
 
 
 def count_mr_slices_for_series(dicom_dir: Path, series_uid: str) -> int:
-    """Count MR.*.dcm in ``dicom_dir`` matching ``series_uid``.
+    """Count MR.*.dcm in `dicom_dir` matching `series_uid`.
 
-    Opens every MR file with ``stop_before_pixels=True``; acceptable for summary
+    Opens every MR file with `stop_before_pixels=True`; acceptable for summary
     use but can be slow on very large DICOM directories.
     """
     n = 0
@@ -98,7 +97,7 @@ def count_mr_slices_for_series(dicom_dir: Path, series_uid: str) -> int:
 
 
 def contour_counts_by_roi_number(ds: pydicom.dataset.FileDataset) -> Dict[int, int]:
-    """Number of contour items per ``ReferencedROINumber`` in ``ROIContourSequence``."""
+    """Number of contour items per `ReferencedROINumber` in `ROIContourSequence`."""
     out: Dict[int, int] = {}
     seq = getattr(ds, "ROIContourSequence", None)
     if not seq:
@@ -160,7 +159,7 @@ def summarize_rtplan(path: Path) -> Dict[str, Any]:
 
 
 def canonical_segmentation_organ(roi_name: str) -> Optional[str]:
-    """Heuristic ROI-name → coarse mask organ bucket (not a semantic ontology).
+    """Heuristic ROI-name -> coarse mask organ bucket (not a semantic ontology).
 
     Matching is substring / exact-name heuristics only; it does not consult
     DICOM coded concepts or a controlled vocabulary.
@@ -176,7 +175,7 @@ def canonical_segmentation_organ(roi_name: str) -> Optional[str]:
         return "PTV"
     if n in ("ptv1",):
         return "PTV1"
-    # Check PTV1 before the generic ``ptv`` prefix, which would also match it.
+    # Check PTV1 before the generic `ptv` prefix, which would also match it.
     if "ptv1" in n.replace(" ", ""):
         return "PTV1"
     if n.startswith("ptv"):
@@ -191,12 +190,12 @@ def canonical_segmentation_organ(roi_name: str) -> Optional[str]:
 
 
 def mask_organ_summary(masks_root: Path) -> Dict[str, Any]:
-    """Compatibility scan of historical mask layouts under ``masks_root``.
+    """Compatibility scan of historical mask layouts under `masks_root`.
 
     Checks, in order of preference for *combined* counts:
-    ``masks/combined_masks/``, flat ``masks/*_combined_mask.png``, and (for
-    per-organ binaries) sibling ``masks_png/``. These are not all equally
-    canonical — prefer ``masks/combined_masks/`` for training.
+    `masks/combined_masks/`, flat `masks/*_combined_mask.png`, and (for
+    per-organ binaries) sibling `masks_png/`. These are not all equally
+    canonical - prefer `masks/combined_masks/` for training.
     """
     combined_dir = masks_root / "masks" / "combined_masks"
     flat_dir = masks_root / "masks"
@@ -267,7 +266,7 @@ def build_case_report(
 ) -> Dict[str, Any]:
     """Combine RTSTRUCT, RTPLAN, MR slice count and on-disk mask summary for one case.
 
-    Sets ``report["error"]`` and returns early when the DICOM directory or RTSTRUCT
+    Sets `report["error"]` and returns early when the DICOM directory or RTSTRUCT
     is missing. The MR slice count uses only the first referenced series UID.
     """
     report: Dict[str, Any] = {
@@ -322,7 +321,7 @@ def build_case_report(
 
 
 def render_text(reports: List[Dict[str, Any]]) -> str:
-    """Plain-text rendering of :func:`build_case_report` results."""
+    """Plain-text rendering of `build_case_report` results."""
     lines: List[str] = []
     for rep in reports:
         cid = rep["case_id"]
@@ -394,7 +393,7 @@ def render_text(reports: List[Dict[str, Any]]) -> str:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Summarize all default cases and write ``summary.json`` and ``summary.txt`` under ``--out``."""
+    """Summarize all default cases and write `summary.json` and `summary.txt` under `--out`."""
     p = argparse.ArgumentParser(
         description="Summarize RS/RP DICOM and relate to mask folders."
     )

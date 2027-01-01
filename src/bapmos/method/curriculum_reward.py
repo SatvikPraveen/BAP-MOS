@@ -1,21 +1,9 @@
-"""
-Curriculum-driven boundary reward for BAP-MOS.
+"""MSD reward whose clipping threshold shrinks over training.
 
-The allowable error threshold decays exponentially across training epochs::
+    tau_E = max(tau_min, tau_max * gamma^E)
+    reward = 1 - min(MSD, tau_E) / tau_E
 
-    τ_E = max(τ_min, τ_max · γ^E)
-
-where γ is chosen so τ reaches τ_min at ``decay_fraction`` of ``max_epochs``::
-
-    γ = (τ_min / τ_max)^(1 / (decay_fraction · max_epochs))
-
-Given validation MSD for organ o at block ending at epoch E, the bandit reward is::
-
-    R_{t,o}^{(E)} = 1 - min(MSD_{t,o}, τ_E) / τ_E
-
-which lies in the closed interval [0, 1] when MSD ≥ 0
-(equals 1 at MSD = 0; equals 0 when MSD ≥ τ_E).
-"""
+gamma is set so that tau reaches tau_min after decay_fraction of max_epochs."""
 
 from __future__ import annotations
 
@@ -28,8 +16,7 @@ def compute_gamma(
     max_epochs: int,
     decay_fraction: float = 0.8,
 ) -> float:
-    """
-  Derive γ so τ_E hits τ_min at epoch ``int(decay_fraction * max_epochs)``.
+    """Derive γ so τ_E hits τ_min at epoch `int(decay_fraction * max_epochs)`.
 
     γ = (τ_min / τ_max)^(1 / (decay_fraction · max_epochs))
     """
@@ -57,8 +44,7 @@ def tau_at_epoch(
     decay_fraction: float = 0.8,
     gamma: Optional[float] = None,
 ) -> float:
-    """
-    Curriculum threshold at epoch E (0-based or 1-based — use consistently).
+    """Curriculum threshold at epoch E (0-based or 1-based - use consistently).
 
     τ_E = max(τ_min, τ_max · γ^E)
     """
@@ -79,9 +65,7 @@ def curriculum_reward(
     decay_fraction: float = 0.8,
     gamma: Optional[float] = None,
 ) -> float:
-    """
-    R_{t,o}^{(E)} = 1 - min(MSD, τ_E) / τ_E  ∈ [0, 1].
-    """
+    """R_{t,o}^{(E)} = 1 - min(MSD, τ_E) / τ_E  ∈ [0, 1]."""
     tau_e = tau_at_epoch(
         epoch,
         tau_max=tau_max,

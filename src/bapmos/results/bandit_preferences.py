@@ -1,6 +1,6 @@
 """Per-organ learned prompt preferences from BAP-MOS checkpoints.
 
-Reads ``bandit_state`` from each run's ``best_checkpoint.pth`` (the state used for
+Reads `bandit_state` from each run's `best_checkpoint.pth` (the state used for
 test-time prompting) and writes one row per (run, organ, arm) with the pull count N_a,
 the windowed mean reward Q_a, the selection share and whether the arm is the test-time
 choice (highest Q_a). A second table gives mean ± std over runs per (organ, arm).
@@ -10,7 +10,7 @@ choice (highest Q_a). A second table gives mean ± std over runs per (organ, arm
       --out results/camera_ready/bandit_preferences
 
 Organs whose arms all have N_a = 0 never received a probe reward; they are flagged
-``never_rewarded`` because their test-time arm falls back to the first arm (box).
+`never_rewarded` because their test-time arm falls back to the first arm (box).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import torch
 
 
 def preference_rows(run_dir: Path) -> List[Dict[str, Any]]:
-    """One row per (organ, arm) from ``run_dir/best_checkpoint.pth``."""
+    """One row per (organ, arm) from `run_dir/best_checkpoint.pth`."""
     ckpt_path = Path(run_dir) / "best_checkpoint.pth"
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     state = ckpt.get("bandit_state") or {}

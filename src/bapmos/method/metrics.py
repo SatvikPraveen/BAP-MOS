@@ -1,9 +1,6 @@
-"""
-Boundary metrics for ``bapmos.method`` (standalone; no import from legacy core).
+"""Mean surface distance for the rewards and validation.
 
-Mean Surface Distance (MSD / ASSD) is used for curriculum rewards and validation.
-Empty boundaries return ``None`` so callers can skip missing surfaces.
-"""
+Returns None when either mask has no boundary."""
 
 from __future__ import annotations
 
@@ -34,8 +31,7 @@ def mean_surface_distance(
     gt_mask: np.ndarray,
     pixel_spacing: Tuple[float, float] = (1.0, 1.0),
 ) -> Optional[float]:
-    """
-    Mean Surface Distance (MSD / ASSD) in millimeters (or pixel-units if spacing is 1).
+    """Mean Surface Distance (MSD / ASSD) in millimeters (or pixel-units if spacing is 1).
 
     MSD(P, G) = mean( {d(p, G) for p in P} ∪ {d(g, P) for g in G} )
     """

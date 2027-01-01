@@ -21,7 +21,7 @@ from .dataset_single_organ import SingleOrganDataset
 
 
 def stable_rng_from_id(sample_id: str, base_seed: int):
-    """Return a NumPy generator seeded by an FNV-1a hash of ``sample_id`` + ``base_seed``."""
+    """Return a NumPy generator seeded by an FNV-1a hash of `sample_id` + `base_seed`."""
     h = 2166136261
     for c in (sample_id + str(base_seed)):
         h ^= ord(c)
@@ -30,7 +30,7 @@ def stable_rng_from_id(sample_id: str, base_seed: int):
 
 
 def dice_coefficient(pred, gt):
-    """Binary Dice between ``pred`` and ``gt``; 1.0 when both are empty."""
+    """Binary Dice between `pred` and `gt`; 1.0 when both are empty."""
     pred = pred.astype(bool)
     gt = gt.astype(bool)
     inter = np.logical_and(pred, gt).sum()
@@ -160,9 +160,9 @@ class SingleOrganInference:
         return pred_full
 
     def run_split(self, data_root: str, split: str, out_dir: Path):
-        """Predict every slice of ``split`` that contains the organ and write results to ``out_dir``.
+        """Predict every slice of `split` that contains the organ and write results to `out_dir`.
 
-        Saves ``predictions/<id>_pred.png`` (0/255) and per-slice Dice in ``metrics.csv``.
+        Saves `predictions/<id>_pred.png` (0/255) and per-slice Dice in `metrics.csv`.
         """
         out_dir.mkdir(parents=True, exist_ok=True)
         pred_dir = out_dir / "predictions"
@@ -191,7 +191,7 @@ class SingleOrganInference:
 
 
 def main():
-    """CLI entry point: run single-organ inference on one split (default output ``<ckpt_dir>/inference_<split>``)."""
+    """CLI entry point: run single-organ inference on one split (default output `<ckpt_dir>/inference_<split>`)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", type=str, required=True)
     ap.add_argument("--data_root", type=str, default=None)

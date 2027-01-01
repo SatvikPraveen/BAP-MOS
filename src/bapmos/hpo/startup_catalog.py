@@ -17,7 +17,7 @@ from bapmos.hpo.trial_utils import search_params_key, trial_flat_params
 STARTUP_CATALOG_SEED = 42
 STARTUP_CATALOG_FILENAME_SUFFIX = "_startup_catalog.csv"
 
-# Matches ``trial_overrides_searched_clip_scale_organ`` bounds.
+# Matches `trial_overrides_searched_clip_scale_organ` bounds.
 _DIM_SPECS: tuple[tuple[str, str, float, float, int | None], ...] = (
     ("clip_max_mm", "int", 5.0, 30.0, 1),
     ("alpha", "float", 0.05, 0.15, None),
@@ -95,10 +95,9 @@ def generate_startup_catalog(
     n_startup: int | None = None,
     seed: int = STARTUP_CATALOG_SEED,
 ) -> List[Dict[str, Any]]:
-    """
-    Baseline anchor + ``n_startup - 1`` Latin-hypercube configs in the 5-D box.
+    """Baseline anchor + `n_startup - 1` Latin-hypercube configs in the 5-D box.
 
-    All vectors are unique and deterministic for a given ``seed``.
+    All vectors are unique and deterministic for a given `seed`.
     """
     n = n_startup if n_startup is not None else n_startup_trials_for_suite(hpo_suite)
     if n < 1:
@@ -149,7 +148,7 @@ def write_startup_catalog(catalog: Sequence[Dict[str, Any]], path: Path) -> Path
 
 
 def read_startup_catalog(path: Path) -> List[Dict[str, Any]]:
-    """Read a catalog CSV written by :func:`write_startup_catalog` (types re-normalized)."""
+    """Read a catalog CSV written by `write_startup_catalog` (types re-normalized)."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -275,8 +274,7 @@ def startup_workers_needed(
     *,
     slurm_tpe_workers: int = 0,
 ) -> int:
-    """
-    How many Slurm workers to submit for startup phase.
+    """How many Slurm workers to submit for startup phase.
 
     Counts catalog configs still missing a successful COMPLETE trial. Also
     submits workers to drain WAITING/RUNNING startup trials when no Slurm job

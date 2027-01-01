@@ -15,21 +15,15 @@ Accepted to the IEEE BIBM 2026 ML4BMI workshop.
 
 </div>
 
-## Overview
+SAM can be prompted with a box, with points, or with both, and which of these works best is not the same for every organ. BAP-MOS lets a bandit decide. Each organ has its own UCB-Tuned bandit that picks a prompt type for a block of training batches and gets its reward from Dice, MSD and HD95 on a small validation set. Only the SAM (or MedSAM) mask decoder is trained.
 
-BAP-MOS is a bandit-based adaptive prompting framework for boundary-sensitive multi-organ ultrasound segmentation. It dynamically selects prompting strategies based on organ-specific segmentation performance, enabling adaptive prompt allocation without modifying the foundation-model backbone.
-
-The framework is evaluated on prostate TRUS and bladder PFUS ultrasound datasets using SAM/MedSAM-based segmentation backbones.
-
-## Framework
+We test it on prostate TRUS and on bladder PFUS ultrasound.
 
 ![BAP-MOS framework](assets/BAPMOS_Framework.png)
 
-*Overview of the BAP-MOS framework.*
+## Results
 
-## Main results
-
-Mean ± std over three training seeds (42, 43, 44). Prostate distances (MSD, HD95) are in millimetres; PFUS1 distances are in pixel-equivalent units. Per-seed outputs and the collation procedure are in [`docs/RESULTS.md`](docs/RESULTS.md).
+Mean ± std over three training seeds (42, 43, 44). Prostate distances (MSD, HD95) are in millimetres; PFUS1 distances are in pixel-equivalent units. [`docs/RESULTS.md`](docs/RESULTS.md) explains how the tables are built.
 
 ### Prostate TRUS (pooled test)
 
@@ -42,26 +36,26 @@ Mean ± std over three training seeds (42, 43, 44). Prostate distances (MSD, HD9
 | **BAP-MOS (SAM)**    | **0.982 ± 0.001** | **0.482 ± 0.016** | **0.204 ± 0.023** |
 | **BAP-MOS (MedSAM)** | **0.979 ± 0.006** | **0.577 ± 0.032** | **0.229 ± 0.013** |
 
-### External bladder PFUS1 generalization
+### Bladder PFUS1
 
 | Method               | Dice ↑            | HD95 (px) ↓       | MSD (px) ↓        |
 | -------------------- | ----------------- | ----------------- | ----------------- |
 | FPN                  | 0.710             | —                 | —                 |
 | **BAP-MOS (MedSAM)** | **0.849 ± 0.007** | **10.062 ± 0.55** | **5.034 ± 0.015** |
 
-Every method is scored on the native grid of the reference annotation with the dataset's physical pixel spacing; see [Evaluation grid](docs/RESULTS.md#evaluation-grid).
+The FPN row is quoted from García et al. (2024), we did not rerun it. All our runs are scored at the original size of the annotation, not on the 256x256 decoder output (see [Evaluation grid](docs/RESULTS.md#evaluation-grid)).
 
 ## Installation
 
-Python 3.10 or 3.11. The requirement files pin the full stack; there is no package install, and modules run from the repository root with `src/` on `PYTHONPATH`.
+Python 3.10 or 3.11. There is no package to install: run everything from the repository root with `src/` on `PYTHONPATH`.
 
 ```bash
 git clone https://github.com/SatvikPraveen/BAP-MOS.git
 cd BAP-MOS
 
-pip install -r requirements.txt        # core: training, preprocessing, inference
+pip install -r requirements.txt        # training, preprocessing, inference
 pip install -r requirements-hpo.txt    # Optuna, for the outer TPE loop
-pip install -r requirements_dev.txt    # pytest and notebook extras (optional)
+pip install -r requirements_dev.txt    # optional: pytest and notebooks
 
 export PYTHONPATH="$(pwd)/src${PYTHONPATH:+:$PYTHONPATH}"   # scripts/bapmos.sh sets this for you
 ```
@@ -81,95 +75,93 @@ curl -L -o models/sam_base/sam_vit_b_01ec64.pth https://dl.fbaipublicfiles.com/s
 curl -L -o models/medsam/medsam_vit_b.pth https://zenodo.org/records/10689643/files/medsam_vit_b.pth
 ```
 
-The weights are not redistributed here; see [`docs/WEIGHTS.md`](docs/WEIGHTS.md).
+More on the weights, including a check that MedSAM loaded properly, is in [`docs/WEIGHTS.md`](docs/WEIGHTS.md).
 
 ## Data
 
-BAP-MOS is evaluated on **prostate TRUS** (a phantom simulation and two clinical cohorts, pooled) and **bladder PFUS1** ([Solís-Martín et al., 2025](https://www.cs.us.es/~dsolis/en/pfus1.html)). Neither dataset is redistributed. Build or link them into:
+- Prostate TRUS: a phantom simulation and two clinical cohorts, pooled.
+- Bladder PFUS1: [Solís-Martín et al., 2025](https://www.cs.us.es/~dsolis/en/pfus1.html).
 
-```text
-data/prostate/pooled/    pooled prostate TRUS
-data/bladder/pfus1/      PFUS1
+The data is not in this repository. Put it (or a link to it) here:
+
+```
+data/prostate/pooled/
+data/bladder/pfus1/
 ```
 
 Preparation steps are in [`docs/PREPROCESS.md`](docs/PREPROCESS.md) and the README files under [`data/`](data/).
 
 ## Reproducing the results
 
-Each step runs from the repository root. Commands are shown for pooled prostate; [`docs/RUNNING.md`](docs/RUNNING.md) has the full command ladder, including PFUS1.
+These are the commands for prostate. All the others, including PFUS1, are in [`docs/RUNNING.md`](docs/RUNNING.md).
 
-**1. Preprocess**
+1\. Preprocess (`--dry-run` only prints the steps)
 
 ```bash
 ./scripts/bapmos.sh preprocess-prostate --dry-run
 ./scripts/bapmos.sh preprocess-bladder --dry-run
 ```
 
-**2. Outer loop: TPE search** (ranked by fold-balanced validation MSD)
+2\. Outer loop: search the hyperparameters with TPE. This can be skipped, since the values we selected are already in `experiments/`.
 
 ```bash
-# One trial as a smoke test; the full budget is in experiments/prostate/bapmos/outer_loop/tpe/
+# one trial to see that it works, the paper uses 100
 python -m bapmos.hpo.study_runner run --hpo-suite bapmos_bo --dataset pooled --n-trials 1
 ```
 
-**3. Inner loop: train BAP-MOS** with the exported parameters, for each of the three seeds ([`docs/SEEDS.md`](docs/SEEDS.md))
+3\. Inner loop: train BAP-MOS with the selected values, once per seed ([`docs/SEEDS.md`](docs/SEEDS.md))
 
 ```bash
 python -m bapmos.method.bap_mos_trainer --version bapmos --dataset pooled --experiment pooled_seed42
 ```
 
-Always pass `--version` and `--dataset` so the selected parameters are merged ([`docs/INNER_OUTER_LOOP.md`](docs/INNER_OUTER_LOOP.md)).
+Without `--version` and `--dataset` the selected values are not loaded ([`docs/INNER_OUTER_LOOP.md`](docs/INNER_OUTER_LOOP.md)).
 
-**4. Baselines**, also with three seeds (example: U-Net)
+4\. Baselines, also with three seeds (here U-Net)
 
 ```bash
 python -m bapmos.external_baselines.unet.train_multiclass --data_root data/prostate/pooled --seed 42 --run_name pooled_seed42
 ```
 
-**5. Test export and result tables**
+5\. Test metrics and tables
 
 ```bash
 python -m bapmos.method.run_test_inference --help
 bash scripts/populate_results_prostate.sh
 ```
 
-Run artifacts (`runs/`, `inference_output/`, W&B logs, Optuna databases) are created locally and are not committed.
+`runs/`, `inference_output/`, the W&B logs and the Optuna databases are git-ignored.
 
 ## Repository structure
 
-```text
-BAP-MOS/
-├── assets/                  # Figures
-├── configs/                 # Shared protocol and dataset configurations
-├── experiments/             # Paper experiment definitions, selected parameters, ablations
-├── src/bapmos/
-│   ├── method/              # BAP-MOS trainer, bandit, prompt geometry, reward
-│   ├── hpo/                 # Outer-loop TPE and search baselines
-│   ├── losses/              # Decoder training losses
-│   ├── metrics/             # Evaluation grid, validation and checkpoint metrics
-│   ├── inference_output/    # Test-split export (metrics, predictions, panels)
-│   ├── external_baselines/  # U-Net, nnU-Net, MedSAM baselines
-│   ├── preprocess/          # Prostate, bladder and delineation preprocessing
-│   ├── results/             # Result collation
-│   └── legacy/              # Fixed-schedule and policy ablations
-├── scripts/                 # Execution helpers
-├── docs/                    # Reproduction and experiment documentation
-├── tests/                   # Unit and smoke tests (pytest)
-├── data/                    # Dataset placeholders; data not distributed
-├── models/                  # SAM / MedSAM checkpoint locations
-└── results/                 # Collated result tables
+```
+configs/       shared protocol and dataset settings
+experiments/   config of every experiment, with the selected hyperparameters
+src/bapmos/
+    method/              trainer, bandit, prompts, reward
+    hpo/                 outer loop (TPE, random, greedy, heuristic)
+    losses/, metrics/
+    external_baselines/  U-Net, nnU-Net, MedSAM
+    multiorgan/          SAM with box or point prompts
+    legacy/              fixed-ratio and policy experiments
+    preprocess/          prostate and bladder data
+    inference_output/    test export
+    results/             tables over seeds
+scripts/       shell wrappers
+tests/
+docs/
 ```
 
-## Documentation
+## Docs
 
-- Training protocol and the two loops: [`docs/INNER_OUTER_LOOP.md`](docs/INNER_OUTER_LOOP.md)
-- Experiment ladder and search ablations: [`docs/EXPERIMENT_LADDER.md`](docs/EXPERIMENT_LADDER.md), [`docs/SEARCH_METHODS.md`](docs/SEARCH_METHODS.md)
-- Inference, evaluation grid and result tables: [`docs/RESULTS.md`](docs/RESULTS.md)
-- Runtime artifact layout: [`docs/RUNTIME_LAYOUT.md`](docs/RUNTIME_LAYOUT.md)
+- [`RUNNING.md`](docs/RUNNING.md): all commands
+- [`INNER_OUTER_LOOP.md`](docs/INNER_OUTER_LOOP.md): the method in code, schedules and losses
+- [`EXPERIMENT_LADDER.md`](docs/EXPERIMENT_LADDER.md): which folder belongs to which table of the paper
+- [`SEARCH_METHODS.md`](docs/SEARCH_METHODS.md): the four search methods
+- [`EXTENDED_EXPERIMENTS.md`](docs/EXTENDED_EXPERIMENTS.md): controls and ablations of the camera-ready version
+- [`RESULTS.md`](docs/RESULTS.md), [`RUNTIME_LAYOUT.md`](docs/RUNTIME_LAYOUT.md): where outputs go and how the tables are built
 
 ## Citation
-
-If you find BAP-MOS useful in your research, please cite:
 
 ```bibtex
 @misc{praveen2026bapmosbanditbasedadaptiveprompting,
@@ -187,4 +179,4 @@ If this was useful, a star helps others find it.
 
 ## License
 
-Released under the MIT License; see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

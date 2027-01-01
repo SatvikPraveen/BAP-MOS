@@ -1,8 +1,8 @@
 """Stratified test export for legacy optimization checkpoints (ratios, policies).
 
-Uses ``OptimizationInference`` with the standard ``export_stratified_test_bundle``
+Uses `OptimizationInference` with the standard `export_stratified_test_bundle`
 layout (per-site under pooled prostate). Primary seed-42 only unless
-``--force-inference-output``.
+`--force-inference-output`.
 """
 
 from __future__ import annotations
@@ -36,9 +36,9 @@ def run_legacy_optimization_test_export(
 ) -> None:
     """Run a legacy optimization checkpoint on every test split and write the stratified test bundle.
 
-    Pooled prostate roots get one subfolder per test site plus ``sites.json``;
-    other roots write directly into ``output_dir``. Refuses non-primary-seed
-    runs unless ``force_inference_output`` is set.
+    Pooled prostate roots get one subfolder per test site plus `sites.json`;
+    other roots write directly into `output_dir`. Refuses non-primary-seed
+    runs unless `force_inference_output` is set.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent
@@ -104,7 +104,7 @@ def run_legacy_optimization_test_export(
 
 
 def main() -> None:
-    """CLI wrapper around :func:`run_legacy_optimization_test_export`."""
+    """CLI wrapper around `run_legacy_optimization_test_export`."""
     p = argparse.ArgumentParser(
         description=(
             "Export legacy optimization test split under inference_output/ "

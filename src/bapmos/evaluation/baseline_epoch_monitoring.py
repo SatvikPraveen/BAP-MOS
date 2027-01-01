@@ -1,8 +1,7 @@
-"""
-Shared epoch / test monitoring helpers for baseline trainers (UNet, SAM, legacy BAP-MOS).
+"""Shared epoch / test monitoring helpers for baseline trainers (UNet, SAM, legacy BAP-MOS).
 
 Organ-balanced summaries match
-``bapmos.metrics.baseline_validation_metrics.organ_balanced_validation_summary``.
+`bapmos.metrics.baseline_validation_metrics.organ_balanced_validation_summary`.
 """
 
 from __future__ import annotations
@@ -54,7 +53,7 @@ def validation_checkpoint_scores(
 def summarize_evaluator_metrics(
     evaluator: MetricsEvaluator,
 ) -> Optional[Dict[str, Optional[float]]]:
-    """Organ-balanced + slice-pooled summaries from filled ``MetricsEvaluator``."""
+    """Organ-balanced + slice-pooled summaries from filled `MetricsEvaluator`."""
     if not evaluator.per_slice_metrics:
         return None
     organ_bal = organ_balanced_validation_summary(evaluator)
@@ -73,7 +72,7 @@ def per_organ_wandb_dict(
     organ_labels: List[str],
     prefix: str,
 ) -> Dict[str, float]:
-    """Per-organ MSD/HD95/Dice means as ``{prefix}/organ/{Organ}/{metric}_mean`` W&B keys."""
+    """Per-organ MSD/HD95/Dice means as `{prefix}/organ/{Organ}/{metric}_mean` W&B keys."""
     out: Dict[str, float] = {}
     for organ in organ_labels:
         agg = evaluator.aggregate_metrics(organ_name=organ)
@@ -94,7 +93,7 @@ def per_organ_wandb_dict(
 def csv_metric_cell(
     metrics: Optional[Dict[str, Optional[float]]], key: str
 ) -> Any:
-    """``metrics[key]`` for a CSV cell, or ``""`` when missing."""
+    """`metrics[key]` for a CSV cell, or `""` when missing."""
     if not metrics:
         return ""
     v = metrics.get(key)
@@ -116,7 +115,7 @@ def build_epoch_wandb_log(
     train_per_organ_wandb: Optional[Dict[str, float]] = None,
     extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """WandB dict aligned with legacy ``bapmos.legacy.optimization.trainer`` epoch logging."""
+    """WandB dict aligned with legacy `bapmos.legacy.optimization.trainer` epoch logging."""
     log: Dict[str, Any] = {
         "epoch": epoch,
         "train/loss": train_loss,
@@ -214,7 +213,7 @@ def build_test_wandb_log(
     evaluator: Optional[MetricsEvaluator] = None,
     organ_labels: Optional[List[str]] = None,
 ) -> Dict[str, float]:
-    """Map test-result keys to ``test/*`` W&B keys, plus per-organ means when an evaluator is given."""
+    """Map test-result keys to `test/*` W&B keys, plus per-organ means when an evaluator is given."""
     log: Dict[str, float] = {}
     mapping = {
         "test_loss": "test/loss",

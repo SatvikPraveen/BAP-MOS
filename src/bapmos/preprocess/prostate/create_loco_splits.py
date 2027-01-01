@@ -8,10 +8,10 @@ fall in train and test. LOCO holds out one clinical cohort entirely::
     val   = val of the remaining cohorts
 
 Only clinical cohorts are held out; the simulation phantom always stays in training.
-Writes ``<pooled>/splits_loco/heldout_<cohort>/{train,val,test}.txt`` plus
-``manifest.json`` (counts and sha256 of every list). Trainers use it through
-``common.splits_subdir: splits_loco/heldout_<cohort>``; test export then scores the
-held-out cohort under ``<output_dir>/<cohort>/``.
+Writes `<pooled>/splits_loco/heldout_<cohort>/{train,val,test}.txt` plus
+`manifest.json` (counts and sha256 of every list). Trainers use it through
+`common.splits_subdir: splits_loco/heldout_<cohort>`; test export then scores the
+held-out cohort under `<output_dir>/<cohort>/`.
 
 Run once, before any LOCO training job::
 
@@ -39,7 +39,7 @@ def _sha256(path: Path) -> str:
 
 
 def cohort_split_lists() -> Dict[str, Dict[str, List[str]]]:
-    """Per-cohort train/val/test lists from each cohort's ``splits_stratified/``."""
+    """Per-cohort train/val/test lists from each cohort's `splits_stratified/`."""
     out: Dict[str, Dict[str, List[str]]] = {}
     for name, root, _is_sim in COHORTS:
         splits = Path(root) / "splits_stratified"
@@ -53,7 +53,7 @@ def loco_lists(
     cohorts: Dict[str, Dict[str, List[str]]],
     heldout: str,
 ) -> Dict[str, List[str]]:
-    """Train/val/test lists with ``heldout`` as the test cohort."""
+    """Train/val/test lists with `heldout` as the test cohort."""
     if heldout not in cohorts:
         raise ValueError(f"Unknown cohort {heldout!r}; have {sorted(cohorts)}")
     test = [n for split in ("train", "val", "test") for n in cohorts[heldout][split]]
@@ -71,7 +71,7 @@ def loco_lists(
 
 
 def write_loco_splits(pooled_root: Path, *, check_only: bool = False) -> Dict[str, dict]:
-    """Write (or, with ``check_only``, verify) every LOCO split and its manifest."""
+    """Write (or, with `check_only`, verify) every LOCO split and its manifest."""
     cohorts = cohort_split_lists()
     images = pooled_root / "images"
     manifests: Dict[str, dict] = {}

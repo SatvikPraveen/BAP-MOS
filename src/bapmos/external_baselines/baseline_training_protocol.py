@@ -1,9 +1,9 @@
 """Shared external-baseline training protocol (BAP-MOS production parity).
 
-Loss policy (see ``bapmos.losses.loss_policy``):
+Loss policy (see `bapmos.losses.loss_policy`):
 
-- **BAP-MOS method** (``bapmos.method``, SAM or MedSAM init): Kervadec-style.
-- **External / multiorgan / legacy baselines**: regional CE+Dice only.
+- BAP-MOS method (`bapmos.method`, SAM or MedSAM init): Kervadec-style.
+- External / multiorgan / legacy baselines: regional CE+Dice only.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def production_wandb_tags(
 ) -> List[str]:
     """Build the W&B tag list for a production external-baseline run.
 
-    ``experiment`` defaults to ``production_seed<seed>`` (seed 42 when unset); ``extra``
+    `experiment` defaults to `production_seed<seed>` (seed 42 when unset); `extra`
     tags are appended without duplicates.
     """
     if experiment is None:
@@ -67,7 +67,7 @@ def production_wandb_tags(
 
 
 def setup_wandb_metric_axes() -> None:
-    """Make ``epoch`` the step axis for all ``train/``, ``val/`` and ``test/`` W&B metrics."""
+    """Make `epoch` the step axis for all `train/`, `val/` and `test/` W&B metrics."""
     import wandb
 
     wandb.define_metric("epoch")
@@ -77,7 +77,7 @@ def setup_wandb_metric_axes() -> None:
 
 
 def log_epoch_wandb(log_dict: Dict[str, Any]) -> None:
-    """Log one epoch dict using ``epoch`` as the step axis (BAP-MOS style)."""
+    """Log one epoch dict using `epoch` as the step axis (BAP-MOS style)."""
     import wandb
 
     if wandb.run is None:

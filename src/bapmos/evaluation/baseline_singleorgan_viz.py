@@ -49,7 +49,7 @@ def run_singleorgan_baseline_test_visualizations(
     run_dir: Path,
     viz: Dict[str, Any],
 ) -> None:
-    """Panels under ``run_dir / test_results / visualizations`` (same layout as multi-organ baseline)."""
+    """Panels under `run_dir / test_results / visualizations` (same layout as multi-organ baseline)."""
     selection = viz.get("selection", "all")
     max_n = viz.get("max")
     seed = int(viz.get("seed", 42))

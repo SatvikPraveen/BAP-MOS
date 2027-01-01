@@ -1,8 +1,7 @@
-"""
-Precompute frozen SAM image embeddings for PFUS1 frames (decoder-only training speedup).
+"""Precompute frozen SAM image embeddings for PFUS1 frames (decoder-only training speedup).
 
-Each output ``.pt`` uses ``ResizeLongestSide``, ``sam.preprocess``, and ``image_encoder``,
-matching :class:`segment_anything.Sam` and the optimization trainer's image path.
+Each output `.pt` uses `ResizeLongestSide`, `sam.preprocess`, and `image_encoder`,
+matching `segment_anything.Sam` and the optimization trainer's image path.
 """
 
 from __future__ import annotations
@@ -44,11 +43,10 @@ def _collect_jobs(
     split_names: Sequence[str],
     limit: int,
 ) -> List[Tuple[str, str, Path, str]]:
-    """
-    Returns list of (split_name, sample_id_slash, image_path, stem_filename).
+    """Returns list of (split_name, sample_id_slash, image_path, stem_filename).
 
-    ``stem_filename`` is ``P000_frame_000`` used for flat ``{stem}.pt`` output.
-    Images are always read from ``pfus1_image_root()`` (raw tree); ``data_root``
+    `stem_filename` is `P000_frame_000` used for flat `{stem}.pt` output.
+    Images are always read from `pfus1_image_root()` (raw tree); `data_root`
     only supplies the split list files.
     """
     splits_dir = data_root / splits_subdir
@@ -100,9 +98,9 @@ def _load_existing_meta(
 def main(argv: Sequence[str] | None = None) -> int:
     """Encode every frame in the selected split lists with a frozen SAM image encoder.
 
-    Writes one ``{Pxxx_frame_yyy}.pt`` per frame (``image_embedding``, ``original_size``,
-    ``input_size``, checkpoint basename) plus ``manifest.csv`` and ``manifest.json``
-    under ``--output_dir``. Existing ``.pt`` files are kept unless ``--overwrite``.
+    Writes one `{Pxxx_frame_yyy}.pt` per frame (`image_embedding`, `original_size`,
+    `input_size`, checkpoint basename) plus `manifest.csv` and `manifest.json`
+    under `--output_dir`. Existing `.pt` files are kept unless `--overwrite`.
     """
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     p = argparse.ArgumentParser(

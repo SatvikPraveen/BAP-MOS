@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Thin helpers for BAP-MOS; run from anywhere (the script changes to the repository root).
-# Sets PYTHONPATH=src — no editable / pyproject install required.
+# Sets PYTHONPATH=src - no editable / pyproject install required.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:$PYTHONPATH}"

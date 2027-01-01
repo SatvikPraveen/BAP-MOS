@@ -1,20 +1,19 @@
-"""
-Compose BAP-MOS training configs: version × dataset × experiment overrides.
+"""Compose BAP-MOS training configs: version × dataset × experiment overrides.
 
 Preferred (production / paper path)::
 
     python -m bapmos.method.bap_mos_trainer \\
       --version bapmos --dataset pooled --experiment pooled_seed42
 
-``--version`` + ``--dataset`` merges ``configs/common/protocol.yaml``, site
-``common.yaml``, suite ``version.yaml``, and ``selected/`` when
-``parameter_source: bayesian_selected``.
+`--version` + `--dataset` merges `configs/common/protocol.yaml`, site
+`common.yaml`, suite `version.yaml`, and `selected/` when
+`parameter_source: bayesian_selected`.
 
-Advanced (as-is YAML only; does **not** merge site common or ``selected/``)::
+Advanced (as-is YAML only; does not merge site common or `selected/`)::
 
     python -m bapmos.method.bap_mos_trainer --config path/to/fully_specified.yaml
 
-See ``docs/INNER_OUTER_LOOP.md``.
+See `docs/INNER_OUTER_LOOP.md`.
 """
 
 from __future__ import annotations
@@ -29,7 +28,7 @@ from bapmos.method.data_adapter import load_yaml_config, repo_root
 
 
 def package_config_dir() -> Path:
-    """Shared YAML under ``configs/`` (protocol, site commons, optional suite trees)."""
+    """Shared YAML under `configs/` (protocol, site commons, optional suite trees)."""
     return repo_root() / "configs"
 
 
@@ -41,7 +40,7 @@ def bladder_bapmos_experiments_dir() -> Path:
     return repo_root() / "experiments" / "bladder" / "bapmos"
 
 
-# Legacy path aliases → experiments/.
+# Legacy path aliases -> experiments/.
 def prostate_investigation_config_dir() -> Path:
     return prostate_bapmos_experiments_dir()
 
@@ -50,7 +49,7 @@ def bladder_pop_investigation_config_dir() -> Path:
     return bladder_bapmos_experiments_dir()
 
 
-# Suite roots outside ``configs/<suite>/`` (live under ``experiments/``).
+# Suite roots outside `configs/<suite>/` (live under `experiments/`).
 # outer_loop = HPO / search trial training; inner_loop = production with selected HPs.
 EXTERNAL_SUITE_DIRS: Dict[str, Path] = {
     "bapmos_outer_loop": prostate_bapmos_experiments_dir() / "outer_loop" / "tpe",
@@ -73,7 +72,7 @@ EXTERNAL_SUITE_DIRS: Dict[str, Path] = {
 }
 
 
-# CLI version key → suite dir under experiments/ (see EXTERNAL_SUITE_DIRS) or configs/
+# CLI version key -> suite dir under experiments/ (see EXTERNAL_SUITE_DIRS) or configs/
 SUITE_BY_VERSION: Dict[str, str] = {
     "bapmos_outer_loop": "bapmos_outer_loop",
     "bapmos_outer_loop_random": "bapmos_outer_loop_random",
@@ -91,7 +90,7 @@ SUITE_BY_VERSION: Dict[str, str] = {
     "bapmos_camera_ready_pfus1_medsam": "bapmos_camera_ready_pfus1_medsam",
 }
 
-# Removed pre-rename keys — do not silently remap (public API must stay unambiguous).
+# Removed pre-rename keys - do not silently remap (public API must stay unambiguous).
 REMOVED_VERSION_KEYS: Dict[str, str] = {
     "bapmos_inner_loop": (
         "Removed: --version bapmos_inner_loop. "
@@ -130,8 +129,8 @@ SUITES_WITH_SELECTED_PARAMS = frozenset(
     }
 )
 
-# Default ``selected/`` folder under each suite root when ``BAPMOS_SELECTED_SUBDIR`` unset.
-# Prostate method ablations live under ``selected/<method>/``; main paper = TPE.
+# Default `selected/` folder under each suite root when `BAPMOS_SELECTED_SUBDIR` unset.
+# Prostate method ablations live under `selected/<method>/`; main paper = TPE.
 SUITE_DEFAULT_SELECTED_SUBDIR: Dict[str, str] = {
     "bapmos": "selected/tpe",
     "bapmos_medsam_pooled": "selected",
@@ -142,8 +141,8 @@ SUITE_DEFAULT_SELECTED_SUBDIR: Dict[str, str] = {
     "bapmos_camera_ready_pfus1_medsam": "selected/paper_tpe",
 }
 
-# Prostate SAM search-method ablations that share the ``bapmos`` suite but must not
-# collide under the same ``runs/.../inner_loop/pooled_seed*`` folder.
+# Prostate SAM search-method ablations that share the `bapmos` suite but must not
+# collide under the same `runs/.../inner_loop/pooled_seed*` folder.
 PROSTATE_SAM_SEARCH_METHODS = frozenset({"tpe", "random", "greedy", "heuristic"})
 
 # Env: set to 1/true to compose/train against generation-0 placeholder selected YAMLs.
@@ -151,7 +150,7 @@ ALLOW_PLACEHOLDER_SELECTED_ENV = "BAPMOS_ALLOW_PLACEHOLDER_SELECTED"
 
 
 def normalize_version_key(version: str) -> str:
-    """Lower-case, hyphens→underscores; non-``bapmos*`` keys get a ``v`` prefix."""
+    """Lower-case, hyphens->underscores; non-`bapmos*` keys get a `v` prefix."""
     key = version.lower().replace("-", "_")
     if key.startswith("bapmos"):
         return key
@@ -173,7 +172,7 @@ def suite_dir_for_version(version: str) -> Optional[str]:
 
 
 def is_suite_version(version: str) -> bool:
-    """True if ``version`` maps to a suite directory (False for unknown or removed keys)."""
+    """True if `version` maps to a suite directory (False for unknown or removed keys)."""
     try:
         return suite_dir_for_version(version) is not None
     except ValueError:
@@ -200,7 +199,7 @@ def _load_yaml_path(path: Path) -> dict:
 
 
 def dataset_filename(dataset: str) -> str:
-    """Canonical dataset fragment name for a CLI dataset alias (e.g. ``case_1`` → ``case1``)."""
+    """Config name for a CLI dataset alias (e.g. `case_1` -> `case1`)."""
     key = dataset.lower().replace("-", "").replace("_", "")
     aliases = {
         "simulation": "simulation",
@@ -230,7 +229,7 @@ def _dataset_fragment_from_site_common(
     dataset_name: str,
     data_root: str,
 ) -> Dict[str, Any]:
-    """Wrap flat ``configs/<site>/common.yaml`` keys into a compose-able fragment."""
+    """Wrap flat `configs/<site>/common.yaml` keys into a compose-able fragment."""
     raw = _load_yaml_path(common_path)
     common = {k: v for k, v in raw.items() if k not in ("wandb_project",)}
     common.setdefault("data_root", data_root)
@@ -251,7 +250,7 @@ def _dataset_fragment_from_site_common(
 
 
 def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
-    """Load dataset YAML from experiments/configs trees or site ``common.yaml`` fallbacks."""
+    """Load dataset YAML from experiments/configs trees or site `common.yaml` fallbacks."""
     fname = dataset_filename(dataset)
     candidates = [
         prostate_bapmos_experiments_dir() / "datasets" / f"{fname}.yaml",
@@ -297,7 +296,7 @@ def load_dataset_fragment(dataset: str) -> Dict[str, Any]:
 
 
 def load_suite_version_fragment(suite_dir: str) -> Dict[str, Any]:
-    """Load ``version.yaml`` from an external suite root or ``configs/<suite_dir>/``."""
+    """Load `version.yaml` from an external suite root or `configs/<suite_dir>/`."""
     if suite_dir in EXTERNAL_SUITE_DIRS:
         path = EXTERNAL_SUITE_DIRS[suite_dir] / "version.yaml"
     else:
@@ -308,7 +307,7 @@ def load_suite_version_fragment(suite_dir: str) -> Dict[str, Any]:
 
 
 def load_suite_dataset_fragment(suite_dir: str, dataset: str) -> Optional[Dict[str, Any]]:
-    """Optional per-dataset overrides under suite ``datasets/`` (package or external)."""
+    """Optional per-dataset overrides under suite `datasets/` (package or external)."""
     fname = f"{dataset_filename(dataset)}.yaml"
     candidates: List[Path] = []
     if suite_dir in EXTERNAL_SUITE_DIRS:
@@ -321,11 +320,10 @@ def load_suite_dataset_fragment(suite_dir: str, dataset: str) -> Optional[Dict[s
 
 
 def normalize_selected_subdir(subdir: str) -> str:
-    """
-    Normalize ``BAPMOS_SELECTED_SUBDIR`` / CLI aliases.
+    """Normalize `BAPMOS_SELECTED_SUBDIR` / CLI aliases.
 
-    Accepts bare search-method names (``tpe``, ``random``, …) and expands them to
-    ``selected/<method>`` so operators are not forced to remember the prefix.
+    Accepts bare search-method names (`tpe`, `random`, …) and expands them to
+    `selected/<method>`.
     """
     s = (subdir or "").strip().strip("/")
     if not s:
@@ -345,7 +343,7 @@ def resolve_selected_subdir(suite_dir: str) -> str:
 
 
 def selected_hyperparameters_path(suite_dir: str, dataset: str) -> Path:
-    """Exact path compose expects for ``selected/<dataset>.yaml`` (no fallback)."""
+    """Exact path compose expects for `selected/<dataset>.yaml` (no fallback)."""
     fname = f"{dataset_filename(dataset)}.yaml"
     selected_subdir = resolve_selected_subdir(suite_dir)
     if suite_dir in EXTERNAL_SUITE_DIRS:
@@ -364,7 +362,7 @@ def load_selected_hyperparameters(suite_dir: str, dataset: str) -> Optional[Dict
 
 
 def parameter_source(cfg: Dict[str, Any]) -> Optional[str]:
-    """Return ablation.parameter_source when set (e.g. ``bayesian_selected``)."""
+    """Return ablation.parameter_source when set (e.g. `bayesian_selected`)."""
     raw = cfg.get("ablation", {}).get("parameter_source")
     return str(raw) if raw else None
 
@@ -380,7 +378,7 @@ def _placeholder_selected_allowed() -> bool:
 
 
 def selection_generation(meta_block: Optional[Dict[str, Any]]) -> int:
-    """Return ``selection_meta.generation`` (missing → 0 = placeholder)."""
+    """Return `selection_meta.generation` (missing -> 0 = placeholder)."""
     if not isinstance(meta_block, dict):
         return 0
     raw = meta_block.get("generation", 0)
@@ -391,7 +389,7 @@ def selection_generation(meta_block: Optional[Dict[str, Any]]) -> int:
 
 
 def search_method_from_selected_subdir(selected_subdir: str) -> Optional[str]:
-    """``selected/tpe`` → ``tpe``; bare ``tpe`` → ``tpe``; ``selected`` → None."""
+    """`selected/tpe` -> `tpe`; bare `tpe` -> `tpe`; `selected` -> None."""
     parts = normalize_selected_subdir(selected_subdir).strip("/").split("/")
     if len(parts) >= 2 and parts[0] == "selected" and parts[1] in PROSTATE_SAM_SEARCH_METHODS:
         return parts[1]
@@ -407,11 +405,10 @@ def apply_prostate_sam_inner_run_root(
     selected_subdir: str,
     meta_block: Optional[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    """
-    Isolate prostate SAM production runs by search method.
+    """Isolate prostate SAM production runs by search method.
 
-    Without this, ``VERSION=bapmos`` + different ``SELECTED_SUBDIR`` values would all
-    write ``runs/prostate/bapmos/inner_loop/pooled_seed*`` and overwrite each other.
+    Without this, `VERSION=bapmos` + different `SELECTED_SUBDIR` values would all
+    write `runs/prostate/bapmos/inner_loop/pooled_seed*` and overwrite each other.
     """
     if suite_dir != "bapmos":
         return cfg
@@ -435,13 +432,12 @@ def apply_selected_hyperparameters(
     suite_dir: str,
     dataset: str,
 ) -> Dict[str, Any]:
-    """
-    Merge ``selected/<dataset>.yaml`` when the suite uses Bayesian-selected params.
+    """Merge `selected/<dataset>.yaml` when the suite uses Bayesian-selected params.
 
-    ``selection_meta`` is kept on ``cfg['meta']['selection']`` for traceability.
+    `selection_meta` is kept in `cfg['meta']['selection']`.
 
-    Refuses ``generation: 0`` (placeholder) selected files unless
-    ``BAPMOS_ALLOW_PLACEHOLDER_SELECTED=1``.
+    Refuses `generation: 0` (placeholder) selected files unless
+    `BAPMOS_ALLOW_PLACEHOLDER_SELECTED=1`.
     """
     if suite_dir not in SUITES_WITH_SELECTED_PARAMS:
         return cfg
@@ -484,10 +480,10 @@ def apply_selected_hyperparameters(
 
 
 def load_version_fragment(version: str) -> Dict[str, Any]:
-    """Load ``configs/versions/<version>.yaml`` (optional local fragments).
+    """Load `configs/versions/<version>.yaml` (optional local fragments).
 
-    Prefer suite keys (``bapmos``, ``bapmos_outer_loop``, …). Standalone BAPMOS
-    ships suite trees under ``experiments/``, not optional ``configs/versions/``.
+    Prefer suite keys (`bapmos`, `bapmos_outer_loop`, …). Standalone BAPMOS
+    ships suite trees under `experiments/`, not optional `configs/versions/`.
     """
     key = version.lower().replace("-", "_")
     path = package_config_dir() / "versions" / f"{key}.yaml"
@@ -501,7 +497,7 @@ def load_version_fragment(version: str) -> Dict[str, Any]:
 
 
 def load_protocol_defaults() -> Dict[str, Any]:
-    """Floor defaults from ``configs/common/protocol.yaml`` (lowest merge priority)."""
+    """Floor defaults from `configs/common/protocol.yaml` (lowest merge priority)."""
     path = package_config_dir() / "common" / "protocol.yaml"
     if not path.is_file():
         return {}
@@ -511,7 +507,7 @@ def load_protocol_defaults() -> Dict[str, Any]:
         floor["reward"] = copy.deepcopy(raw["reward"])
     if isinstance(raw.get("training"), dict):
         floor["training"] = copy.deepcopy(raw["training"])
-    # Map checkpoint_objective → evaluation.* used by the trainer / compose YAMLs.
+    # Map checkpoint_objective -> evaluation.* used by the trainer / compose YAMLs.
     co = raw.get("checkpoint_objective") or {}
     eval_floor: Dict[str, Any] = {}
     if co.get("metric"):
@@ -526,7 +522,7 @@ def load_protocol_defaults() -> Dict[str, Any]:
 
 
 def compose_config(version: str, dataset: str) -> Dict[str, Any]:
-    """Merge protocol → site → suite ``version.yaml`` (later layers win on conflicts)."""
+    """Merge protocol -> site -> suite `version.yaml` (later layers win on conflicts)."""
     protocol = load_protocol_defaults()
     suite_dir = suite_dir_for_version(version)
     if suite_dir is not None:
@@ -557,7 +553,7 @@ def compose_config(version: str, dataset: str) -> Dict[str, Any]:
 
 
 def list_experiments(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Experiment entries from ``cfg["experiments"]``; a single ``default_seed42`` entry if none."""
+    """Experiment entries from `cfg["experiments"]`; a single `default_seed42` entry if none."""
     exps = cfg.get("experiments", [])
     if not exps:
         return [{"name": "default_seed42", "seed": 42}]
@@ -565,11 +561,10 @@ def list_experiments(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def enrich_wandb_run_metadata(cfg: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Attach W&B run tags and group after ``resolve_experiment``.
+    """Attach W&B run tags and group after `resolve_experiment`.
 
-    Inner / production suites get tag ``production``. Outer-loop / search suites
-    get ``hpo`` (never ``production``) so dashboards stay separable.
+    Inner / production suites get tag `production`. Outer-loop / search suites
+    get `hpo` (never `production`) so dashboards stay separable.
     """
     wandb_cfg = cfg.setdefault("wandb", {})
     if not wandb_cfg.get("enabled", True):
@@ -619,10 +614,9 @@ def resolve_experiment(
     cfg: Dict[str, Any],
     experiment_name: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """
-    Return a fully merged config for one experiment (applies ``overrides`` block).
+    """Return a fully merged config for one experiment (applies `overrides` block).
 
-    Sets ``experiment_name`` and ``experiment_seed`` on the returned dict.
+    Sets `experiment_name` and `experiment_seed` on the returned dict.
     """
     experiments = list_experiments(cfg)
     if experiment_name is None:
@@ -645,10 +639,9 @@ def resolve_experiment(
 
 
 def run_directory_layout(cfg: Dict[str, Any]) -> str:
-    """
-    Legacy-style checkpoint parent under ``runs/<bundle>/Optimization/bapmos_<ablation_id>/``.
+    """Legacy-style checkpoint parent under `runs/<bundle>/Optimization/bapmos_<ablation_id>/`.
 
-    Implemented in :mod:`bapmos.method.paths`.
+    Implemented in `bapmos.method.paths`.
     """
     from bapmos.method.paths import run_directory_layout as _layout
 

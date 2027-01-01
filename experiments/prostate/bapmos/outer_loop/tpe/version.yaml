@@ -1,4 +1,4 @@
-# BAP-MOS outer loop — TPE (main) (prostate pooled).
+# BAP-MOS outer loop - TPE (main) (prostate pooled).
 # Search: composite reward (λ=3) + searched clip τ + organ-scale ring.
 # Objective: PTV k-fold validation MSD (K=5, seed 42).
 #
@@ -6,7 +6,7 @@
 #
 #   python -m bapmos.hpo.study_runner init --hpo-suite bapmos_bo --dataset pooled
 #   python -m bapmos.hpo.study_runner run --hpo-suite bapmos_bo --dataset pooled --n-trials 1
-# Export best → experiments/prostate/bapmos/inner_loop/selected/tpe/pooled.yaml
+# Export best -> experiments/prostate/bapmos/inner_loop/selected/tpe/pooled.yaml
 
 ablation:
   version: bapmos_outer_loop

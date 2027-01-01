@@ -1,7 +1,7 @@
 """Paired per-slice comparison of two methods on the same test slices.
 
 Each method is given as one or more export dirs (one per seed). Every export holds
-``metrics/per_slice_metrics.csv`` directly or under ``<site>/metrics/`` (pooled
+`metrics/per_slice_metrics.csv` directly or under `<site>/metrics/` (pooled
 prostate). Per (image_id, organ) the metric is averaged over the method's seeds, the two
 methods are paired on the slices both scored, and a two-sided Wilcoxon signed-rank test
 is run per organ and over all organs, with Holm correction across the organ tests.
@@ -12,10 +12,10 @@ is run per organ and over all organs, with Holm correction across the organ test
       --out results/camera_ready/paired_bapmos_vs_box_only.csv
 
 Slices from one cohort come from one volume and are correlated, so p-values are
-optimistic; report them with that caveat. On PFUS1, ``--unit patient`` first averages each
-patient's frames (image ids ``P<id>_frame_<n>``), so the test pairs independent patients. Slice-organ pairs where either method has no
+optimistic; report them with that caveat. On PFUS1, `--unit patient` first averages each
+patient's frames (image ids `P<id>_frame_<n>`), so the test pairs independent patients. Slice-organ pairs where either method has no
 valid boundary (e.g. an empty prediction) are not paired; their counts are reported as
-``a_invalid`` / ``b_invalid`` so missed organs stay visible.
+`a_invalid` / `b_invalid` so missed organs stay visible.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ _PATIENT_RE = re.compile(r"^(P\d+)_frame_")
 
 
 def patient_of(image_id: str) -> str:
-    """PFUS1 patient id from ``P<id>_frame_<n>`` image ids (raises for other ids)."""
+    """PFUS1 patient id from `P<id>_frame_<n>` image ids (raises for other ids)."""
     m = _PATIENT_RE.match(Path(str(image_id)).stem)
     if not m:
         raise ValueError(f"No patient id in image id {image_id!r}; use --unit slice")
@@ -51,7 +51,7 @@ def to_patient_level(df: "pd.DataFrame") -> "pd.DataFrame":
 
 
 def load_per_slice(export_dir: Path) -> pd.DataFrame:
-    """Concatenate every ``per_slice_metrics.csv`` under one export dir (all sites)."""
+    """Concatenate every `per_slice_metrics.csv` under one export dir (all sites)."""
     files = sorted(Path(export_dir).glob("**/metrics/per_slice_metrics.csv"))
     if not files:
         raise FileNotFoundError(f"No metrics/per_slice_metrics.csv under {export_dir}")

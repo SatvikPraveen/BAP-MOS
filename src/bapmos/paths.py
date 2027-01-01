@@ -1,8 +1,7 @@
-"""Portable path helpers for the BAPMOS checkout.
+"""Paths of the datasets, model weights, runs and outputs.
 
-``project_root()`` is the BAPMOS package root (contains ``src/``, ``data/``, ``configs/``).
-Optional parent-layout fallbacks are available via ``BAP_MOS_RESEARCH_ROOT`` for
-legacy nested checkouts; a standalone tree only needs paths under this package.
+Everything is relative to the repository root. Set BAP_MOS_RESEARCH_ROOT only for the older
+layout, where this repository sat inside a larger project folder.
 """
 
 from __future__ import annotations
@@ -13,16 +12,12 @@ from typing import Any, Dict, List, Optional
 
 
 def project_root() -> Path:
-    """BAPMOS checkout root (contains ``src/``, ``data/``, ``configs/``)."""
+    """Repository root."""
     return Path(__file__).resolve().parents[2]
 
 
 def research_tree_root() -> Optional[Path]:
-    """
-    Optional parent directory for legacy nested layouts.
-
-    Override with ``BAP_MOS_RESEARCH_ROOT``. Returns ``None`` for a standalone checkout.
-    """
+    """BAP_MOS_RESEARCH_ROOT, or None when it is not set."""
     import os
 
     env = os.environ.get("BAP_MOS_RESEARCH_ROOT", "").strip()
@@ -42,10 +37,9 @@ def _first_existing_dir(*candidates: Path) -> Path:
 
 
 def exports_root() -> Path:
-    """
-    nnU-Net export tree (default: ``<project>/exports``).
+    """nnU-Net export tree (default: `<project>/exports`).
 
-    Override with ``BAP_MOS_EXPORTS_ROOT`` or ``BAP_MOS_CLUSTER_EXPORTS`` when exports
+    Override with `BAP_MOS_EXPORTS_ROOT` or `BAP_MOS_CLUSTER_EXPORTS` when exports
     live outside the checkout.
     """
     import os
@@ -66,17 +60,17 @@ def exports_root() -> Path:
 
 
 def nnunet_raw_root(bundle: str) -> Path:
-    """``exports/nnUNet_raw/<bundle>/`` (e.g. bundle ``case_1``, ``simulation``)."""
+    """`exports/nnUNet_raw/<bundle>/` (e.g. bundle `case_1`, `simulation`)."""
     return exports_root() / "nnUNet_raw" / bundle
 
 
 def nnunet_preprocessed_root(bundle: str) -> Path:
-    """``exports/nnUNet_preprocessed/<bundle>/``."""
+    """`exports/nnUNet_preprocessed/<bundle>/`."""
     return exports_root() / "nnUNet_preprocessed" / bundle
 
 
 def preprocessing_root() -> Path:
-    """Derived datasets / QA under an optional parent layout; else ``data/``."""
+    """Derived datasets / QA under an optional parent layout; else `data/`."""
     research = research_tree_root()
     if research is not None:
         return research / "preprocessing"
@@ -84,7 +78,7 @@ def preprocessing_root() -> Path:
 
 
 def simulation_dataset_dir() -> Path:
-    """Simulation training bundle: images, ``masks/``, ``splits_stratified/``."""
+    """Simulation training bundle: images, `masks/`, `splits_stratified/`."""
     research = research_tree_root()
     return _first_existing_dir(
         project_root() / "data" / "prostate" / "simulation",
@@ -94,7 +88,7 @@ def simulation_dataset_dir() -> Path:
 
 
 def real_case_dataset_dir(case: str) -> Path:
-    """Clinical case training bundle: images, ``masks/``, ``splits_stratified/``."""
+    """Clinical case training bundle: images, `masks/`, `splits_stratified/`."""
     key = case.lower().replace("_", "")
     if key not in ("case1", "case2"):
         raise ValueError(f"Unknown case {case!r}; expected 'case1' or 'case2'")
@@ -107,12 +101,12 @@ def real_case_dataset_dir(case: str) -> Path:
 
 
 def pooled_prostate_dataset_dir() -> Path:
-    """Canonical pooled corpus: ``BAPMOS/data/prostate/pooled`` (create or symlink as needed)."""
+    """data/prostate/pooled"""
     return project_root() / "data" / "prostate" / "pooled"
 
 
 def is_pooled_prostate_training_root(data_root) -> bool:
-    """True when ``data_root`` resolves to the canonical pooled prostate bundle."""
+    """True if data_root is data/prostate/pooled."""
     p = Path(data_root)
     if not p.is_absolute():
         p = project_root() / p
@@ -123,7 +117,7 @@ def global_split_test_txt(
     data_root: str | Path,
     splits_subdir: str = "splits_stratified",
 ) -> Path:
-    """``<data_root>/<splits_subdir>/test.txt`` (may not exist for pooled prostate)."""
+    """`<data_root>/<splits_subdir>/test.txt` (may not exist for pooled prostate)."""
     p = Path(data_root)
     if not p.is_absolute():
         p = project_root() / p
@@ -136,9 +130,9 @@ def should_skip_in_train_global_test(
     *,
     force_skip: bool = False,
 ) -> bool:
-    """Whether trainers should omit a global ``test.txt`` DataLoader.
+    """Whether trainers should omit a global `test.txt` DataLoader.
 
-    Pooled prostate uses ``site_tests/<site>/test.txt`` only — stratified export is a
+    Pooled prostate uses `site_tests/<site>/test.txt` only - stratified export is a
     separate post-train step. Also skip when the global list file is missing.
     """
     if force_skip:
@@ -149,7 +143,7 @@ def should_skip_in_train_global_test(
 
 
 def pooled_site_tests_root(data_root: str | Path | None = None) -> Path:
-    """``data/prostate/pooled/site_tests/`` (per-cohort ``test.txt`` lists)."""
+    """`data/prostate/pooled/site_tests/` (per-cohort `test.txt` lists)."""
     root = pooled_prostate_dataset_dir() if data_root is None else Path(data_root)
     if not root.is_absolute():
         root = project_root() / root
@@ -157,7 +151,7 @@ def pooled_site_tests_root(data_root: str | Path | None = None) -> Path:
 
 
 def list_pooled_site_test_names(data_root: str | Path | None = None) -> list[str]:
-    """Sorted site names under ``site_tests/`` that contain ``test.txt``."""
+    """Sorted site names under `site_tests/` that contain `test.txt`."""
     site_root = pooled_site_tests_root(data_root)
     if not site_root.is_dir():
         return []
@@ -169,7 +163,7 @@ def list_pooled_site_test_names(data_root: str | Path | None = None) -> list[str
 
 
 def simulation_cleaned_dataset_dir() -> Path:
-    """Canonical simulation ``data_root`` (same as ``simulation_dataset_dir``)."""
+    """Same as simulation_dataset_dir."""
     return simulation_dataset_dir()
 
 
@@ -179,7 +173,7 @@ def real_data_processing_root() -> Path:
 
 
 def case_real_data_dir(case: str) -> Path:
-    """case: 'case1' or 'case2'. Prefer ``data/prostate/caseN``; else legacy nested bundles."""
+    """case: 'case1' or 'case2'. Prefer `data/prostate/caseN`; else legacy nested bundles."""
     key = case.lower().replace("_", "")
     flat = real_case_dataset_dir(key)
     if flat.is_dir():
@@ -192,10 +186,9 @@ def case_real_data_dir(case: str) -> Path:
 
 
 def find_training_images_dir(dataset_root: Path) -> Path:
-    """
-    Directory of slice PNGs for training / stratification.
+    """Directory of slice PNGs for training / stratification.
 
-    Tries ``images/`` first, then common DICOM-export folder names.
+    Tries `images/` first, then common DICOM-export folder names.
     """
     candidates = [
         dataset_root / "images",
@@ -212,21 +205,20 @@ def find_training_images_dir(dataset_root: Path) -> Path:
 
 
 def find_combined_masks_dir(dataset_root: Path) -> Path:
-    """
-    Directory containing training multiclass files ``*_combined_mask.png``.
+    """Directory containing training multiclass files `*_combined_mask.png`.
 
-    Only that exact suffix is matched; optional ``combined_masks/combined_mask_preview/``
-    (per-slice QA PNG + PDF, rasterized at ``bapmos.pdf_export.PDF_EXPORT_DPI``) is ignored by
+    Only that exact suffix is matched; optional `combined_masks/combined_mask_preview/`
+    (per-slice QA PNG + PDF, rasterized at `bapmos.pdf_export.PDF_EXPORT_DPI`) is ignored by
     training and by this discovery helper.
 
     Matches the clinical bundle layout under legacy
-    ``.../case1_real_data/data/masks/``:
+    `.../case1_real_data/data/masks/`:
 
-    - ``masks/combined_masks/*_combined_mask.png`` — multiclass training labels (used first)
-    - ``masks/Bladder``, ``PTV``, ``Rectum``, ``Urethra`` — per-organ exports
-      (ignored by loaders; copy the whole ``masks/`` tree when migrating)
+    - `masks/combined_masks/*_combined_mask.png` - multiclass training labels (used first)
+    - `masks/Bladder`, `PTV`, `Rectum`, `Urethra` - per-organ exports
+      (ignored by loaders; copy the whole `masks/` tree when migrating)
 
-    If ``combined_masks`` is missing, falls back to ``masks/`` when combined
+    If `combined_masks` is missing, falls back to `masks/` when combined
     PNGs live there directly.
     """
     candidates = [
@@ -243,10 +235,9 @@ def find_combined_masks_dir(dataset_root: Path) -> Path:
 
 
 def dataset_bundle_tag(dataset_root: str | Path) -> str:
-    """
-    Stable slug matching Slurm/log layout under ``logs/<tag>/``.
+    """Stable slug matching Slurm/log layout under `logs/<tag>/`.
 
-    Used for defaults like ``runs/<tag>/Baseline`` so checkpoints stay separate per
+    Used for defaults like `runs/<tag>/Baseline` so checkpoints stay separate per
     simulation / clinical case / PFUS1 bundles.
     """
     p = Path(dataset_root)
@@ -279,7 +270,7 @@ def dataset_bundle_tag(dataset_root: str | Path) -> str:
 
 
 def _case_key_for_test_output_combined_masks(dataset_root: Path) -> Optional[str]:
-    """Map preprocessing dataset root to ``test_output/<bundle>/<key>/`` case folder name."""
+    """Map preprocessing dataset root to `test_output/<bundle>/<key>/` case folder name."""
     tag = dataset_bundle_tag(dataset_root)
     if tag == "simulation":
         return "simulation"
@@ -296,22 +287,21 @@ def find_combined_masks_dir_with_repo_fallback(
     *,
     allow_test_output_fallback: bool = False,
 ) -> Path:
-    """
-    Resolve ``*_combined_mask.png`` directory for ``dataset_root``.
+    """Resolve `*_combined_mask.png` directory for `dataset_root`.
 
-    When :func:`find_combined_masks_dir` finds masks under ``dataset_root`` (canonical
-    ``masks/combined_masks`` or ``masks/``), that directory is returned — it is never
-    overridden by a larger pool under ``test_output/`` (which would mis-associate stems).
+    When `find_combined_masks_dir` finds masks under `dataset_root` (canonical
+    `masks/combined_masks` or `masks/`), that directory is returned - it is never
+    overridden by a larger pool under `test_output/` (which would mis-associate stems).
 
-    If that lookup fails, searches any ``masks/**`` tree under ``dataset_root``, then
-    optionally ``<repo_root>/test_output/<bundle>/<case>/masks/combined_masks`` and the
-    same pattern under ``<repo_root>/preprocessing/<bundle>/…`` (largest pool wins).
+    If that lookup fails, searches any `masks/**` tree under `dataset_root`, then
+    optionally `<repo_root>/test_output/<bundle>/<case>/masks/combined_masks` and the
+    same pattern under `<repo_root>/preprocessing/<bundle>/…` (largest pool wins).
 
-    **Training loaders must use** :func:`find_combined_masks_dir` only. Set
-    ``allow_test_output_fallback=True`` only for QA utilities (e.g. stratified-split
+    Training loaders must use `find_combined_masks_dir` only. Set
+    `allow_test_output_fallback=True` only for QA utilities (e.g. stratified-split
   generation when canonical masks are missing).
 
-    Raises ``FileNotFoundError`` if no multiclass masks exist anywhere.
+    Raises `FileNotFoundError` if no multiclass masks exist anywhere.
     """
     if repo_root is None:
         repo_root = project_root()
@@ -388,7 +378,7 @@ def find_combined_masks_dir_with_repo_fallback(
 
 
 def resolve_training_data_root(case: str) -> Path:
-    """``data_root`` for MultiOrganDataset: flat case dir, or legacy ``.../data`` if present."""
+    """`data_root` for MultiOrganDataset: flat case dir, or legacy `.../data` if present."""
     base = case_real_data_dir(case)
     legacy = base / "data"
     if legacy.is_dir():
@@ -403,24 +393,23 @@ def _resolve_under_project_root(p: Path) -> Path:
 
 
 def resolve_under_project(path_like) -> Path:
-    """Resolve ``path_like`` relative to the project root unless already absolute."""
+    """Resolve `path_like` relative to the project root unless already absolute."""
     return _resolve_under_project_root(Path(path_like))
 
 
 def resolve_model_checkpoint(path_like) -> Path:
-    """
-    Resolve a foundation model weight under ``BAPMOS/models/``.
+    """Resolve a foundation model weight under `BAPMOS/models/`.
 
-    Canonical layout (standalone checkout)::
+    Expected files::
 
         BAPMOS/models/sam_base/sam_vit_b_01ec64.pth
         BAPMOS/models/medsam/medsam_vit_b.pth
 
     If the local file is missing, optionally falls back to
-    ``<BAP_MOS_RESEARCH_ROOT>/models/...`` for legacy nested layouts.
+    `<BAP_MOS_RESEARCH_ROOT>/models/...` for legacy nested layouts.
 
-    Absolute paths from another machine that point into a ``.../BAPMOS/models/...``
-    suffix are remapped onto this checkout's ``models/`` tree when the foreign
+    Absolute paths from another machine that point into a `.../BAPMOS/models/...`
+    suffix are remapped onto this checkout's `models/` tree when the foreign
     file is absent.
     """
     root = project_root().resolve()
@@ -472,16 +461,15 @@ def resolve_model_checkpoint(path_like) -> Path:
 
 
 def pfus1_bundle_dir() -> Path:
-    """Canonical PFUS1 training bundle: ``BAPMOS/data/bladder/pfus1`` (create or symlink)."""
+    """data/bladder/pfus1"""
     return project_root() / "data" / "bladder" / "pfus1"
 
 
 def pfus1_advanced_bundle_dir() -> Path:
-    """
-    PFUS1 advanced bundle: cone-cropped, letterboxed images + warped masks.
+    """PFUS1 advanced bundle: cone-cropped, letterboxed images + warped masks.
 
-    Prefer ``BAPMOS/data/bladder/pfus1_advanced``; optional parent-layout
-    fallback to ``preprocessing/pfus1_advanced``.
+    Prefer `BAPMOS/data/bladder/pfus1_advanced`; optional parent-layout
+    fallback to `preprocessing/pfus1_advanced`.
     """
     research = research_tree_root()
     return _first_existing_dir(
@@ -492,15 +480,14 @@ def pfus1_advanced_bundle_dir() -> Path:
 
 
 def pfus1_advanced_image_root() -> Path:
-    """Standardized PFUS1 frames: ``…/pfus1_advanced/images/Pxxx/``."""
+    """Standardized PFUS1 frames: `…/pfus1_advanced/images/Pxxx/`."""
     return pfus1_advanced_bundle_dir() / "images"
 
 
 def pfus1_image_root() -> Path:
-    """
-    Raw PFUS1 acquisitions: ``Pxxx/frame_*.png`` (+ JSON).
+    """Raw PFUS1 acquisitions: `Pxxx/frame_*.png` (+ JSON).
 
-    Prefer ``data/bladder/pfus1_raw``; optional parent-layout fallback to ``data/pfus1``.
+    Prefer `data/bladder/pfus1_raw`; optional parent-layout fallback to `data/pfus1`.
     """
     research = research_tree_root()
     return _first_existing_dir(
@@ -511,17 +498,17 @@ def pfus1_image_root() -> Path:
 
 
 def is_pfus1_training_root(data_root) -> bool:
-    """True when ``data_root`` resolves to the canonical PFUS1 bundle."""
+    """True if data_root is data/bladder/pfus1."""
     return _resolve_under_project_root(Path(data_root)) == pfus1_bundle_dir().resolve()
 
 
 def is_pfus1_advanced_training_root(data_root) -> bool:
-    """True when ``data_root`` resolves to the PFUS1-advanced bundle."""
+    """True when `data_root` resolves to the PFUS1-advanced bundle."""
     return _resolve_under_project_root(Path(data_root)) == pfus1_advanced_bundle_dir().resolve()
 
 
 def is_pfus1_family_training_root(data_root) -> bool:
-    """True for canonical PFUS1 or PFUS1-advanced preprocessing bundles."""
+    """True for PFUS1 or PFUS1-advanced."""
     return is_pfus1_training_root(data_root) or is_pfus1_advanced_training_root(data_root)
 
 
@@ -542,8 +529,7 @@ def inference_output_layout_root(
     data_root: str | Path,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """
-    Top-level inference output directory for a dataset bundle.
+    """Top-level inference output directory for a dataset bundle.
 
     BAP-MOS layout::
 
@@ -581,8 +567,7 @@ def model_rel_path_from_checkpoint(
     checkpoint: str | Path,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """
-    Relative path under ``runs/<bundle>/`` for a trained run directory.
+    """Relative path under `runs/<bundle>/` for a trained run directory.
 
     Example::
 
@@ -606,7 +591,7 @@ def model_rel_path_from_checkpoint(
     return Path(*rel.parts[1:])
 
 
-# Flat method folder names under ``output/<layout>/`` (PTV / simulation bundles).
+# Flat method folder names under `output/<layout>/` (PTV / simulation bundles).
 _EXTERNAL_BASELINE_METHOD_SLUGS: Dict[str, str] = {
     "unet": "u_net",
     "nnunet2d": "nn_unet",
@@ -626,8 +611,7 @@ _OPTIMIZATION_STRATEGY_METHOD_SLUGS: Dict[str, str] = {
 
 
 def method_slug_from_checkpoint_rel(rel: Path) -> str:
-    """
-    Map ``runs/<bundle>/...`` relative path (without bundle) to a flat output method folder.
+    """Map `runs/<bundle>/...` relative path (without bundle) to a flat output method folder.
 
     Examples::
 
@@ -654,7 +638,7 @@ def method_slug_from_checkpoint(
     *,
     repo_root: Optional[Path] = None,
 ) -> str:
-    """Infer method folder slug; refines ``Baseline`` runs using checkpoint ``config``."""
+    """Infer method folder slug; refines `Baseline` runs using checkpoint `config`."""
     rel = model_rel_path_from_checkpoint(checkpoint, repo_root=repo_root)
     slug = method_slug_from_checkpoint_rel(rel)
     if slug != "multiorgan_baseline":
@@ -690,8 +674,7 @@ def method_test_output_dir(
     *,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """
-    Flat test output root for a dataset + method::
+    """Flat test output root for a dataset + method::
 
         output/real_data/case1/ucb1_global/
         output/simulation/u_net/
@@ -710,7 +693,7 @@ def method_test_output_dir_from_checkpoint(
     method_slug: Optional[str] = None,
     repo_root: Optional[Path] = None,
 ) -> Path:
-    """``method_test_output_dir`` using slug inferred from checkpoint (or override)."""
+    """`method_test_output_dir` using slug inferred from checkpoint (or override)."""
     slug = method_slug or method_slug_from_checkpoint(checkpoint, repo_root=repo_root)
     return method_test_output_dir(data_root, slug, repo_root=repo_root)
 
@@ -724,7 +707,7 @@ def write_method_evaluation_meta(
     split: str = "test",
     extra: Optional[Dict[str, Any]] = None,
 ) -> Path:
-    """Write ``evaluation_meta.json`` at the method output root for traceability."""
+    """Write `evaluation_meta.json` at the method output root."""
     import json
     from datetime import datetime, timezone
 
@@ -755,12 +738,11 @@ def inference_output_dir_for_checkpoint(
     layout_style: str = "method",
     method_slug: Optional[str] = None,
 ) -> Path:
-    """
-    Canonical test output directory for an internal-bundle checkpoint.
+    """Canonical test output directory for an internal-bundle checkpoint.
 
-    **method** (default for PTV workflows): ``output/<layout>/<method_slug>/``
+    method (default for PTV workflows): `output/<layout>/<method_slug>/`
 
-    **legacy**: ``output/<layout>/<runs-relative-path>/test/`` (mirrors old runs tree).
+    legacy: `output/<layout>/<runs-relative-path>/test/` (mirrors old runs tree).
     """
     if layout_style == "legacy":
         layout = inference_output_layout_root(data_root, repo_root=repo_root)

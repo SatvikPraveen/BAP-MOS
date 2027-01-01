@@ -1,18 +1,11 @@
-"""
-Bandit reward functions for BAP-MOS.
+"""Bandit rewards, all in [0, 1].
 
-Modes:
+fixed_clip            1 - min(MSD, tau) / tau
+curriculum            the same with tau shrinking over the epochs
+composite_fixed_clip  1 - [0.3 (1 - Dice) + 0.5 min(MSD, tau) / tau + 0.2 min(HD95, 3 tau) / (3 tau)]
+dice_only             Dice (ablation without boundary terms)
 
-- **fixed_clip:** constant τ (mm), ``R = 1 - min(MSD, τ) / τ`` (legacy MSD-only).
-- **curriculum:** epoch-dependent ``τ_E``, same MSD-only formula with decaying τ_E.
-- **composite_fixed_clip:** fixed τ with Dice + MSD + HD95, λ=3 HD95 scale
-  (paper / protocol default)::
-
-  ``R = 1 - [0.3(1-Dice) + 0.5·min(MSD,τ)/τ + 0.2·min(HD95,λτ)/(λτ)]``
-
-  λ is a fixed scale-normalization constant (default 3), not searched in the outer loop.
-- **dice_only:** ``R = Dice`` (region-only reward ablation; no boundary terms).
-"""
+composite_fixed_clip is the one used in the paper. The factor 3 on HD95 is fixed, not searched."""
 
 from __future__ import annotations
 
@@ -45,8 +38,7 @@ class OrganProbeMetrics(TypedDict):
 
 
 def fixed_clip_reward(msd_mm: float, clip_max_mm: float = 20.0) -> float:
-    """
-    Fixed clipping factor τ (constant across training).
+    """Fixed clipping factor τ (constant across training).
 
     R = 1 - min(MSD, τ) / τ  ∈ [0, 1]
     """
@@ -63,8 +55,7 @@ def composite_fixed_clip_reward(
     *,
     hd95_lambda: float = DEFAULT_HD95_LAMBDA,
 ) -> float:
-    """
-    Composite bandit reward with fixed HD95 scale λτ.
+    """Composite bandit reward with fixed HD95 scale λτ.
 
     R = 1 - [w_d(1-Dice) + w_m·min(MSD,τ)/τ + w_h·min(HD95,λτ)/(λτ)]
     """
@@ -94,7 +85,7 @@ def reward_threshold_label(
 ) -> float:
     """Scalar MSD threshold used for logging (τ or τ_E).
 
-    For composite mode HD95 scale λτ, use :func:`hd95_reward_threshold_label`.
+    For composite mode HD95 scale λτ, use `hd95_reward_threshold_label`.
     """
     if reward_mode == "fixed_clip":
         return clip_max_mm

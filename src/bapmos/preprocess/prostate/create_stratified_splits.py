@@ -1,35 +1,34 @@
-"""
-Create anatomically stratified train/val/test splits for BAP-MOS datasets.
+"""Create anatomically stratified train/val/test splits for BAP-MOS datasets.
 
-Canonical split RNG: ``STRATIFICATION_SEED`` (default **42**). Training configs
-use ``common.seed: 42`` for PyTorch/DataLoader; that is separate from but
+Canonical split RNG: `STRATIFICATION_SEED` (default **42**). Training configs
+use `common.seed: 42` for PyTorch/DataLoader; that is separate from but
 consistent with this stratification seed.
 
-Dataset roots (use ``--dataset`` aliases or explicit paths):
+Dataset roots (use `--dataset` aliases or explicit paths):
 
-    simulation  →  preprocessing/simulation_data
-    case_1      →  preprocessing/real_data/case1
-    case_2      →  preprocessing/real_data/case2
+    simulation  ->  preprocessing/simulation_data
+    case_1      ->  preprocessing/real_data/case1
+    case_2      ->  preprocessing/real_data/case2
 
-Each root should contain slice PNGs under ``images/`` or ``*_dicom_png/``.
-Multiclass ``*_combined_mask.png`` must live under ``<dataset_root>/masks/combined_masks/``
-for **final** split generation (default ``--canonical-masks-only``). Use
-``--allow-mask-fallback`` only during mask-export development (rescues from
-``test_output/`` or alternate ``preprocessing/<bundle>/`` trees — never for training).
+Each root should contain slice PNGs under `images/` or `*_dicom_png/`.
+Multiclass `*_combined_mask.png` must live under `<dataset_root>/masks/combined_masks/`
+for final split generation (default `--canonical-masks-only`). Use
+`--allow-mask-fallback` only during mask-export development (rescues from
+`test_output/` or alternate `preprocessing/<bundle>/` trees - never for training).
 
-Then this script writes ``splits_stratified/`` with train/val/test lists.
+Then this script writes `splits_stratified/` with train/val/test lists.
 
-**Background-only slices** (combined mask has no organ class pixels) are **excluded from the
-stratified pool by default** (``--exclude-background``, the default). Use
-``--include-background-only`` only if you intentionally want those slices in splits.
+Background-only slices (combined mask has no organ class pixels) are **excluded from the
+stratified pool by default** (`--exclude-background`, the default). Use
+`--include-background-only` only if you intentionally want those slices in splits.
 
-Writes under ``<dataset_root>/splits_stratified/`` (does not touch ``splits/``):
+Writes under `<dataset_root>/splits_stratified/` (does not touch `splits/`):
 
     train.txt, val.txt, test.txt
     split_summary.json, split_summary.txt
     stratification_report.json, stratification_report.txt  (duplicate of summary)
 
-Also copies summaries into ``data/prostate/stratified_splits/<case_id>/``.
+Also copies summaries into `data/prostate/stratified_splits/<case_id>/`.
 
 Usage::
 
@@ -69,7 +68,7 @@ from bapmos.paths import (
 
 @dataclass(frozen=True)
 class OrganTaxonomy:
-    """Named organ set; ``class_ids`` and ``display_names`` follow the order of ``organs``."""
+    """Named organ set; `class_ids` and `display_names` follow the order of `organs`."""
 
     name: str
     organs: tuple
@@ -100,7 +99,7 @@ DATASET_ALIASES: Dict[str, Path] = {
 
 
 def resolve_dataset_arg(spec: str) -> Path:
-    """Map a dataset alias (``simulation``, ``case_1``, ``case_2``) or a path to a dataset root.
+    """Map a dataset alias (`simulation`, `case_1`, `case_2`) or a path to a dataset root.
 
     Relative paths are resolved against the repository root.
     """
@@ -121,7 +120,7 @@ def combined_mask_path(image_path: Path, mask_dir: Path) -> Path:
 
 
 def detect_taxonomy(mask_dir: Path, sample: int = 20) -> OrganTaxonomy:
-    """Guess clinical vs simulation taxonomy from the largest class ID in the first ``sample`` masks.
+    """Guess clinical vs simulation taxonomy from the largest class ID in the first `sample` masks.
 
     Class 4 (urethra) only exists in the clinical taxonomy, so a maximum ID of 4
     or more means clinical; anything lower is treated as simulation.
@@ -159,9 +158,7 @@ def split_bucket(
     test_frac: float,
     rng: random.Random,
 ) -> Tuple[List[str], List[str], List[str], List[str]]:
-    """
-    Per-bucket split following project rules. Returns (train, val, test, notes).
-    """
+    """Per-bucket split following project rules. Returns (train, val, test, notes)."""
     notes: List[str] = []
     n = len(items)
     if n == 0:
@@ -245,11 +242,10 @@ def rebalance_organ_coverage(
     file_to_pattern: Dict[str, Tuple[bool, ...]],
     rng: random.Random,
 ) -> List[str]:
-    """
-    Ensure each organ that appears anywhere in train∪val∪test appears in
+    """Ensure each organ that appears anywhere in train∪val∪test appears in
     train and test (mandatory), and in val when donors allow.
 
-    Val coverage is **not** guaranteed if there are too few donor slices after
+    Val coverage is not guaranteed if there are too few donor slices after
     filling train/test; failures are recorded in the returned notes.
     """
     notes: List[str] = []
@@ -259,7 +255,7 @@ def rebalance_organ_coverage(
         return _flatten(bucketed_train) + _flatten(bucketed_val) + _flatten(bucketed_test)
 
     def count_organ(split: str, idx: int) -> int:
-        """Number of slices in ``split`` that contain organ ``idx``."""
+        """Number of slices in `split` that contain organ `idx`."""
         c = 0
         for f in _flatten(B[split]):
             if file_to_pattern[f][idx]:
@@ -360,11 +356,11 @@ def stratify(
     """Split slices into train/val/test stratified by organ-combination pattern.
 
     Each slice is bucketed by which organs its combined mask contains; every bucket is
-    split with :func:`split_bucket`, then :func:`rebalance_organ_coverage` moves slices
+    split with `split_bucket`, then `rebalance_organ_coverage` moves slices
     so each organ appears in train and test (and val when possible). Slices without a
     combined mask are skipped; background-only slices are excluded when
-    ``exclude_background_only``. Writes ``{train,val,test}.txt``, ``split_summary.*``
-    and ``stratification_report.*`` to ``out_dir`` and returns the summary dict.
+    `exclude_background_only`. Writes `{train,val,test}.txt`, `split_summary.*`
+    and `stratification_report.*` to `out_dir` and returns the summary dict.
     """
     rng = random.Random(seed)
     if canonical_masks_only:
@@ -431,7 +427,7 @@ def stratify(
                 )
 
     def organ_counts(files: List[str]) -> Dict[str, int]:
-        """Slices per organ (by display name) among ``files``."""
+        """Slices per organ (by display name) among `files`."""
         c = {name: 0 for name in taxonomy.display_names}
         for f in files:
             for i, present in enumerate(file_to_pattern[f]):
@@ -575,7 +571,7 @@ def _case_id_for_path(dataset_root: Path) -> str:
 
 
 def copy_outputs_to_stratified_splits_root(case_id: str, out_dir: Path) -> Path:
-    """Mirror split lists + summaries to ``data/prostate/stratified_splits/<case_id>/``."""
+    """Mirror split lists + summaries to `data/prostate/stratified_splits/<case_id>/`."""
     dest = REPO_ROOT / "data" / "prostate" / "stratified_splits" / case_id
     dest.mkdir(parents=True, exist_ok=True)
     for name in (
@@ -599,7 +595,7 @@ def _write_run_aggregate(
     seed: int,
     exclude_background: bool,
 ) -> None:
-    """Write aggregate ``run_summary.{txt,json}`` under ``data/prostate/stratified_splits/``."""
+    """Write aggregate `run_summary.{txt,json}` under `data/prostate/stratified_splits/`."""
     base = REPO_ROOT / "data" / "prostate" / "stratified_splits"
     base.mkdir(parents=True, exist_ok=True)
     rows: List[Dict[str, Any]] = []
@@ -643,7 +639,7 @@ def _write_run_aggregate(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Create splits for ``--dataset`` or ``--all`` and mirror them under ``data/prostate/stratified_splits/``."""
+    """Create splits for `--dataset` or `--all` and mirror them under `data/prostate/stratified_splits/`."""
     p = argparse.ArgumentParser(
         prog="python -m bapmos.preprocess.prostate.create_stratified_splits",
         description=__doc__,

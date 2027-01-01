@@ -1,7 +1,6 @@
-"""
-The grid on which every method is scored.
+"""The grid on which every method is scored.
 
-Dice, MSD and HD95 are computed on the reference annotation's **native** grid, with
+Dice, MSD and HD95 are computed on the reference annotation's native grid, with
 the dataset's physical pixel spacing, for every method (BAP-MOS, SAM / MedSAM,
 U-Net, nnU-Net). A prediction made on a coarser grid -- the 256x256 SAM decoder
 output, the U-Net input size -- is brought to the reference grid by
@@ -23,11 +22,10 @@ EVALUATION_GRID = "native_reference_grid"
 
 
 def to_reference_grid(pred_labels: np.ndarray, reference_labels: np.ndarray) -> np.ndarray:
-    """
-    Return ``pred_labels`` as a ``uint8`` label map on ``reference_labels``' grid.
+    """Return `pred_labels` as a `uint8` label map on `reference_labels`' grid.
 
     Nearest-neighbour interpolation keeps class ids intact. A prediction already on
-    the reference grid is returned unchanged (as ``uint8``).
+    the reference grid is returned unchanged (as `uint8`).
     """
     pred = np.asarray(pred_labels)
     ref = np.asarray(reference_labels)

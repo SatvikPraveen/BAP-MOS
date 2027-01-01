@@ -1,7 +1,7 @@
 """Stratified test export for multi-organ SAM box / points baselines.
 
-Pooled prostate: one folder per ``site_tests/<site>/`` under ``output_dir``.
-Primary seed-42 only unless ``--force-inference-output``.
+Pooled prostate: one folder per `site_tests/<site>/` under `output_dir`.
+Primary seed-42 only unless `--force-inference-output`.
 """
 
 from __future__ import annotations
@@ -75,10 +75,10 @@ def run_multiorgan_sam_test_export(
     """Load a multi-organ SAM box/points checkpoint and export the stratified test split.
 
     The prompt type is read from the run config (falling back to the checkpoint), the
-    matching trainer is rebuilt and its mask decoder loaded from ``checkpoint``.
+    matching trainer is rebuilt and its mask decoder loaded from `checkpoint`.
     Predictions use the same eval-time GT prompts as validation and are written by
-    ``export_stratified_sites`` under ``output_dir`` (one subfolder per test site for
-    pooled data). Refuses non-primary-seed runs unless ``force_inference_output``.
+    `export_stratified_sites` under `output_dir` (one subfolder per test site for
+    pooled data). Refuses non-primary-seed runs unless `force_inference_output`.
     """
     checkpoint = resolve_under_project(checkpoint)
     run_dir = checkpoint.parent
@@ -170,7 +170,7 @@ def run_multiorgan_sam_test_export(
 
 
 def main() -> None:
-    """CLI wrapper around ``run_multiorgan_sam_test_export``."""
+    """CLI wrapper around `run_multiorgan_sam_test_export`."""
     p = argparse.ArgumentParser(
         description=(
             "Export multi-organ SAM box/points test split under inference_output/ "

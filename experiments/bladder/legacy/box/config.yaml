@@ -1,8 +1,7 @@
-# Legacy CE+Dice, fixed-ring, MSD-only protocol — see experiments/bladder/legacy/README.md
-# (and experiments/prostate/legacy/README.md for the full protocol note).
+# Legacy CE+Dice, fixed-ring, MSD-only protocol - see experiments/prostate/legacy/README.md
 # Additional experiment, not reported in the paper. Reference settings: the trainer takes
 # command-line flags and does not read this file; see docs/RUNNING.md.
-# Bladder — box-only (PFUS1).
+# Bladder - box-only (PFUS1).
 # Defaults: configs/bladder/common.yaml (objective_organ: Bladder)
 # Train via: python -m bapmos.multiorgan.train_sam_multiorgan_decoder_box
 

@@ -1,18 +1,6 @@
-"""
-Metrics Evaluator: Per-Slice Computation and Aggregation
+"""Score slices organ by organ, then aggregate over slices and write the CSV files.
 
-Workflow:
-1. Compute metrics per organ per slice (2D)
-2. Aggregate across slices using:
-   - mean ± std
-   - median [IQR]
-   - worst-10% (tail) for boundary metrics
-3. Handle empty masks appropriately
-4. Export to CSV for analysis
-
-Distance units follow ``pixel_spacing`` (mm for DICOM-derived clinical/simulation;
-pixel-native when spacing is ``(1.0, 1.0)`` e.g. PFUS1).
-"""
+Distances are in the unit of pixel_spacing: mm for prostate, pixels for PFUS1 (spacing 1, 1)."""
 
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -48,7 +36,7 @@ def _pool(n: int) -> ProcessPoolExecutor:
 
 
 def _score_multiclass_slice(job):
-    """Worker: per-organ metrics for one multiclass slice, in class_mapping order."""
+    """Worker: metrics of one slice for each organ, in class_mapping order."""
     pred_multiclass, gt_multiclass, pixel_spacing, class_mapping, slice_idx, image_id = job
     out = []
     for class_id, organ_name in class_mapping.items():
@@ -62,13 +50,7 @@ def _score_multiclass_slice(job):
 
 
 class MetricsEvaluator:
-    """
-    Evaluator for boundary-aware metrics aggregation.
-    
-    Args:
-        pixel_spacing (Tuple[float, float]): Pixel spacing in mm/pixel (x, y)
-        organs (List[str]): List of organ names to evaluate
-    """
+    """Collects per-slice metrics for the given organs."""
     
     def __init__(
         self,
@@ -81,13 +63,12 @@ class MetricsEvaluator:
         self.pixel_spacing = pixel_spacing
         self.organs = organs
         
-        # Storage for per-slice metrics
         self._per_slice_metrics = []  # List of dicts
         self._pending = []  # queued multiclass slices (parallel scoring only)
 
     @property
     def per_slice_metrics(self):
-        """Per-(slice, organ) metric dicts; scores any queued slices first."""
+        """One dict per (slice, organ). Scores any queued slices first."""
         self._flush()
         return self._per_slice_metrics
 
@@ -111,22 +92,11 @@ class MetricsEvaluator:
         slice_idx: int,
         image_id: str
     ):
-        """
-        Evaluate metrics for a single slice and organ.
-        
-        Args:
-            pred_mask: (H, W) binary prediction mask {0, 1}
-            gt_mask: (H, W) binary ground truth mask {0, 1}
-            organ_name: Name of organ
-            slice_idx: Slice index (for tracking)
-            image_id: Image identifier (filename)
-        """
-        # Compute all metrics
+        """Score one organ on one slice (binary masks)."""
         metrics = compute_all_metrics(
             pred_mask, gt_mask, self.pixel_spacing, organ_name
         )
         
-        # Add metadata
         metrics["slice_idx"] = slice_idx
         metrics["image_id"] = image_id
         
@@ -141,17 +111,9 @@ class MetricsEvaluator:
         image_id: str,
         class_mapping: Dict[int, str] = None
     ):
-        """
-        Evaluate metrics for a multi-class segmentation slice.
-        
-        Args:
-            pred_multiclass: (H, W) multi-class prediction {0, 1, 2, 3}
-            gt_multiclass: (H, W) multi-class ground truth {0, 1, 2, 3}
-            slice_idx: Slice index
-            image_id: Image identifier
-            class_mapping: Mapping from class ID to organ name
-                Default: {1: "Rectum", 2: "Bladder", 3: "PTV1"}
-        """
+        """Score every organ on one slice (label maps).
+
+        class_mapping is {class id: organ}, by default {1: "Rectum", 2: "Bladder", 3: "PTV1"}."""
         if class_mapping is None:
             class_mapping = {1: "Rectum", 2: "Bladder", 3: "PTV1"}
 
@@ -164,7 +126,6 @@ class MetricsEvaluator:
                 self._flush()
             return
 
-        # Evaluate each organ separately
         for class_id, organ_name in class_mapping.items():
             pred_mask = (pred_multiclass == class_id).astype(np.uint8)
             gt_mask = (gt_multiclass == class_id).astype(np.uint8)
@@ -174,44 +135,10 @@ class MetricsEvaluator:
             )
     
     def aggregate_metrics(self, organ_name: Optional[str] = None) -> Dict:
-        """
-        Aggregate per-slice metrics across slices.
-        
-        Args:
-            organ_name: Specific organ to aggregate (None = all organs)
-        
-        Returns:
-            dict: {
-                "organ": str,
-                "n_slices": int,
-                "n_valid_boundary": int,
-                "empty_pred_rate": float,
-                "false_positive_rate": float,
-                
-                # Primary metrics (boundary-aware)
-                "hd95_mm_mean": float,
-                "hd95_mm_std": float,
-                "hd95_mm_median": float,
-                "hd95_mm_iqr": Tuple[float, float],
-                "hd95_mm_worst10": float,
-                
-                "msd_mm_mean": float,
-                "msd_mm_std": float,
-                "msd_mm_median": float,
-                "msd_mm_iqr": Tuple[float, float],
-                "msd_mm_worst10": float,
-                
-                # Secondary metrics (reporting only)
-                "dice_mean": float,
-                "dice_std": float,
-                "dice_median": float,
-                
-                "iou_mean": float,
-                "iou_std": float,
-                "iou_median": float
-            }
-        """
-        # Filter metrics by organ
+        """Aggregate over slices for one organ, or for all of them when organ_name is None.
+
+        Gives mean, std, median, IQR and the 90th percentile (worst10) for HD95 and MSD, and mean, std
+        and median for Dice and IoU. Distances only use slices where both masks are non-empty."""
         if organ_name is not None:
             metrics_list = [
                 m for m in self.per_slice_metrics if m["organ"] == organ_name
@@ -222,7 +149,6 @@ class MetricsEvaluator:
         if len(metrics_list) == 0:
             return None
         
-        # Extract arrays
         valid_boundary = [m for m in metrics_list if m["valid_boundary"]]
         
         hd95_values = [m["hd95_mm"] for m in valid_boundary if m["hd95_mm"] is not None]
@@ -231,7 +157,6 @@ class MetricsEvaluator:
         dice_values = [m["dice"] for m in metrics_list]
         iou_values = [m["iou"] for m in metrics_list]
         
-        # Compute failure rates
         n_slices = len(metrics_list)
         n_valid_boundary = len(valid_boundary)
         n_empty_pred = sum(m["empty_pred_failure"] for m in metrics_list)
@@ -240,7 +165,6 @@ class MetricsEvaluator:
         empty_pred_rate = n_empty_pred / n_slices if n_slices > 0 else 0.0
         false_positive_rate = n_false_positive / n_slices if n_slices > 0 else 0.0
         
-        # Aggregate boundary metrics
         result = {
             "organ": organ_name if organ_name else "all",
             "n_slices": n_slices,
@@ -249,7 +173,6 @@ class MetricsEvaluator:
             "false_positive_rate": false_positive_rate
         }
         
-        # HD95
         if len(hd95_values) > 0:
             result["hd95_mm_mean"] = float(np.mean(hd95_values))
             result["hd95_mm_std"] = float(np.std(hd95_values))
@@ -266,7 +189,6 @@ class MetricsEvaluator:
             result["hd95_mm_iqr"] = (None, None)
             result["hd95_mm_worst10"] = None
         
-        # MSD
         if len(msd_values) > 0:
             result["msd_mm_mean"] = float(np.mean(msd_values))
             result["msd_mm_std"] = float(np.std(msd_values))
@@ -283,12 +205,10 @@ class MetricsEvaluator:
             result["msd_mm_iqr"] = (None, None)
             result["msd_mm_worst10"] = None
         
-        # Dice (secondary)
         result["dice_mean"] = float(np.mean(dice_values))
         result["dice_std"] = float(np.std(dice_values))
         result["dice_median"] = float(np.median(dice_values))
         
-        # IoU (secondary)
         result["iou_mean"] = float(np.mean(iou_values))
         result["iou_std"] = float(np.std(iou_values))
         result["iou_median"] = float(np.median(iou_values))
@@ -296,12 +216,6 @@ class MetricsEvaluator:
         return result
     
     def export_per_slice_csv(self, output_path: Path):
-        """
-        Export per-slice metrics to CSV.
-        
-        Args:
-            output_path: Path to output CSV file
-        """
         df = pd.DataFrame(self.per_slice_metrics)
         
         # Reorder columns for readability
@@ -313,23 +227,15 @@ class MetricsEvaluator:
             "false_positive_empty_gt", "empty_pred_failure"
         ]
         
-        # Keep only existing columns
         column_order = [c for c in column_order if c in df.columns]
         df = df[column_order]
         
-        # Save
         output_path.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(output_path, index=False)
         print(f"Per-slice metrics saved to: {output_path}")
     
     def export_summary_csv(self, output_path: Path):
-        """
-        Export aggregated summary metrics to CSV.
-        
-        Args:
-            output_path: Path to output CSV file
-        """
-        # Aggregate for each organ
+        """One row per organ plus one for all organs."""
         summaries = []
         
         for organ in self.organs:
@@ -337,30 +243,21 @@ class MetricsEvaluator:
             if agg is not None:
                 summaries.append(agg)
         
-        # Also add overall aggregation
         overall = self.aggregate_metrics(organ_name=None)
         if overall is not None:
             summaries.append(overall)
         
         df = pd.DataFrame(summaries)
         
-        # Save
         output_path.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(output_path, index=False)
         print(f"Summary metrics saved to: {output_path}")
     
     def export_failure_analysis_csv(self, output_path: Path, top_n: int = 20):
-        """
-        Export worst slices by HD95 for failure analysis.
-        
-        Args:
-            output_path: Path to output CSV file
-            top_n: Number of worst slices to export per organ
-        """
+        """The top_n slices with the highest HD95 for each organ."""
         failure_cases = []
         
         for organ in self.organs:
-            # Filter by organ
             organ_metrics = [
                 m for m in self.per_slice_metrics
                 if m["organ"] == organ and m["valid_boundary"]
@@ -389,11 +286,9 @@ class MetricsEvaluator:
         
         df = pd.DataFrame(failure_cases)
         
-        # Save
         output_path.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(output_path, index=False)
         print(f"Failure analysis saved to: {output_path}")
     
     def reset(self):
-        """Clear all stored metrics."""
         self.per_slice_metrics = []

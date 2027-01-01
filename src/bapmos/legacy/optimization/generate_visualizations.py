@@ -1,5 +1,4 @@
-"""
-Comprehensive visualization generator for **simulation** optimization experiments.
+"""Figures for the simulation fixed-ratio and policy experiments.
 
 Uses simulation-only organ/color definitions. For Case 1/2/PFUS1, extend taxonomy
 support or use dataset-specific viz scripts before relying on this module.
@@ -26,7 +25,7 @@ Usage:
     # Single experiment
     python -m bapmos.legacy.optimization.generate_visualizations \\
         --checkpoint runs/Optimization/box_point/exp_box_0.90/best_checkpoint.pth
-    
+
     # All experiments
     python -m bapmos.legacy.optimization.generate_visualizations --batch
 """
@@ -57,7 +56,7 @@ from bapmos.multiorgan.dataset_multi_organ import (
     sample_per_organ_points_with_negatives,
     compute_per_organ_boxes,
 )
-from bapmos.organ_registry import (
+from bapmos.data.organ_registry import (
     SIMULATION_CLASS_ID_TO_DISPLAY,
     SIMULATION_COLORS_BGR,
     SIMULATION_ORGAN_KEYS,
@@ -93,15 +92,14 @@ def dice_coefficient(pred_mask, gt_mask, class_id):
 
 
 def hausdorff_distance(pred_mask, gt_mask, class_id, percentile=100):
-    """
-    Compute Hausdorff Distance (HD) or HD95 for a specific class.
-    
+    """Compute Hausdorff Distance (HD) or HD95 for a specific class.
+
     Args:
         pred_mask: Predicted segmentation mask
         gt_mask: Ground truth segmentation mask
         class_id: Class to evaluate
         percentile: Use 100 for HD, 95 for HD95
-    
+
     Returns:
         Hausdorff distance in pixels (or np.inf if masks don't have proper surfaces)
     """
@@ -154,14 +152,13 @@ def hausdorff_distance(pred_mask, gt_mask, class_id, percentile=100):
 
 
 def mean_surface_distance(pred_mask, gt_mask, class_id):
-    """
-    Compute Mean Surface Distance (MSD), also known as Mean Surface Distance (MSD).
-    
+    """Compute Mean Surface Distance (MSD), also known as Mean Surface Distance (MSD).
+
     Args:
         pred_mask: Predicted segmentation mask
         gt_mask: Ground truth segmentation mask
         class_id: Class to evaluate
-    
+
     Returns:
         Average surface distance in pixels
     """
@@ -317,10 +314,9 @@ def create_difference_v3(image, gt_mask, pred_mask):
 
 
 def save_difference_map_as_pdf(gt_mask, pred_mask, output_path):
-    """
-    Save difference map as PDF for publication quality.
+    """Save difference map as PDF for publication quality.
     Uses matplotlib vector output (not raster-embedded).
-    
+
     Args:
         gt_mask: (H, W) ground truth multi-class mask
         pred_mask: (H, W) predicted multi-class mask
@@ -361,7 +357,6 @@ def save_difference_map_as_pdf(gt_mask, pred_mask, output_path):
     ax.imshow(diff_map_rgb)
     ax.axis('off')
     
-    # Add legend
     from matplotlib.patches import Rectangle
     legend_x = 10
     legend_y = 10
@@ -377,7 +372,6 @@ def save_difference_map_as_pdf(gt_mask, pred_mask, output_path):
     ax.text(legend_x + 10, legend_y + 25, "Legend:", 
             fontsize=10, fontweight='bold', va='top')
     
-    # Legend items
     item_height = 30
     box_size = 20
     
@@ -404,7 +398,7 @@ def save_difference_map_as_pdf(gt_mask, pred_mask, output_path):
     plt.close(fig)
 
 
-# Backward-compatible alias (deprecated)
+# old name
 save_difference_map_as_eps = save_difference_map_as_pdf
 
 
@@ -421,13 +415,12 @@ def create_prediction_mask(pred_mask):
 
 
 class OptimizationVisualizer:
-    """Generate comprehensive visualizations for optimization experiments."""
+    """Figures for one set of experiments."""
     
     def __init__(self, checkpoint_path: Path, output_base: Path, device: str = "cuda"):
         self.device = torch.device(device if torch.cuda.is_available() else "cpu")
         self.output_base = output_base
         
-        # Load checkpoint
         print(f"Loading checkpoint: {checkpoint_path}")
         ckpt = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
         self.config = ckpt["config"]
@@ -452,7 +445,6 @@ class OptimizationVisualizer:
         
         print(f"Inference mode: {self.inference_mode}")
         
-        # Load model
         sam_checkpoint = self.config.get("sam_checkpoint", "models/sam_base/sam_vit_b_01ec64.pth")
         ckpt_path = resolve_model_checkpoint(sam_checkpoint)
         if not ckpt_path.is_file():
@@ -552,7 +544,6 @@ class OptimizationVisualizer:
         if not present_organs:
             return None
         
-        # Process each organ
         organ_masks = []
         for organ_name in present_organs:
             if self.inference_mode == "both":
@@ -654,7 +645,6 @@ class OptimizationVisualizer:
         print(f"Processing {split} split")
         print(f"{'='*80}\n")
         
-        # Create output directories
         split_dir = self.output_base / split
         (split_dir / "predictions").mkdir(parents=True, exist_ok=True)
         (split_dir / "overlays").mkdir(parents=True, exist_ok=True)
@@ -682,12 +672,10 @@ class OptimizationVisualizer:
             if (mask > 0).sum() == 0:
                 continue
             
-            # Run inference
             pred_mask = self.predict(image, mask, filename)
             if pred_mask is None:
                 continue
             
-            # Compute metrics
             dice_scores = {}
             hd_scores = {}
             hd95_scores = {}
@@ -920,7 +908,6 @@ class OptimizationVisualizer:
             (split_dir / "multiplane").mkdir(exist_ok=True)
             (split_dir / "slices").mkdir(exist_ok=True)
             
-            # Generate visualizations
             try:
                 volume_renderer.render_comparison_rotation(
                     gt_volume, correct, false, missed,
@@ -1029,12 +1016,12 @@ def process_batch(runs_dir: Path, output_base: Path, device: str, splits: list):
 
 
 def main():
-    """CLI entry point: visualize one checkpoint, or every checkpoint under ``--runs_dir`` with ``--batch``.
+    """CLI entry point: visualize one checkpoint, or every checkpoint under `--runs_dir` with `--batch`.
 
-    Single mode writes to ``<output_base>/<phase>/<experiment>/`` inferred from a
-    ``.../Optimization/<phase>/<run>/`` checkpoint path. Returns a process exit code.
+    Single mode writes to `<output_base>/<phase>/<experiment>/` inferred from a
+    `.../Optimization/<phase>/<run>/` checkpoint path. Returns a process exit code.
     """
-    parser = argparse.ArgumentParser(description='Generate comprehensive visualizations for optimization models')
+    parser = argparse.ArgumentParser(description='Figures for the fixed-ratio and policy experiments')
     parser.add_argument("--checkpoint", type=str, help="Path to best_checkpoint.pth (single mode)")
     parser.add_argument("--batch", action="store_true", help="Process all checkpoints in runs/Optimization/")
     parser.add_argument("--runs_dir", type=str, default="runs/Optimization")
@@ -1056,7 +1043,7 @@ def main():
     if "Optimization" in parts:
         opt_idx = parts.index("Optimization")
         phase = parts[opt_idx + 1]
-        # Drop the ``_<YYYYMMDD_HHMMSS>`` timestamp suffix from the run name
+        # Drop the `_<YYYYMMDD_HHMMSS>` timestamp suffix from the run name
         experiment = parts[opt_idx + 2].split('_2026')[0]
         output_dir = Path(args.output_base) / phase / experiment
     else:

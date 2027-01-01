@@ -1,10 +1,7 @@
-"""
-Epoch / block / test metrics for ``bapmos.method`` (shared evaluator with legacy baselines).
+"""Block, epoch and test metrics.
 
-Loss stays at the SAM decoder grid (256×256). Every metric -- validation, the bandit
-probe and test export alike -- is computed on the native GT grid
-(:mod:`bapmos.metrics.evaluation_grid`).
-"""
+The loss is computed on the 256x256 decoder output. Metrics are always computed at the original
+size of the ground truth (bapmos.metrics.evaluation_grid)."""
 
 from __future__ import annotations
 
@@ -65,10 +62,10 @@ def resolve_taxonomy(data_root: str) -> BaselineTaxonomyProfile:
 def per_organ_metric_dict(
     evaluator: MetricsEvaluator, prefix: str
 ) -> Dict[str, float]:
-    """Flatten per-organ aggregates into WandB keys ``{prefix}/organ/{Organ}/msd_mm_mean`` etc.
+    """Flatten per-organ aggregates into WandB keys `{prefix}/organ/{Organ}/msd_mm_mean` etc.
 
     Public helper for scripts/tests; the trainer's epoch W&B path uses
-    ``bapmos.evaluation.baseline_epoch_monitoring.per_organ_wandb_dict``.
+    `bapmos.evaluation.baseline_epoch_monitoring.per_organ_wandb_dict`.
     """
     out: Dict[str, float] = {}
     for organ in evaluator.organs:
@@ -138,8 +135,7 @@ def run_split_metrics_pass(
     split: str,
     arms: Optional[Mapping[str, str]] = None,
 ) -> Tuple[float, float, Dict[str, Optional[float]], MetricsEvaluator, Dict[str, int]]:
-    """
-    One full pass over *loader* (train or val): loss, batch-mean dice, organ-balanced MSD/HD95.
+    """One full pass over *loader* (train or val): loss, batch-mean dice, organ-balanced MSD/HD95.
 
     Metrics are computed on the native GT grid, as in test export.
     """
@@ -322,7 +318,7 @@ def build_block_wandb_dict(
     organ_metrics: Optional[Mapping[str, OrganProbeMetrics]] = None,
 ) -> Dict[str, Any]:
     """Block-end W&B payload: per-organ probe MSD/HD95/Dice and committed rewards."""
-    # Separate top-level namespace from epoch ``bandit/*`` (avoids W&B step-metric overlap).
+    # Separate top-level namespace from epoch `bandit/*` (avoids W&B step-metric overlap).
     log: Dict[str, Any] = {"bandit_block/total_blocks": int(total_blocks)}
     metrics_by_organ = organ_metrics or {}
     for k, v in organ_msds.items():
@@ -380,7 +376,7 @@ def empty_prompt_counts() -> Dict[str, int]:
 def merge_prompt_counts(
     base: Dict[str, int], arms: Mapping[str, str], *, multiplier: int = 1
 ) -> None:
-    """Add ``multiplier`` to ``base[arm]`` for each organ's arm in ``arms`` (in place)."""
+    """Add `multiplier` to `base[arm]` for each organ's arm in `arms` (in place)."""
     for arm in arms.values():
         if arm in base:
             base[arm] += int(multiplier)
@@ -405,11 +401,11 @@ def export_test_split_metrics(
 ) -> Dict[str, Any]:
     """Evaluate test split with best checkpoint; write JSON + optional CSV bundle.
 
-    Loads ``best_checkpoint.pth`` (decoder + bandit state) into ``trainer`` and prompts
-    each organ with its highest-Q arm. Writes ``<run_dir>/test_results.json``, the CSV
-    set (per-slice, summary, failure analysis, per-organ) under ``output_dir``, and, if
-    ``canonical_method_dir`` is given, mirrors CSVs to ``<canon>/metrics/`` plus
-    ``test_results.json`` and evaluation metadata.
+    Loads `best_checkpoint.pth` (decoder + bandit state) into `trainer` and prompts
+    each organ with its highest-Q arm. Writes `<run_dir>/test_results.json`, the CSV
+    set (per-slice, summary, failure analysis, per-organ) under `output_dir`, and, if
+    `canonical_method_dir` is given, mirrors CSVs to `<canon>/metrics/` plus
+    `test_results.json` and evaluation metadata.
     """
     import torch as _torch
 
@@ -490,7 +486,7 @@ def _export_per_organ_csv(evaluator: MetricsEvaluator, path: Path) -> None:
 
 
 def format_test_results_wandb(out: Dict[str, Any]) -> Dict[str, float]:
-    """Map :func:`export_test_split_metrics` results to ``test/*`` W&B keys (skips missing values)."""
+    """Map `export_test_split_metrics` results to `test/*` W&B keys (skips missing values)."""
     log: Dict[str, float] = {}
     if out.get("test_loss") is not None:
         log["test/loss"] = float(out["test_loss"])

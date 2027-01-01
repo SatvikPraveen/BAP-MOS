@@ -1,11 +1,10 @@
-"""
-Documentation-oriented presets for ablation studies (paper plan).
+"""Documentation-oriented presets for ablation studies (paper plan).
 
-These are **not** merged automatically into YAML; they list keys to edit when
+These are not merged automatically into YAML; they list keys to edit when
 you copy a baseline config for an ablation sweep. Keeps the “what to
 sweep” matrix in code for grep-ability.
 
-See ``docs/EXPERIMENT_LADDER.md``.
+See `docs/EXPERIMENT_LADDER.md`.
 """
 
 from __future__ import annotations
@@ -47,6 +46,6 @@ INTERNAL_BLOCK_SIZE_GRID: List[int] = [10, 25, 50]
 PFUS1_PROBE_SIZE_GRID: List[int] = [5, 10, 20]
 PFUS1_BLOCK_SIZE_GRID: List[int] = [25, 50, 100]
 
-# Backward-compatible aliases (PFUS1-scale defaults).
+# old names, with the PFUS1 values
 PROBE_SIZE_GRID: List[int] = PFUS1_PROBE_SIZE_GRID
 BLOCK_SIZE_GRID: List[int] = PFUS1_BLOCK_SIZE_GRID

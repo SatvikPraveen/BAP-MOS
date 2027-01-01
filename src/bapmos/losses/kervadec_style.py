@@ -1,5 +1,4 @@
-"""
-Kervadec-style scheduled decoder loss (Eq. 7):
+"""Kervadec-style scheduled decoder loss (Eq. 7):
 
     L_total = α(t) [L_CE + (1/O) Σ_o L_Dice_o] + (1 - α(t)) L_BL
 
@@ -53,10 +52,9 @@ def ce_dice_regional_loss(
 
 
 def class_distance_map(mask_binary: np.ndarray) -> np.ndarray:
-    """
-    Signed distance to contour φ_G for a binary foreground mask (H, W).
+    """Signed distance to contour φ_G for a binary foreground mask (H, W).
 
-    Matches LIVIAETS ``one_hot2dist`` / readme: positive outside the object,
+    Matches LIVIAETS `one_hot2dist` / readme: positive outside the object,
     negative inside. Empty masks return zeros.
     """
     posmask = mask_binary.astype(bool)
@@ -76,10 +74,9 @@ def multiclass_distance_maps(
     label_hw: np.ndarray,
     num_classes: int,
 ) -> np.ndarray:
-    """
-    Build per-class signed distance maps for a single label image.
+    """Build per-class signed distance maps for a single label image.
 
-    Returns ``(C, H, W)`` float32. Background channel (0) is left at zero;
+    Returns `(C, H, W)` float32. Background channel (0) is left at zero;
     empty foreground classes are zero (LIVIAETS style).
     """
     label = np.asarray(label_hw)
@@ -96,7 +93,7 @@ def batch_multiclass_distance_maps(
     labels_bhw: np.ndarray,
     num_classes: int,
 ) -> np.ndarray:
-    """Build ``(B, C, H, W)`` signed distance maps from integer labels ``(B, H, W)``."""
+    """Build `(B, C, H, W)` signed distance maps from integer labels `(B, H, W)`."""
     labels = np.asarray(labels_bhw)
     if labels.ndim != 3:
         raise ValueError(f"labels_bhw must be (B, H, W), got shape {labels.shape}")
@@ -105,15 +102,14 @@ def batch_multiclass_distance_maps(
 
 
 class BoundaryDistMapCache:
-    """
-    Cache signed φ_G maps for fixed GT labels (LIVIAETS-style precompute).
+    """Cache signed φ_G maps for fixed GT labels (LIVIAETS-style precompute).
 
     Trainers resize masks to a fixed decoder resolution (e.g. 256×256) with
     nearest-neighbor; the same sample therefore yields the same φ_G every epoch.
-    Caching avoids repeated CPU ``distance_transform_edt`` on the training critical path.
+    distance_transform_edt runs on the CPU, so the maps are cached.
 
-    Entries are LRU-bounded (``max_entries``) so host RAM cannot grow without limit
-    across large datasets or multi-fold jobs. Call ``clear()`` at fold boundaries
+    Entries are LRU-bounded (`max_entries`) so host RAM cannot grow without limit
+    across large datasets or multi-fold jobs. Call `clear()` at fold boundaries
     when you want a hard reset.
     """
 
@@ -147,10 +143,9 @@ class BoundaryDistMapCache:
         device: Optional[torch.device] = None,
         dtype: torch.dtype = torch.float32,
     ) -> torch.Tensor:
-        """
-        Return ``(C, H, W)`` signed distance maps for one label image.
+        """Return `(C, H, W)` signed distance maps for one label image.
 
-        If ``cache_key`` is set, CPU tensors are stored and moved to ``device`` on hit.
+        If `cache_key` is set, CPU tensors are stored and moved to `device` on hit.
         """
         label = np.asarray(label_hw)
         if label.ndim != 2:
@@ -180,7 +175,7 @@ class BoundaryDistMapCache:
         device: Optional[torch.device] = None,
         dtype: torch.dtype = torch.float32,
     ) -> torch.Tensor:
-        """Return ``(B, C, H, W)`` maps, optionally caching each sample by key."""
+        """Return `(B, C, H, W)` maps, optionally caching each sample by key."""
         labels = np.asarray(labels_bhw)
         if labels.ndim != 3:
             raise ValueError(f"labels_bhw must be (B, H, W), got shape {labels.shape}")
@@ -206,9 +201,9 @@ def _as_dist_maps_tensor(
     num_classes: int,
     spatial: Tuple[int, int],
 ) -> torch.Tensor:
-    """Normalize dist maps to ``(B, C, H, W)`` on ``device``."""
+    """Normalize dist maps to `(B, C, H, W)` on `device`."""
     if isinstance(dist_maps, np.ndarray):
-        # Host ndarray → tensor, then async H2D when pinned / CUDA available.
+        # Host ndarray -> tensor, then async H2D when pinned / CUDA available.
         dist_t = torch.as_tensor(dist_maps, dtype=dtype).to(
             device=device, non_blocking=True
         )
@@ -216,7 +211,7 @@ def _as_dist_maps_tensor(
         dist_t = dist_maps.to(device=device, dtype=dtype, non_blocking=True)
 
     if dist_t.dim() == 3:
-        # (C, H, W) → single-item batch
+        # (C, H, W) -> single-item batch
         dist_t = dist_t.unsqueeze(0)
     if dist_t.dim() != 4:
         raise ValueError(
@@ -244,13 +239,12 @@ def boundary_loss(
     *,
     dist_maps: Optional[Union[torch.Tensor, np.ndarray]] = None,
 ) -> torch.Tensor:
-    """
-    Mean boundary loss over batch and foreground classes (LIVIAETS SurfaceLoss).
+    """Mean boundary loss over batch and foreground classes (LIVIAETS SurfaceLoss).
 
     L_BL = mean_{b,k∈fg,x,y}[ φ_G(b,k,x,y) · s_θ(b,k,x,y) ]
 
-    Prefer passing precomputed ``dist_maps`` ``(B, C, H, W)`` or ``(C, H, W)``
-    (signed φ_G). If omitted, maps are built from ``gt_multi`` on CPU once per call.
+    Prefer passing precomputed `dist_maps` `(B, C, H, W)` or `(C, H, W)`
+    (signed φ_G). If omitted, maps are built from `gt_multi` on CPU once per call.
     Empty classes contribute zeros so the mean denominator stays fixed.
     """
     global _ONLINE_DIST_MAP_WARNED
@@ -299,7 +293,7 @@ def alpha_schedule(
     end: float = 0.5,
     mode: str = "linear",
 ) -> float:
-    """Return α(t) for epoch index ``epoch`` in ``[0, max_epochs-1]``."""
+    """Return α(t) for epoch index `epoch` in `[0, max_epochs-1]`."""
     if max_epochs <= 1:
         return float(start)
     t = min(max(int(epoch), 0), max_epochs - 1) / float(max_epochs - 1)
@@ -343,7 +337,7 @@ def kervadec_total_loss(
 
 @dataclass
 class KervadecSchedule:
-    """Weight α(t) on the regional term, moved from ``alpha_start`` to ``alpha_end`` over training."""
+    """Weight α(t) on the regional term, moved from `alpha_start` to `alpha_end` over training."""
 
     alpha_start: float = 1.0
     alpha_end: float = 0.5
@@ -360,7 +354,7 @@ class DecoderLossConfig:
 
     @classmethod
     def from_training_config(cls, cfg: dict, *, max_epochs: int) -> "DecoderLossConfig":
-        """Read ``training.loss_mode`` and ``training.kervadec`` (defaults: ce_dice, α 1.0 → 0.5 linear)."""
+        """Read `training.loss_mode` and `training.kervadec` (defaults: ce_dice, α 1.0 -> 0.5 linear)."""
         training = cfg.get("training") or {}
         kervadec_raw = training.get("kervadec") or {}
         return cls(

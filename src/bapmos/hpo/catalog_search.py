@@ -89,18 +89,17 @@ def heuristic_catalog(
     hpo_suite: str = "bapmos_bo",
     max_trials: int | None = None,
 ) -> List[Dict[str, Any]]:
-    """
-    Deterministic fixed catalog for heuristic outer-loop (no adaptive sampler).
+    """Deterministic fixed catalog for heuristic outer-loop (no adaptive sampler).
 
     Candidates are assembled in priority tiers, deduplicated, then capped at
-    ``max_trials`` (default 100 — same budget as TPE/random/greedy):
+    `max_trials` (default 100 - same budget as TPE/random/greedy):
 
     1. Enqueue baseline (searched_clip_scale_organ defaults)
     2. Univariate sweeps (one of clip / alpha / r_min / window / block varied)
     3. Sparse 3-D geometry lattice (clip × alpha × r_min; bandit at baseline)
     4. Bandit joint grid (window × block; geometry at baseline)
 
-    All points lie in the same 5-D ``searched_clip_scale_organ`` box used by TPE.
+    All points lie in the same 5-D `searched_clip_scale_organ` box used by TPE.
     """
     budget = HEURISTIC_DEFAULT_N_TRIALS if max_trials is None else int(max_trials)
     if budget < 1:
@@ -113,10 +112,10 @@ def heuristic_catalog(
     def add(params: Dict[str, Any]) -> None:
         candidates.append(dict(params))
 
-    # Tier 1 — baseline anchor
+    # Tier 1 - baseline anchor
     add(base)
 
-    # Tier 2 — univariate sweeps
+    # Tier 2 - univariate sweeps
     for clip in levels["clip_max_mm"]:
         add({**base, "clip_max_mm": clip})
     for alpha in levels["alpha"]:
@@ -128,7 +127,7 @@ def heuristic_catalog(
     for block_size_batches in levels["block_size_batches"]:
         add({**base, "block_size_batches": block_size_batches})
 
-    # Tier 3 — sparse geometry lattice (corners + mid-box of clip/alpha/r_min)
+    # Tier 3 - sparse geometry lattice (corners + mid-box of clip/alpha/r_min)
     for clip in (5, 13, 21, 30):
         for alpha in (0.05, 0.10, 0.15):
             for r_min in (2, 8, 14, 20):
@@ -141,7 +140,7 @@ def heuristic_catalog(
                     }
                 )
 
-    # Tier 4 — bandit window/block joint grid (geometry fixed at baseline)
+    # Tier 4 - bandit window/block joint grid (geometry fixed at baseline)
     for window_size in levels["window_size"]:
         for block_size_batches in levels["block_size_batches"]:
             add(
@@ -166,8 +165,7 @@ def greedy_wave_candidates(
 
 
 def greedy_trial_plan(*, max_trials: int | None = None) -> List[Dict[str, Any]]:
-    """
-    Deterministic greedy schedule up to ``max_trials`` (default 100, same as TPE/random).
+    """Deterministic greedy schedule up to `max_trials` (default 100, same as TPE/random).
 
     One baseline trial, then repeated coordinate sweeps (5 dims × 7 probes) from the
     current best until the budget is exhausted. The final wave may be partial.

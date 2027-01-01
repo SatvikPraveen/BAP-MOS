@@ -220,7 +220,7 @@ def run_coverage_report(
     output_dir: Optional[Path] = None,
     n_startup: int = TPE_N_STARTUP_TRIALS,
 ) -> Dict[str, Path]:
-    """Write ``<dataset>_trials.csv`` (params, timing, best-so-far) and ``<dataset>_startup_coverage.{png,pdf}``."""
+    """Write `<dataset>_trials.csv` (params, timing, best-so-far) and `<dataset>_startup_coverage.{png,pdf}`."""
     from bapmos.hpo.study_runner import create_study
 
     paths = HpoPaths.for_suite(hpo_suite)

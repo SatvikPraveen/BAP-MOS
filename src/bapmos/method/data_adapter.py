@@ -1,9 +1,4 @@
-"""
-Thin dataset adapter: optional runtime import of legacy MultiOrganDataset.
-
-Does not modify ``legacy/``; relative paths resolve under the BAPMOS checkout root
-(``bapmos.paths.project_root()``).
-"""
+"""Config loading and DataLoaders for the method, built on MultiOrganDataset."""
 
 from __future__ import annotations
 
@@ -16,9 +11,9 @@ from bapmos.paths import project_root
 
 
 def repo_root() -> Path:
-    """BAPMOS checkout root (contains ``src/``, ``data/``, ``configs/``, ``experiments/``).
+    """BAPMOS checkout root (contains `src/`, `data/`, `configs/`, `experiments/`).
 
-    Alias of :func:`bapmos.paths.project_root` for method/HPO call sites.
+    Alias of `bapmos.paths.project_root` for method/HPO call sites.
     """
     return project_root()
 
@@ -78,24 +73,23 @@ def build_dataloaders(
     seed: Optional[int] = None,
     image_embedding_dir: Optional[str] = None,
 ):
-    """
-    Build train/val/(test) DataLoaders via MultiOrganDataset (runtime import only).
+    """Build train/val/(test) DataLoaders via MultiOrganDataset (runtime import only).
 
-    ``organ_keys`` is used only to resolve ``organ_to_class`` / ``num_classes`` for the
+    `organ_keys` is used only to resolve `organ_to_class` / `num_classes` for the
     trainer; the dataset itself loads all classes present in the mask files.
-    When omitted or empty, keys come from :func:`get_baseline_taxonomy_profile`.
+    When omitted or empty, keys come from `get_baseline_taxonomy_profile`.
 
-    When ``seed`` is set, the training loader uses a seeded ``torch.Generator`` for
+    When `seed` is set, the training loader uses a seeded `torch.Generator` for
     shuffle order. Exact multi-worker reproducibility may still need a
-    ``worker_init_fn`` if ``__getitem__`` draws additional randomness.
+    `worker_init_fn` if `__getitem__` draws additional randomness.
 
-    When ``image_embedding_dir`` is set (PFUS1 family), each sample includes
-    ``embedding_path`` / ``sam_cached_pack`` for decoder-only training.
+    When `image_embedding_dir` is set (PFUS1 family), each sample includes
+    `embedding_path` / `sam_cached_pack` for decoder-only training.
 
-    For pooled prostate, the test loader concatenates ``site_tests/<site>/test.txt``
-    (there is no global ``splits_stratified/test.txt``).
+    For pooled prostate, the test loader concatenates `site_tests/<site>/test.txt`
+    (there is no global `splits_stratified/test.txt`).
 
-    Returns ``val_dataset`` for bandit probe indexing.
+    Returns `val_dataset` for bandit probe indexing.
     """
     import torch
     from torch.utils.data import DataLoader
@@ -177,12 +171,11 @@ def iter_test_split_datasets(
     *,
     splits_subdir: str = "splits_stratified",
 ):
-    """
-    Yield ``(label, MultiOrganDataset)`` for held-out test export.
+    """Yield `(label, MultiOrganDataset)` for held-out test export.
 
-    - Pooled prostate: one dataset per ``site_tests/<site>/`` (label = site name), or
-      for ``splits_loco/heldout_<cohort>`` the held-out cohort's ``test.txt``.
-    - Otherwise: a single dataset from ``<splits_subdir>/test.txt`` (label = ``"test"``).
+    - Pooled prostate: one dataset per `site_tests/<site>/` (label = site name), or
+      for `splits_loco/heldout_<cohort>` the held-out cohort's `test.txt`.
+    - Otherwise: a single dataset from `<splits_subdir>/test.txt` (label = `"test"`).
     """
     from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset
     from bapmos.paths import is_pooled_prostate_training_root, list_pooled_site_test_names
@@ -228,7 +221,7 @@ def build_test_dataloader(
     num_workers: int = 0,
     image_embedding_dir: Optional[str] = None,
 ):
-    """Test DataLoader; concatenates pooled ``site_tests`` when applicable."""
+    """Test DataLoader; concatenates pooled `site_tests` when applicable."""
     from torch.utils.data import ConcatDataset, DataLoader
 
     from bapmos.multiorgan.dataset_multi_organ import MultiOrganDataset, multi_organ_collate_fn
